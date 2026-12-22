@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UltraSizePDF — Large PDF Translator &amp; Image-to-Text (All Indian Languages)</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --card: #181b23;
+      --border: #2a2f3d;
+      --text: #e8eaf0;
+      --muted: #9aa3b2;
+      --accent: #7c5cff;
+      --accent-hover: #6a48f5;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --red: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 28px 20px 60px;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    h1 { margin: 0; font-size: 1.55rem; font-weight: 700; }
+    .subtitle { color: var(--muted); font-size: 0.9rem; margin-top: 2px; }
+    .badges { display: flex; gap: 8px; }
+    .badge {
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+    }
+    .badge.ok { border-color: rgba(34,197,94,0.4); color: #86efac; }
+    .badge.warn { border-color: rgba(245,158,11,0.4); color: #fcd34d; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 20px;
+    }
+    @media (max-width: 860px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .card h2 {
+      margin: 0 0 14px;
+      font-size: 1.05rem;
+      font-weight: 600;
+    }
+    label {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 5px;
+      margin-top: 12px;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #11131a;
+      color: var(--text);
+      font-size: 0.9rem;
+      font-family: inherit;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    .row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .inline-group {
+      display: flex;
+      gap: 8px;
+    }
+    .inline-group input { flex: 1; }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      background: var(--accent);
+      color: #fff;
+      transition: background 0.15s;
+    }
+    button:hover { background: var(--accent-hover); }
+    button.secondary {
+      background: #252a38;
+      color: var(--text);
+    }
+    button.secondary:hover { background: #30374a; }
+    button.danger { background: #991b1b; }
+    button.danger:hover { background: #b91c1c; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 18px;
+      flex-wrap: wrap;
+    }
+    .info-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: #11131a;
+      border: 1px solid var(--border);
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .progress-wrap {
+      margin: 14px 0;
+      background: #11131a;
+      border-radius: 999px;
+      height: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), #38bdf8);
+      transition: width 0.3s ease;
+    }
+    .log-box {
+      background: #0b0d12;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      height: 210px;
+      overflow-y: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.78rem;
+      color: #cbd5e1;
+      white-space: pre-wrap;
+    }
+    .preview-box {
+      background: #0b0d12;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      max-height: 300px;
+      overflow-y: auto;
+      font-size: 0.9rem;
+      white-space: pre-wrap;
+      margin-top: 12px;
+    }
+    .job-item {
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #131620;
+    }
+    .job-item:hover, .job-item.active {
+      border-color: var(--accent);
+      background: #1a1e2e;
+    }
+    .status-pill {
+      font-size: 0.74rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+    .status-running { background: rgba(124,92,255,0.2); color: #c4b5fd; }
+    .status-completed { background: rgba(34,197,94,0.2); color: #86efac; }
+    .status-paused { background: rgba(245,158,11,0.2); color: #fcd34d; }
+    .status-error { background: rgba(239,68,68,0.2); color: #fca5a5; }
+    .status-created { background: rgba(148,163,184,0.2); color: #cbd5e1; }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    .tab-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .img-preview {
+      max-width: 100%;
+      max-height: 260px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      margin-top: 10px;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>UltraSizePDF</h1>
+        <div class="subtitle">Translate &amp; OCR large scanned PDF books (100–1,000+ pages) into all 22 Indian languages &amp; English · ₹30 up to 100 pages, ₹0.30/page after</div>
+      </div>
+      <div class="badges">
+        <span id="chromeBadge" class="badge">Checking Chrome…</span>
+        <span id="keyBadge" class="badge">Checking API Key…</span>
+      </div>
+    </header>
+
+    <div class="tabs">
+      <button id="tabPdf" class="tab-btn active" onclick="switchTab('pdf')">PDF Book Translator</button>
+      <button id="tabImg" class="tab-btn" onclick="switchTab('img')">Image to Text (OCR)</button>
+    </div>
+
+    <div id="pdfSection" class="grid">
+      <!-- Left: Configure & Start -->
+      <div class="card">
+        <h2>1. Source PDF &amp; Translation Settings</h2>
+
+        <label for="pdfPath">Local PDF Path (best for large 500+ page books)</label>
+        <div class="inline-group">
+          <input id="pdfPath" type="text" value="/Users/uday/Downloads/Yogini Tantra - Kanhaiyya Lal Mishra.pdf" placeholder="/path/to/book.pdf" />
+          <button class="secondary" onclick="inspectLocalPdf()">Inspect</button>
+        </div>
+
+        <label for="pdfUpload">Or Upload a PDF</label>
+        <input id="pdfUpload" type="file" accept=".pdf" onchange="uploadPdf(this)" />
+
+        <div id="pdfInfo" class="info-box" style="display:none;"></div>
+
+        <div class="row">
+          <div>
+            <label for="startPage">Start Page</label>
+            <input id="startPage" type="number" min="1" value="1" oninput="updatePriceEstimate()" />
+          </div>
+          <div>
+            <label for="endPage">End Page</label>
+            <input id="endPage" type="number" min="1" value="5" oninput="updatePriceEstimate()" />
+          </div>
+          <div>
+            <label for="batchSize">Pages / Batch (Auto)</label>
+            <input id="batchSize" type="number" min="1" max="25" value="5" />
+          </div>
+        </div>
+
+        <div id="priceBox" class="info-box" style="margin-top:10px; color:#e8eaf0;">
+          Estimated Price: <strong>₹30</strong> <span style="color:var(--muted);">(₹30 minimum up to 100 pages · ₹0.30/page after 100 pages)</span>
+        </div>
+
+        <div class="row-2">
+          <div>
+            <label for="targetLang">Target Language</label>
+            <select id="targetLang">
+              <option value="Telugu" selected>Telugu (తెలుగు)</option>
+              <option value="Hindi">Hindi (हिन्दी)</option>
+              <option value="Tamil">Tamil (தமிழ்)</option>
+              <option value="Kannada">Kannada (ಕನ್ನಡ)</option>
+              <option value="Malayalam">Malayalam (മലയാളം)</option>
+              <option value="Bengali">Bengali (বাংলা)</option>
+              <option value="Marathi">Marathi (मराठी)</option>
+              <option value="Gujarati">Gujarati (ગુજરાતી)</option>
+              <option value="Punjabi">Punjabi (ਪੰਜਾਬੀ)</option>
+              <option value="Odia">Odia (ଓଡ଼ିଆ)</option>
+              <option value="Assamese">Assamese (অসমীয়া)</option>
+              <option value="Urdu">Urdu (اردو)</option>
+              <option value="Sanskrit">Sanskrit (संस्कृतम्)</option>
+              <option value="Konkani">Konkani (कोंकणी)</option>
+              <option value="Maithili">Maithili (मैथिली)</option>
+              <option value="Manipuri">Manipuri (মৈতৈলোন্)</option>
+              <option value="Nepali">Nepali (नेपाली)</option>
+              <option value="Kashmiri">Kashmiri (کٲشُر)</option>
+              <option value="Sindhi">Sindhi (سنڌي)</option>
+              <option value="Dogri">Dogri (डोगरी)</option>
+              <option value="Bodo">Bodo (बड़ो)</option>
+              <option value="Santali">Santali (ᱥᱟᱱᱛᱟᱲᱤ)</option>
+              <option value="English">English</option>
+            </select>
+          </div>
+          <div>
+            <label for="model">Gemini Vision Model (Tier)</label>
+            <select id="model" onchange="updatePriceEstimate()">
+              <option value="gemini-3.5-flash-lite" selected>Standard — gemini-3.5-flash-lite (₹0.30/page · ₹30 min)</option>
+              <option value="gemini-4-hydrogen">Balanced — gemini-4-hydrogen (₹0.60/page · ₹60 min)</option>
+              <option value="gemini-4-neon">Pro / Scholar — gemini-4-neon (₹1.00/page · ₹100 min)</option>
+              <option value="gemini-4-carbon">Frontier — gemini-4-carbon (₹1.50/page · ₹150 min)</option>
+            </select>
+          </div>
+        </div>
+
+        <label for="style">Mode / Translation Style</label>
+        <select id="style">
+          <option value="preserve_verses" selected>Preserve Sanskrit verses in target script + translation</option>
+          <option value="direct">Direct full translation into target language</option>
+          <option value="bilingual">Bilingual (Original transcription + Translation)</option>
+          <option value="same_language_ocr">Same Language OCR Only (Extract text as-is, no translation)</option>
+        </select>
+
+        <label for="customInstr">Custom Instructions (optional)</label>
+        <textarea id="customInstr" rows="2" placeholder="e.g., Use traditional Telugu literary style for shastra terms..."></textarea>
+
+        <label for="apiKey">Gemini API Key (leave blank if GEMINI_API_KEY env var is set)</label>
+        <input id="apiKey" type="password" placeholder="AIza..." />
+
+        <div class="actions">
+          <button id="startBtn" onclick="createAndRunJob()">Split, Translate &amp; Build PDF</button>
+        </div>
+      </div>
+
+      <!-- Right: Live Progress & Jobs -->
+      <div class="card">
+        <h2>2. Live Progress &amp; Output</h2>
+        <div id="activeJobHeader" class="info-box">No active job selected. Start a job on the left or pick a previous job below.</div>
+
+        <div class="progress-wrap">
+          <div id="progressBar" class="progress-bar"></div>
+        </div>
+        <div id="progressText" style="font-size:0.84rem; color:var(--muted); margin-bottom:10px;">0 / 0 batches</div>
+
+        <div class="actions" style="margin-top:0; margin-bottom:12px;">
+          <button id="resumeBtn" class="secondary" onclick="resumeCurrentJob()" disabled>Resume</button>
+          <button id="stopBtn" class="danger" onclick="stopCurrentJob()" disabled>Pause</button>
+          <button id="buildPdfBtn" class="secondary" onclick="rebuildPdf()" disabled>Build Partial PDF</button>
+          <button id="previewBtn" class="secondary" onclick="loadPreview()" disabled>Preview Text</button>
+        </div>
+
+        <div id="downloadLinks" class="actions" style="margin-top:0; margin-bottom:12px; display:none;">
+          <a id="dlPdf" target="_blank"><button>Download PDF</button></a>
+          <a id="dlTxt" target="_blank"><button class="secondary">Download .txt</button></a>
+          <a id="dlMd" target="_blank"><button class="secondary">Download Markdown</button></a>
+          <a id="dlHtml" target="_blank"><button class="secondary">Download HTML</button></a>
+        </div>
+
+        <div id="logBox" class="log-box">Logs will appear here...</div>
+        <div id="previewBox" class="preview-box" style="display:none;"></div>
+
+        <h2 style="margin-top:20px;">Recent Jobs</h2>
+        <div id="jobsList"></div>
+      </div>
+    </div>
+
+    <!-- Image to Text (OCR) Section -->
+    <div id="imgSection" class="grid" style="display:none;">
+      <div class="card">
+        <h2>1. Upload Image</h2>
+        <label for="imgFile">Select Image (PNG, JPG, WebP)</label>
+        <input id="imgFile" type="file" accept="image/*" onchange="previewSelectedImage(this)" />
+        <img id="imgPreview" class="img-preview" alt="Selected preview" />
+
+        <div class="row-2">
+          <div>
+            <label for="imgMode">Mode</label>
+            <select id="imgMode" onchange="toggleImgLang()">
+              <option value="extract" selected>Extract Text Only (Pure OCR)</option>
+              <option value="translate">OCR + Translate</option>
+            </select>
+          </div>
+          <div id="imgLangWrap" style="display:none;">
+            <label for="imgTargetLang">Target Language</label>
+            <select id="imgTargetLang">
+              <option value="Telugu" selected>Telugu (తెలుగు)</option>
+              <option value="Hindi">Hindi (हिन्दी)</option>
+              <option value="Tamil">Tamil (தமிழ்)</option>
+              <option value="Kannada">Kannada (ಕನ್ನಡ)</option>
+              <option value="Malayalam">Malayalam (മലയാളം)</option>
+              <option value="Bengali">Bengali (বাংলা)</option>
+              <option value="Marathi">Marathi (मराठी)</option>
+              <option value="Gujarati">Gujarati (ગુજરાતી)</option>
+              <option value="Punjabi">Punjabi (ਪੰਜਾਬੀ)</option>
+              <option value="Odia">Odia (ଓଡ଼ିଆ)</option>
+              <option value="Assamese">Assamese (অসমীয়া)</option>
+              <option value="Urdu">Urdu (اردو)</option>
+              <option value="Sanskrit">Sanskrit (संस्कृतम्)</option>
+              <option value="Konkani">Konkani (कोंकणी)</option>
+              <option value="Maithili">Maithili (मैथिली)</option>
+              <option value="Manipuri">Manipuri (মৈতৈলোন্)</option>
+              <option value="Nepali">Nepali (नेपाली)</option>
+              <option value="Kashmiri">Kashmiri (کٲشُر)</option>
+              <option value="Sindhi">Sindhi (سنڌي)</option>
+              <option value="Dogri">Dogri (डोगरी)</option>
+              <option value="Bodo">Bodo (बड़ो)</option>
+              <option value="Santali">Santali (ᱥᱟᱱᱛᱟᱲᱤ)</option>
+              <option value="English">English</option>
+            </select>
+          </div>
+        </div>
+
+        <label for="imgModel">Gemini Vision Model</label>
+        <select id="imgModel">
+          <option value="gemini-3.5-flash-lite" selected>Standard — gemini-3.5-flash-lite</option>
+          <option value="gemini-4-hydrogen">Balanced — gemini-4-hydrogen</option>
+          <option value="gemini-4-neon">Pro / Scholar — gemini-4-neon</option>
+          <option value="gemini-4-carbon">Frontier — gemini-4-carbon</option>
+        </select>
+
+        <label for="imgInstr">Custom Instructions (optional)</label>
+        <textarea id="imgInstr" rows="2" placeholder="e.g., Preserve Devanagari verse numbering..."></textarea>
+
+        <label for="imgApiKey">Gemini API Key (optional — shares key with PDF tab or env var)</label>
+        <input id="imgApiKey" type="password" placeholder="AIza..." />
+
+        <div class="actions">
+          <button id="imgRunBtn" onclick="runImageOcr()">Extract Text</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>2. Extracted Text</h2>
+        <div id="imgStatus" class="info-box">Upload an image and click Extract Text.</div>
+        <div class="actions" style="margin-top:12px;">
+          <button id="copyImgBtn" class="secondary" onclick="copyImgText()" disabled>Copy Text</button>
+          <button id="dlImgBtn" class="secondary" onclick="downloadImgText()" disabled>Download .txt</button>
+        </div>
+        <textarea id="imgOutput" rows="16" style="margin-top:12px; font-family:inherit; line-height:1.7;" placeholder="Extracted text will appear here..."></textarea>
+      </div>
+    </div>
+
+    <footer style="margin-top:36px; padding-top:18px; border-top:1px solid var(--border); text-align:center; font-size:0.84rem; color:var(--muted);">
+      <a href="/about" style="color:#a78bfa; margin:0 10px; text-decoration:none;">About Us</a>
+      <a href="/contact" style="color:#a78bfa; margin:0 10px; text-decoration:none;">Contact Us</a>
+      <a href="/privacy" style="color:#a78bfa; margin:0 10px; text-decoration:none;">Privacy Policy</a>
+      <a href="/terms" style="color:#a78bfa; margin:0 10px; text-decoration:none;">Terms &amp; Refund Policy</a>
+      <div style="margin-top:8px;">© 2026 UltraSizePDF (ultrasizepdf.com) · ₹30 minimum (up to 100 pages) · ₹0.30/page after 100 pages</div>
+    </footer>
+  </div>
+
+  <script>
+    let currentJobId = null;
+    let pollTimer = null;
+
+    async function checkHealth() {
+      const res = await fetch('/api/health');
+      const data = await res.json();
+      const cb = document.getElementById('chromeBadge');
+      cb.textContent = data.chrome_available ? 'Chrome PDF: Ready' : 'Chrome PDF: Missing';
+      cb.className = 'badge ' + (data.chrome_available ? 'ok' : 'warn');
+
+      const kb = document.getElementById('keyBadge');
+      kb.textContent = data.has_env_api_key ? 'GEMINI_API_KEY: Env Set' : 'API Key: Enter in Form';
+      kb.className = 'badge ' + (data.has_env_api_key ? 'ok' : 'warn');
+    }
+
+    async function inspectLocalPdf() {
+      const pdfPath = document.getElementById('pdfPath').value.trim();
+      if (!pdfPath) return;
+      const res = await fetch('/api/inspect', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ pdf_path: pdfPath })
+      });
+      const data = await res.json();
+      const box = document.getElementById('pdfInfo');
+      box.style.display = 'block';
+      if (!res.ok) {
+        box.textContent = 'Error: ' + (data.detail || 'Could not inspect PDF');
+        return;
+      }
+      box.textContent = `Loaded: ${data.filename} — ${data.total_pages} pages (${data.size_mb} MB). Auto-set to pages 1–${data.total_pages} (5 pages/batch).`;
+      document.getElementById('startPage').value = 1;
+      document.getElementById('startPage').max = data.total_pages;
+      document.getElementById('endPage').value = data.total_pages;
+      document.getElementById('endPage').max = data.total_pages;
+      document.getElementById('batchSize').value = 5;
+      updatePriceEstimate();
+    }
+
+    async function uploadPdf(input) {
+      if (!input.files.length) return;
+      const form = new FormData();
+      form.append('file', input.files[0]);
+      const res = await fetch('/api/upload', { method: 'POST', body: form });
+      const data = await res.json();
+      const box = document.getElementById('pdfInfo');
+      box.style.display = 'block';
+      if (!res.ok) {
+        box.textContent = 'Upload failed: ' + (data.detail || 'Unknown error');
+        return;
+      }
+      document.getElementById('pdfPath').value = data.path;
+      box.textContent = `Uploaded: ${data.filename} — ${data.total_pages} pages (${data.size_mb} MB). Auto-set to pages 1–${data.total_pages} (5 pages/batch).`;
+      document.getElementById('startPage').value = 1;
+      document.getElementById('startPage').max = data.total_pages;
+      document.getElementById('endPage').value = data.total_pages;
+      document.getElementById('endPage').max = data.total_pages;
+      document.getElementById('batchSize').value = 5;
+      updatePriceEstimate();
+    }
+
+    const MODEL_PRICING = {
+      'gemini-3.5-flash-lite': { rate: 0.30, min: 30, label: 'Standard' },
+      'gemini-4-hydrogen':     { rate: 0.60, min: 60, label: 'Balanced' },
+      'gemini-4-neon':         { rate: 1.00, min: 100, label: 'Pro / Scholar' },
+      'gemini-4-carbon':       { rate: 1.50, min: 150, label: 'Frontier' }
+    };
+
+    function updatePriceEstimate() {
+      const s = parseInt(document.getElementById('startPage').value, 10) || 1;
+      const e = parseInt(document.getElementById('endPage').value, 10) || s;
+      const pages = Math.max(1, e - s + 1);
+      const modelId = document.getElementById('model').value;
+      const tier = MODEL_PRICING[modelId] || MODEL_PRICING['gemini-3.5-flash-lite'];
+      const price = pages <= 100 ? tier.min : Math.ceil(pages * tier.rate);
+      document.getElementById('priceBox').innerHTML =
+        `Selected: <strong>${pages} page(s)</strong> · Tier: <strong>${tier.label}</strong> · Estimated Price: <strong>₹${price}</strong> ` +
+        `<span style="color:var(--muted);">(₹${tier.min} minimum up to 100 pages · ₹${tier.rate.toFixed(2)}/page after 100 pages)</span>`;
+    }
+
+    async function createAndRunJob() {
+      const payload = {
+        pdf_path: document.getElementById('pdfPath').value.trim(),
+        start_page: parseInt(document.getElementById('startPage').value, 10) || 1,
+        end_page: parseInt(document.getElementById('endPage').value, 10) || 5,
+        batch_size: parseInt(document.getElementById('batchSize').value, 10) || 5,
+        target_language: document.getElementById('targetLang').value.trim() || 'Telugu',
+        model: document.getElementById('model').value,
+        translation_style: document.getElementById('style').value,
+        custom_instructions: document.getElementById('customInstr').value,
+        api_key: document.getElementById('apiKey').value.trim() || null
+      };
+
+      const res = await fetch('/api/jobs', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const job = await res.json();
+      if (!res.ok) {
+        alert(job.detail || 'Failed to create job');
+        return;
+      }
+      currentJobId = job.job_id;
+      await startJob(currentJobId, payload.api_key);
+      refreshJobsList();
+    }
+
+    async function startJob(jobId, apiKey = null) {
+      const res = await fetch(`/api/jobs/${jobId}/run`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ api_key: apiKey || document.getElementById('apiKey').value.trim() || null })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        alert(data.detail || 'Failed to start job');
+        return;
+      }
+      startPolling(jobId);
+    }
+
+    function resumeCurrentJob() {
+      if (currentJobId) startJob(currentJobId);
+    }
+
+    async function stopCurrentJob() {
+      if (!currentJobId) return;
+      await fetch(`/api/jobs/${currentJobId}/stop`, { method: 'POST' });
+    }
+
+    async function rebuildPdf() {
+      if (!currentJobId) return;
+      const res = await fetch(`/api/jobs/${currentJobId}/build-pdf`, { method: 'POST' });
+      const data = await res.json();
+      if (!res.ok) {
+        alert(data.detail || 'Could not build PDF');
+        return;
+      }
+      pollJob(currentJobId);
+    }
+
+    async function loadPreview() {
+      if (!currentJobId) return;
+      const res = await fetch(`/api/jobs/${currentJobId}/preview`);
+      const data = await res.json();
+      const box = document.getElementById('previewBox');
+      box.style.display = 'block';
+      box.textContent = data.markdown || '(No translated text yet)';
+    }
+
+    function startPolling(jobId) {
+      if (pollTimer) clearInterval(pollTimer);
+      pollJob(jobId);
+      pollTimer = setInterval(() => pollJob(jobId), 2000);
+    }
+
+    async function pollJob(jobId) {
+      const res = await fetch(`/api/jobs/${jobId}`);
+      if (!res.ok) return;
+      const job = await res.json();
+      renderJob(job);
+      if (['completed', 'paused', 'error'].includes(job.status) && pollTimer) {
+        clearInterval(pollTimer);
+        pollTimer = null;
+        refreshJobsList();
+      }
+    }
+
+    function renderJob(job) {
+      const hdr = document.getElementById('activeJobHeader');
+      hdr.innerHTML = `<strong>${job.filename}</strong> (Pages ${job.start_page}–${job.end_page} → ${job.target_language}) — <span class="status-pill status-${job.status}">${job.status}</span>`;
+
+      const pct = job.total_batches ? Math.round((job.completed_batches / job.total_batches) * 100) : 0;
+      document.getElementById('progressBar').style.width = pct + '%';
+      document.getElementById('progressText').textContent = `${job.completed_batches} / ${job.total_batches} batches (${pct}%) — Stage: ${job.stage}`;
+
+      const logBox = document.getElementById('logBox');
+      logBox.textContent = (job.logs || []).join('\n');
+      logBox.scrollTop = logBox.scrollHeight;
+
+      const isRunning = job.status === 'running';
+      document.getElementById('stopBtn').disabled = !isRunning;
+      document.getElementById('resumeBtn').disabled = isRunning || job.status === 'completed';
+      document.getElementById('buildPdfBtn').disabled = job.completed_batches === 0;
+      document.getElementById('previewBtn').disabled = job.completed_batches === 0;
+
+      const dl = document.getElementById('downloadLinks');
+      if (job.output_pdf) {
+        dl.style.display = 'flex';
+        document.getElementById('dlPdf').href = `/api/jobs/${job.job_id}/download/pdf`;
+        document.getElementById('dlTxt').href = `/api/jobs/${job.job_id}/download/txt`;
+        document.getElementById('dlMd').href = `/api/jobs/${job.job_id}/download/md`;
+        document.getElementById('dlHtml').href = `/api/jobs/${job.job_id}/download/html`;
+      } else {
+        dl.style.display = 'none';
+      }
+    }
+
+    async function refreshJobsList() {
+      const res = await fetch('/api/jobs');
+      const jobs = await res.json();
+      const el = document.getElementById('jobsList');
+      if (!jobs.length) {
+        el.innerHTML = '<div style="color:var(--muted);font-size:0.84rem;">No jobs yet.</div>';
+        return;
+      }
+      el.innerHTML = jobs.map(j => `
+        <div class="job-item ${j.job_id === currentJobId ? 'active' : ''}" onclick="selectJob('${j.job_id}')">
+          <div>
+            <div style="font-weight:600;font-size:0.88rem;">${j.filename}</div>
+            <div style="font-size:0.78rem;color:var(--muted);">Pages ${j.start_page}–${j.end_page} · ${j.target_language} · ${j.completed_batches}/${j.total_batches} batches</div>
+          </div>
+          <span class="status-pill status-${j.status}">${j.status}</span>
+        </div>
+      `).join('');
+    }
+
+    function selectJob(jobId) {
+      currentJobId = jobId;
+      document.getElementById('previewBox').style.display = 'none';
+      startPolling(jobId);
+      refreshJobsList();
+    }
+
+    checkHealth();
+    refreshJobsList();
+
+    function switchTab(tab) {
+      const isPdf = tab === 'pdf';
+      document.getElementById('pdfSection').style.display = isPdf ? 'grid' : 'none';
+      document.getElementById('imgSection').style.display = isPdf ? 'none' : 'grid';
+      document.getElementById('tabPdf').classList.toggle('active', isPdf);
+      document.getElementById('tabImg').classList.toggle('active', !isPdf);
+    }
+
+    function toggleImgLang() {
+      const mode = document.getElementById('imgMode').value;
+      document.getElementById('imgLangWrap').style.display = mode === 'translate' ? 'block' : 'none';
+      document.getElementById('imgRunBtn').textContent = mode === 'translate' ? 'OCR & Translate' : 'Extract Text';
+    }
+
+    function previewSelectedImage(input) {
+      const img = document.getElementById('imgPreview');
+      if (input.files && input.files[0]) {
+        img.src = URL.createObjectURL(input.files[0]);
+        img.style.display = 'block';
+      } else {
+        img.style.display = 'none';
+      }
+    }
+
+    async function runImageOcr() {
+      const fileInput = document.getElementById('imgFile');
+      if (!fileInput.files || !fileInput.files[0]) {
+        alert('Please select an image first.');
+        return;
+      }
+      const btn = document.getElementById('imgRunBtn');
+      const status = document.getElementById('imgStatus');
+      const output = document.getElementById('imgOutput');
+      btn.disabled = true;
+      status.textContent = 'Processing image with Gemini Vision...';
+      output.value = '';
+
+      const form = new FormData();
+      form.append('file', fileInput.files[0]);
+      form.append('mode', document.getElementById('imgMode').value);
+      form.append('target_language', document.getElementById('imgTargetLang').value.trim() || 'Telugu');
+      form.append('model', document.getElementById('imgModel').value);
+      form.append('custom_instructions', document.getElementById('imgInstr').value);
+      const key = document.getElementById('imgApiKey').value.trim() || document.getElementById('apiKey').value.trim();
+      form.append('api_key', key);
+
+      try {
+        const res = await fetch('/api/image-to-text', { method: 'POST', body: form });
+        const data = await res.json();
+        if (!res.ok) {
+          status.textContent = 'Error: ' + (data.detail || 'Failed to extract text');
+          return;
+        }
+        output.value = data.text || '';
+        status.textContent = `Done! Extracted text from ${data.filename}.`;
+        document.getElementById('copyImgBtn').disabled = false;
+        document.getElementById('dlImgBtn').disabled = false;
+      } catch (err) {
+        status.textContent = 'Error: ' + err.message;
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function copyImgText() {
+      const text = document.getElementById('imgOutput').value;
+      if (!text) return;
+      await navigator.clipboard.writeText(text);
+      document.getElementById('imgStatus').textContent = 'Copied to clipboard!';
+    }
+
+    function downloadImgText() {
+      const text = document.getElementById('imgOutput').value;
+      if (!text) return;
+      const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'extracted_text.txt';
+      a.click();
+    }
+  </script>
+</body>
+</html>

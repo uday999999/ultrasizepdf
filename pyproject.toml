@@ -1,0 +1,13 @@
+[project]
+name = "pdf-vision-translator"
+version = "0.1.0"
+description = "Split scanned PDFs, OCR + translate with Gemini Vision LLM, and export formatted Unicode PDFs"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.32.0",
+    "python-multipart>=0.0.12",
+    "pypdf>=5.0.0",
+    "google-genai>=3.8.0",
+    "markdown>=3.7",
+]
