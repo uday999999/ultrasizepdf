@@ -1,25 +1,33 @@
+import csv
+import html as html_lib
+import io
 import json
 import os
 import shutil
 import threading
 import uuid
+import zipfile
 from datetime import datetime
 from pathlib import Path
-from typing import Optional
+from typing import List, Optional
 
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
-from fastapi.responses import FileResponse, HTMLResponse
+from fastapi.responses import FileResponse, HTMLResponse, PlainTextResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
+from pypdf import PdfReader, PdfWriter
 
 from pages import router as pages_router
 from pipeline import (
+    build_docx_from_markdown,
     build_html_and_pdf,
     build_translation_prompt,
+    extract_pdf_tables_to_csv,
     find_chrome,
     inspect_pdf,
     ocr_and_translate_chunk,
     ocr_image,
+    render_html_to_pdf_file,
     split_pdf_into_chunks,
 )
 
@@ -84,12 +92,76 @@ class CreateJobRequest(BaseModel):
     api_key: Optional[str] = None
 
 
-@app.get("/", response_class=HTMLResponse)
-def index():
+SEO_ROUTES = {
+    "/pdf-to-telugu": ("Translate Scanned PDF to Telugu Online — UltraSizePDF", "Translate large scanned PDF books (100–1,000+ pages) into Telugu with clean Unicode PDF formatting.", "pdf", "Telugu"),
+    "/hindi-pdf-to-telugu": ("Hindi PDF to Telugu Translator Online — UltraSizePDF", "Convert large scanned Hindi PDF books into clean Telugu PDFs starting at ₹30.", "pdf", "Telugu"),
+    "/sanskrit-pdf-to-telugu": ("Sanskrit PDF to Telugu Translator Online — UltraSizePDF", "Translate scanned Sanskrit shlokas and books into Telugu script and Telugu meaning.", "pdf", "Telugu"),
+    "/pdf-to-hindi": ("Translate Scanned PDF to Hindi Online — UltraSizePDF", "Translate large scanned PDF books (100–1,000+ pages) into Hindi with clean Devanagari PDF output.", "pdf", "Hindi"),
+    "/pdf-to-tamil": ("Translate Scanned PDF to Tamil Online — UltraSizePDF", "Translate large scanned PDF books into clean Unicode Tamil PDFs starting at ₹30.", "pdf", "Tamil"),
+    "/pdf-to-kannada": ("Translate Scanned PDF to Kannada Online — UltraSizePDF", "Translate large scanned PDF books into clean Unicode Kannada PDFs starting at ₹30.", "pdf", "Kannada"),
+    "/pdf-to-malayalam": ("Translate Scanned PDF to Malayalam Online — UltraSizePDF", "Translate large scanned PDF books into clean Unicode Malayalam PDFs starting at ₹30.", "pdf", "Malayalam"),
+    "/pdf-to-marathi": ("Translate Scanned PDF to Marathi Online — UltraSizePDF", "Translate large scanned PDF books into clean Marathi PDFs starting at ₹30.", "pdf", "Marathi"),
+    "/pdf-to-bengali": ("Translate Scanned PDF to Bengali Online — UltraSizePDF", "Translate large scanned PDF books into clean Bengali PDFs starting at ₹30.", "pdf", "Bengali"),
+    "/pdf-to-gujarati": ("Translate Scanned PDF to Gujarati Online — UltraSizePDF", "Translate large scanned PDF books into clean Gujarati PDFs starting at ₹30.", "pdf", "Gujarati"),
+    "/image-to-text": ("Image to Text (OCR) Online — All 22 Indian Languages | UltraSizePDF", "Extract or translate text from photos and screenshots in English and all 22 Indian languages.", "img", "English"),
+    "/pdf-to-excel": ("PDF to Excel (.xlsx / .csv) Converter — UltraSizePDF", "Extract tables and financial data from PDFs cleanly into Excel (.xlsx) or CSV.", "ai", "English"),
+    "/bank-statement-to-excel": ("Bank Statement PDF to Excel Converter — UltraSizePDF", "Convert scanned or digital bank statement PDFs into clean Excel (.xlsx) and CSV spreadsheets.", "ai", "English"),
+    "/split-pdf": ("Free Split Large PDF Online — UltraSizePDF", "Split large 500+ page PDFs by page range for free with no signup.", "tools", "English"),
+    "/merge-pdf": ("Free Merge PDF Files Online — UltraSizePDF", "Combine multiple PDF files into one document for free with no signup.", "tools", "English"),
+    "/compress-pdf": ("Free Compress Large PDF Online — UltraSizePDF", "Reduce large PDF file size cleanly for sharing on WhatsApp and email — 100% free.", "tools", "English"),
+    "/image-to-pdf": ("Free Image to PDF Converter Online — UltraSizePDF", "Combine PNG, JPG, and WebP images into a single PDF for free.", "tools", "English"),
+    "/pdf-to-jpg": ("Free PDF to JPG Converter Online — UltraSizePDF", "Convert every page of a PDF into high-quality JPG images (ZIP) for free.", "tools", "English"),
+}
+
+
+def _render_seo_index(path: str) -> HTMLResponse:
     index_file = STATIC_DIR / "index.html"
     if not index_file.exists():
         return HTMLResponse("<h1>UI not found</h1>", status_code=500)
-    return HTMLResponse(index_file.read_text(encoding="utf-8"))
+    html_text = index_file.read_text(encoding="utf-8")
+    if path in SEO_ROUTES:
+        title, desc, default_tab, default_lang = SEO_ROUTES[path]
+        html_text = html_text.replace(
+            "<title>UltraSizePDF — Translate Large Scanned PDF Books (100–1,000+ Pages) &amp; Image to Text</title>",
+            f"<title>{title}</title>",
+        )
+        html_text = html_text.replace(
+            '<link rel="canonical" href="https://ultrasizepdf.com/" />',
+            f'<link rel="canonical" href="https://ultrasizepdf.com{path}" />',
+        )
+        html_text = html_text.replace(
+            "window.__SEO_INIT__ = {};",
+            f'window.__SEO_INIT__ = {{"tab": "{default_tab}", "lang": "{default_lang}"}};',
+        )
+    return HTMLResponse(html_text)
+
+
+@app.get("/", response_class=HTMLResponse)
+def index():
+    return _render_seo_index("/")
+
+
+for _seo_path in SEO_ROUTES:
+    def _make_handler(p: str):
+        def _handler():
+            return _render_seo_index(p)
+        return _handler
+    app.add_api_route(_seo_path, _make_handler(_seo_path), methods=["GET"], response_class=HTMLResponse)
+
+
+@app.get("/robots.txt", response_class=PlainTextResponse)
+def robots_txt():
+    return "User-agent: *\nAllow: /\nSitemap: https://ultrasizepdf.com/sitemap.xml\n"
+
+
+@app.get("/sitemap.xml")
+def sitemap_xml():
+    urls = ["/", "/about", "/contact", "/privacy", "/terms"] + list(SEO_ROUTES.keys())
+    items = "\n".join(
+        f"  <url><loc>https://ultrasizepdf.com{u}</loc></url>" for u in urls
+    )
+    xml = f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{items}\n</urlset>\n'
+    return Response(content=xml, media_type="application/xml")
 
 
 @app.get("/api/health")
@@ -369,6 +441,18 @@ def preview_job(job_id: str):
 def download_output(job_id: str, kind: str):
     state = _load_job(job_id)
     job_dir = JOBS_DIR / job_id
+    if kind == "docx":
+        md_path = job_dir / "translated.md"
+        if not md_path.exists():
+            raise HTTPException(status_code=404, detail="Translated text not generated yet")
+        docx_path = job_dir / "translated.docx"
+        build_docx_from_markdown(md_path.read_text(encoding="utf-8"), docx_path, state["book_title"])
+        return FileResponse(
+            str(docx_path),
+            media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            filename=f"{state['book_title']}_{state['target_language']}.docx",
+        )
+
     mapping = {
         "pdf": (job_dir / "translated.pdf", "application/pdf", f"{state['book_title']}_{state['target_language']}.pdf"),
         "md": (job_dir / "translated.md", "text/markdown", f"{state['book_title']}_{state['target_language']}.md"),
@@ -420,4 +504,241 @@ async def api_image_to_text(
         return {"filename": file.filename, "mode": mode, "text": text}
     except Exception as exc:
         raise HTTPException(status_code=500, detail=str(exc))
+
+
+@app.post("/api/tools/split")
+async def tool_split_pdf(
+    file: UploadFile = File(...),
+    start_page: int = Form(1),
+    end_page: int = Form(10),
+):
+    tmp_in = UPLOADS_DIR / f"split_in_{uuid.uuid4().hex[:8]}.pdf"
+    tmp_out = UPLOADS_DIR / f"split_out_{uuid.uuid4().hex[:8]}.pdf"
+    with open(tmp_in, "wb") as f:
+        shutil.copyfileobj(file.file, f)
+    try:
+        reader = PdfReader(str(tmp_in))
+        total = len(reader.pages)
+        s = max(1, min(start_page, total))
+        e = max(s, min(end_page, total))
+        writer = PdfWriter()
+        for idx in range(s - 1, e):
+            writer.add_page(reader.pages[idx])
+        with open(tmp_out, "wb") as f:
+            writer.write(f)
+        stem = Path(file.filename or "document").stem
+        return FileResponse(str(tmp_out), media_type="application/pdf", filename=f"{stem}_p{s}-{e}.pdf")
+    except Exception as exc:
+        raise HTTPException(status_code=400, detail=f"Split failed: {exc}")
+
+
+@app.post("/api/tools/merge")
+async def tool_merge_pdfs(files: List[UploadFile] = File(...)):
+    if len(files) < 2:
+        raise HTTPException(status_code=400, detail="Please upload at least 2 PDF files to merge.")
+    tmp_out = UPLOADS_DIR / f"merged_{uuid.uuid4().hex[:8]}.pdf"
+    writer = PdfWriter()
+    try:
+        for uf in files:
+            tmp_in = UPLOADS_DIR / f"merge_in_{uuid.uuid4().hex[:8]}.pdf"
+            with open(tmp_in, "wb") as f:
+                shutil.copyfileobj(uf.file, f)
+            reader = PdfReader(str(tmp_in))
+            for page in reader.pages:
+                writer.add_page(page)
+        with open(tmp_out, "wb") as f:
+            writer.write(f)
+        return FileResponse(str(tmp_out), media_type="application/pdf", filename="merged.pdf")
+    except Exception as exc:
+        raise HTTPException(status_code=400, detail=f"Merge failed: {exc}")
+
+
+@app.post("/api/tools/compress")
+async def tool_compress_pdf(file: UploadFile = File(...)):
+    tmp_in = UPLOADS_DIR / f"comp_in_{uuid.uuid4().hex[:8]}.pdf"
+    tmp_out = UPLOADS_DIR / f"comp_out_{uuid.uuid4().hex[:8]}.pdf"
+    with open(tmp_in, "wb") as f:
+        shutil.copyfileobj(file.file, f)
+    try:
+        reader = PdfReader(str(tmp_in))
+        writer = PdfWriter()
+        for page in reader.pages:
+            page.compress_content_streams()
+            writer.add_page(page)
+        writer.add_metadata(reader.metadata or {})
+        with open(tmp_out, "wb") as f:
+            writer.write(f)
+        stem = Path(file.filename or "document").stem
+        return FileResponse(str(tmp_out), media_type="application/pdf", filename=f"{stem}_compressed.pdf")
+    except Exception as exc:
+        raise HTTPException(status_code=400, detail=f"Compress failed: {exc}")
+
+
+@app.post("/api/tools/image-to-pdf")
+async def tool_image_to_pdf(files: List[UploadFile] = File(...)):
+    from PIL import Image
+
+    if not files:
+        raise HTTPException(status_code=400, detail="Please upload at least 1 image.")
+    images = []
+    try:
+        for uf in files:
+            data = await uf.read()
+            img = Image.open(io.BytesIO(data)).convert("RGB")
+            images.append(img)
+        tmp_out = UPLOADS_DIR / f"img2pdf_{uuid.uuid4().hex[:8]}.pdf"
+        images[0].save(str(tmp_out), save_all=True, append_images=images[1:])
+        return FileResponse(str(tmp_out), media_type="application/pdf", filename="images_combined.pdf")
+    except Exception as exc:
+        raise HTTPException(status_code=400, detail=f"Image to PDF failed: {exc}")
+
+
+@app.post("/api/tools/pdf-to-jpg")
+async def tool_pdf_to_jpg(file: UploadFile = File(...)):
+    import pypdfium2 as pdfium
+
+    tmp_in = UPLOADS_DIR / f"p2j_in_{uuid.uuid4().hex[:8]}.pdf"
+    zip_out = UPLOADS_DIR / f"p2j_out_{uuid.uuid4().hex[:8]}.zip"
+    with open(tmp_in, "wb") as f:
+        shutil.copyfileobj(file.file, f)
+    try:
+        pdf = pdfium.PdfDocument(str(tmp_in))
+        stem = Path(file.filename or "document").stem
+        with zipfile.ZipFile(zip_out, "w", zipfile.ZIP_DEFLATED) as zf:
+            for i in range(len(pdf)):
+                page = pdf[i]
+                bitmap = page.render(scale=2.0)
+                pil_img = bitmap.to_pil().convert("RGB")
+                buf = io.BytesIO()
+                pil_img.save(buf, format="JPEG", quality=90)
+                zf.writestr(f"{stem}_page_{i+1:04d}.jpg", buf.getvalue())
+        return FileResponse(str(zip_out), media_type="application/zip", filename=f"{stem}_pages_jpg.zip")
+    except Exception as exc:
+        raise HTTPException(status_code=400, detail=f"PDF to JPG failed: {exc}")
+
+
+@app.post("/api/tools/text-to-pdf")
+async def tool_text_to_pdf(text: str = Form(...), title: str = Form("Document")):
+    if not text.strip():
+        raise HTTPException(status_code=400, detail="Please enter some text.")
+    safe_title = html_lib.escape(title.strip() or "Document")
+    safe_body = html_lib.escape(text).replace("\n", "<br/>")
+    full_html = (
+        f'<!DOCTYPE html><html><head><meta charset="UTF-8"/><title>{safe_title}</title>'
+        f'<style>@page{{size:A4;margin:20mm;}}body{{font-family:-apple-system,BlinkMacSystemFont,"Noto Sans",sans-serif;font-size:12pt;line-height:1.7;color:#111;}}</style>'
+        f'</head><body><h1>{safe_title}</h1><div>{safe_body}</div></body></html>'
+    )
+    uid = uuid.uuid4().hex[:8]
+    html_path = UPLOADS_DIR / f"txt2pdf_{uid}.html"
+    pdf_path = UPLOADS_DIR / f"txt2pdf_{uid}.pdf"
+    try:
+        render_html_to_pdf_file(full_html, html_path, pdf_path)
+        return FileResponse(str(pdf_path), media_type="application/pdf", filename=f"{safe_title}.pdf")
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=str(exc))
+
+
+@app.post("/api/tools/html-to-pdf")
+async def tool_html_to_pdf(html_content: str = Form(""), file: Optional[UploadFile] = File(None)):
+    raw = html_content
+    if file is not None:
+        raw = (await file.read()).decode("utf-8", errors="replace")
+    if not raw.strip():
+        raise HTTPException(status_code=400, detail="Please paste HTML or upload an .html file.")
+    uid = uuid.uuid4().hex[:8]
+    html_path = UPLOADS_DIR / f"html2pdf_{uid}.html"
+    pdf_path = UPLOADS_DIR / f"html2pdf_{uid}.pdf"
+    try:
+        render_html_to_pdf_file(raw, html_path, pdf_path)
+        return FileResponse(str(pdf_path), media_type="application/pdf", filename="converted.pdf")
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=str(exc))
+
+
+@app.post("/api/ai/pdf-to-excel")
+async def ai_pdf_to_excel(
+    file: UploadFile = File(...),
+    output_format: str = Form("xlsx"),
+    model: str = Form("gemini-3.5-flash-lite"),
+):
+    api_key = os.environ.get("GEMINI_API_KEY")
+    if not api_key:
+        raise HTTPException(status_code=400, detail="Server GEMINI_API_KEY is not configured.")
+    tmp_in = UPLOADS_DIR / f"p2x_in_{uuid.uuid4().hex[:8]}.pdf"
+    with open(tmp_in, "wb") as f:
+        shutil.copyfileobj(file.file, f)
+    try:
+        csv_text = extract_pdf_tables_to_csv(tmp_in, model=model, api_key=api_key)
+        stem = Path(file.filename or "statement").stem
+        if output_format == "csv":
+            csv_path = UPLOADS_DIR / f"p2x_{uuid.uuid4().hex[:8]}.csv"
+            csv_path.write_text(csv_text, encoding="utf-8")
+            return FileResponse(str(csv_path), media_type="text/csv", filename=f"{stem}.csv")
+
+        from openpyxl import Workbook
+
+        wb = Workbook()
+        ws = wb.active
+        ws.title = "Extracted Data"
+        reader = csv.reader(io.StringIO(csv_text))
+        for row in reader:
+            ws.append(row)
+        xlsx_path = UPLOADS_DIR / f"p2x_{uuid.uuid4().hex[:8]}.xlsx"
+        wb.save(str(xlsx_path))
+        return FileResponse(
+            str(xlsx_path),
+            media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            filename=f"{stem}.xlsx",
+        )
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"PDF to Excel failed: {exc}")
+
+
+@app.post("/api/ai/batch-image-to-text")
+async def ai_batch_image_to_text(
+    files: List[UploadFile] = File(...),
+    mode: str = Form("extract"),
+    target_language: str = Form("English"),
+    model: str = Form("gemini-3.5-flash-lite"),
+    output_format: str = Form("docx"),
+):
+    api_key = os.environ.get("GEMINI_API_KEY")
+    if not api_key:
+        raise HTTPException(status_code=400, detail="Server GEMINI_API_KEY is not configured.")
+    if not files:
+        raise HTTPException(status_code=400, detail="Please upload at least 1 image.")
+
+    parts = []
+    try:
+        for idx, uf in enumerate(files, start=1):
+            img_bytes = await uf.read()
+            mime = uf.content_type or "image/jpeg"
+            text = ocr_image(
+                image_bytes=img_bytes,
+                mime_type=mime,
+                mode=mode,
+                target_language=target_language,
+                model=model,
+                api_key=api_key,
+            )
+            parts.append(f"## Page {idx} ({uf.filename})\n\n{text}")
+
+        combined = "\n\n---\n\n".join(parts)
+        uid = uuid.uuid4().hex[:8]
+        if output_format == "txt":
+            txt_path = UPLOADS_DIR / f"batch_ocr_{uid}.txt"
+            txt_path.write_text(combined, encoding="utf-8")
+            return FileResponse(str(txt_path), media_type="text/plain; charset=utf-8", filename="batch_extracted.txt")
+
+        docx_path = UPLOADS_DIR / f"batch_ocr_{uid}.docx"
+        build_docx_from_markdown(combined, docx_path, "Batch Image OCR")
+        return FileResponse(
+            str(docx_path),
+            media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            filename="batch_extracted.docx",
+        )
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Batch Image OCR failed: {exc}")
+
+
 

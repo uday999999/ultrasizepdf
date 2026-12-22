@@ -402,3 +402,83 @@ def build_html_and_pdf(
         "pdf_path": str(pdf_path),
         "batches_included": len(batch_files),
     }
+
+
+def build_docx_from_markdown(md_text: str, docx_path: Path, book_title: str) -> Path:
+    from docx import Document
+
+    doc = Document()
+    doc.add_heading(book_title, level=0)
+
+    for raw_line in md_text.splitlines():
+        line = raw_line.strip()
+        if not line or line.startswith("<!--"):
+            continue
+        if line.startswith("### "):
+            doc.add_heading(line[4:].strip(), level=3)
+        elif line.startswith("## "):
+            doc.add_heading(line[3:].strip(), level=2)
+        elif line.startswith("# "):
+            doc.add_heading(line[2:].strip(), level=1)
+        elif line.startswith("> "):
+            p = doc.add_paragraph(line[2:].strip())
+            p.paragraph_format.left_indent = 360000  # ~0.4 inch
+        elif line == "---":
+            doc.add_paragraph("────────────────────")
+        else:
+            doc.add_paragraph(line)
+
+    doc.save(str(docx_path))
+    return docx_path
+
+
+def render_html_to_pdf_file(html_content: str, html_path: Path, pdf_path: Path) -> Path:
+    html_path.write_text(html_content, encoding="utf-8")
+    chrome = find_chrome()
+    if not chrome:
+        raise RuntimeError("Chrome / Chromium not found for PDF rendering.")
+    cmd = [
+        chrome,
+        "--headless=new",
+        "--disable-gpu",
+        "--no-sandbox",
+        f"--print-to-pdf={pdf_path}",
+        "--print-to-pdf-no-header",
+        html_path.resolve().as_uri(),
+    ]
+    result = subprocess.run(cmd, capture_output=True, text=True, timeout=180)
+    if result.returncode != 0 or not pdf_path.exists():
+        raise RuntimeError(f"PDF rendering failed: {result.stderr or result.stdout}")
+    return pdf_path
+
+
+def extract_pdf_tables_to_csv(
+    pdf_path: Path,
+    model: str = "gemini-3.5-flash-lite",
+    api_key: Optional[str] = None,
+) -> str:
+    client = genai.Client(api_key=api_key) if api_key else genai.Client()
+    pdf_b64 = base64.b64encode(pdf_path.read_bytes()).decode("utf-8")
+    prompt = (
+        "You are an expert financial and document data extractor.\n"
+        "Extract ALL tabular data (such as bank statement transactions, invoices, or tables) from this PDF.\n"
+        "Output ONLY valid RFC-4180 CSV with a single clean header row and one row per transaction/record.\n"
+        "Do NOT wrap in markdown code fences. Do NOT include any explanation or preamble."
+    )
+    interaction = client.interactions.create(
+        model=model,
+        input=[
+            {"type": "document", "data": pdf_b64, "mime_type": "application/pdf"},
+            {"type": "text", "text": prompt},
+        ],
+        store=False,
+    )
+    text = (interaction.output_text or "").strip()
+    if text.startswith("```"):
+        lines = text.splitlines()
+        text = "\n".join(lines[1:-1] if lines[-1].strip() == "```" else lines[1:]).strip()
+    if not text:
+        raise RuntimeError("No tabular data could be extracted from the PDF.")
+    return text
+
+

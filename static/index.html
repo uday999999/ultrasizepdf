@@ -3,298 +3,459 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>UltraSizePDF — Large PDF Translator &amp; Image-to-Text (All Indian Languages)</title>
+  <title>UltraSizePDF — Translate Large Scanned PDF Books (100–1,000+ Pages) &amp; Image to Text</title>
+  <meta name="description" content="Translate large scanned PDF books (100 to 1,000+ pages) into English and all 22 Indian languages (Telugu, Hindi, Tamil, Kannada, Malayalam, Marathi, Bengali, Sanskrit). Includes Image to Text OCR, PDF to Word, and free Split, Merge &amp; Compress PDF tools." />
+  <meta name="keywords" content="large pdf translator, scanned pdf translator, translate pdf book to telugu, hindi pdf to telugu, sanskrit pdf translator, indian languages pdf ocr, image to text ocr, pdf to word, split large pdf, merge pdf, compress pdf, ultrasizepdf" />
+  <link rel="canonical" href="https://ultrasizepdf.com/" />
+  <meta name="robots" content="index, follow" />
+  <meta property="og:title" content="UltraSizePDF — Large Scanned PDF Book Translator &amp; OCR" />
+  <meta property="og:description" content="Convert 100–1,000+ page scanned PDFs into English &amp; all 22 Indian languages starting at ₹30. Plus free Split, Merge &amp; Compress PDF tools." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://ultrasizepdf.com/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="UltraSizePDF — Large Scanned PDF Book Translator" />
+  <meta name="twitter:description" content="Translate 500+ page scanned PDF books into all 22 Indian languages &amp; English starting at ₹30." />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "UltraSizePDF",
+    "url": "https://ultrasizepdf.com",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "Web",
+    "description": "AI-powered large scanned PDF book translator and OCR tool supporting English and all 22 official Indian languages, plus free Split, Merge, and Compress PDF utilities.",
+    "offers": {
+      "@type": "Offer",
+      "price": "30",
+      "priceCurrency": "INR"
+    }
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Can UltraSizePDF translate 500+ page scanned PDF books?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes. UltraSizePDF automatically splits large scanned PDFs (100 to 1,000+ pages) into batches, performs AI OCR and translation without skipping pages, and compiles a single formatted Unicode PDF."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Which Indian languages are supported?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "UltraSizePDF supports English and all 22 official Indian languages including Telugu, Hindi, Tamil, Kannada, Malayalam, Bengali, Marathi, Gujarati, Punjabi, Odia, Urdu, and Sanskrit."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How much does it cost to translate a large PDF?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Standard translation starts at ₹30 (covering up to 100 pages) and ₹0.30 per page after 100 pages. No monthly subscription is required."
+        }
+      }
+    ]
+  }
+  </script>
+  <!-- Google AdSense: Replace ca-pub-XXXXXXXXXXXXXXXX with your AdSense Publisher ID once approved -->
+  <!-- <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX" crossorigin="anonymous"></script> -->
   <style>
     :root {
-      --bg: #0f1117;
-      --card: #181b23;
-      --border: #2a2f3d;
-      --text: #e8eaf0;
-      --muted: #9aa3b2;
-      --accent: #7c5cff;
-      --accent-hover: #6a48f5;
-      --green: #22c55e;
-      --amber: #f59e0b;
-      --red: #ef4444;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #4f46e5;
+      --accent-hover: #4338ca;
+      --accent-soft: #eef2ff;
+      --green: #16a34a;
+      --red: #dc2626;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
       background: var(--bg);
       color: var(--text);
       line-height: 1.5;
     }
-    .container {
-      max-width: 1120px;
-      margin: 0 auto;
-      padding: 28px 20px 60px;
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* Navbar */
+    .navbar {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
     }
-    header {
+    .nav-inner {
+      max-width: 960px;
+      margin: 0 auto;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 24px;
-      flex-wrap: wrap;
-      gap: 12px;
+      gap: 16px;
     }
-    h1 { margin: 0; font-size: 1.55rem; font-weight: 700; }
-    .subtitle { color: var(--muted); font-size: 0.9rem; margin-top: 2px; }
-    .badges { display: flex; gap: 8px; }
-    .badge {
-      font-size: 0.78rem;
-      padding: 4px 10px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--card);
+    .brand {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      display: inline-block;
+    }
+    .nav-tabs {
+      display: flex;
+      gap: 6px;
+      background: #f1f5f9;
+      padding: 4px;
+      border-radius: 10px;
+    }
+    .tab-btn {
+      background: transparent;
+      border: none;
       color: var(--muted);
+      padding: 7px 14px;
+      border-radius: 7px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
     }
-    .badge.ok { border-color: rgba(34,197,94,0.4); color: #86efac; }
-    .badge.warn { border-color: rgba(245,158,11,0.4); color: #fcd34d; }
+    .tab-btn.active {
+      background: var(--card);
+      color: var(--text);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
 
-    .grid {
-      display: grid;
-      grid-template-columns: 1.1fr 0.9fr;
-      gap: 20px;
+    /* Main */
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 36px 20px 64px;
     }
-    @media (max-width: 860px) {
-      .grid { grid-template-columns: 1fr; }
+    .hero {
+      text-align: center;
+      margin-bottom: 28px;
     }
+    .hero h1 {
+      margin: 0 0 8px;
+      font-size: 2rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+    }
+    .hero p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 1rem;
+    }
+
     .card {
       background: var(--card);
       border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
+    }
+
+    /* Upload dropzone */
+    .dropzone {
+      border: 2px dashed #cbd5e1;
       border-radius: 12px;
-      padding: 20px;
+      padding: 28px 20px;
+      text-align: center;
+      cursor: pointer;
+      background: #fafbff;
+      transition: border-color 0.15s, background 0.15s;
+      position: relative;
     }
-    .card h2 {
-      margin: 0 0 14px;
-      font-size: 1.05rem;
-      font-weight: 600;
+    .dropzone:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
     }
+    .dropzone input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+      width: 100%;
+      height: 100%;
+    }
+    .dropzone-title {
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+    .dropzone-sub {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .file-pill {
+      margin-top: 12px;
+      display: none;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      color: #166534;
+      font-size: 0.88rem;
+      font-weight: 500;
+    }
+
     label {
       display: block;
       font-size: 0.82rem;
-      color: var(--muted);
-      margin-bottom: 5px;
-      margin-top: 12px;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 6px;
+      margin-top: 16px;
     }
     input, select, textarea {
       width: 100%;
-      padding: 9px 11px;
-      border-radius: 8px;
+      padding: 10px 12px;
+      border-radius: 9px;
       border: 1px solid var(--border);
-      background: #11131a;
+      background: #fff;
       color: var(--text);
-      font-size: 0.9rem;
+      font-size: 0.92rem;
       font-family: inherit;
     }
     input:focus, select:focus, textarea:focus {
       outline: none;
       border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
     }
-    .row {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-    }
+
     .row-2 {
       display: grid;
       grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    @media (max-width: 600px) {
+      .row-2 { grid-template-columns: 1fr; }
+      .hero h1 { font-size: 1.55rem; }
+    }
+
+    .price-bar {
+      margin-top: 20px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: var(--accent-soft);
+      border: 1px solid #c7d2fe;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
       gap: 10px;
     }
-    .inline-group {
-      display: flex;
-      gap: 8px;
+    .price-amount {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--accent);
     }
-    .inline-group input { flex: 1; }
+    .price-note {
+      font-size: 0.82rem;
+      color: #475569;
+    }
 
-    button {
-      cursor: pointer;
+    .btn-primary {
+      width: 100%;
+      margin-top: 16px;
+      padding: 13px 18px;
       border: none;
-      border-radius: 8px;
-      padding: 9px 14px;
-      font-size: 0.88rem;
-      font-weight: 600;
+      border-radius: 10px;
       background: var(--accent);
       color: #fff;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
       transition: background 0.15s;
     }
-    button:hover { background: var(--accent-hover); }
-    button.secondary {
-      background: #252a38;
-      color: var(--text);
-    }
-    button.secondary:hover { background: #30374a; }
-    button.danger { background: #991b1b; }
-    button.danger:hover { background: #b91c1c; }
-    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
 
-    .actions {
-      display: flex;
-      gap: 10px;
-      margin-top: 18px;
-      flex-wrap: wrap;
-    }
-    .info-box {
-      margin-top: 10px;
-      padding: 10px 12px;
-      border-radius: 8px;
-      background: #11131a;
+    .btn-secondary {
+      padding: 9px 14px;
       border: 1px solid var(--border);
-      font-size: 0.85rem;
-      color: var(--muted);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--text);
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-secondary:hover { background: #f8fafc; }
+    .btn-danger {
+      padding: 9px 14px;
+      border: 1px solid #fecaca;
+      border-radius: 8px;
+      background: #fef2f2;
+      color: var(--red);
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Progress card */
+    .progress-card {
+      margin-top: 20px;
+      display: none;
     }
     .progress-wrap {
-      margin: 14px 0;
-      background: #11131a;
+      margin: 12px 0;
+      background: #e2e8f0;
       border-radius: 999px;
       height: 10px;
       overflow: hidden;
-      border: 1px solid var(--border);
     }
     .progress-bar {
       height: 100%;
       width: 0%;
-      background: linear-gradient(90deg, var(--accent), #38bdf8);
+      background: var(--accent);
       transition: width 0.3s ease;
     }
-    .log-box {
-      background: #0b0d12;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px;
-      height: 210px;
-      overflow-y: auto;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.78rem;
-      color: #cbd5e1;
-      white-space: pre-wrap;
-    }
-    .preview-box {
-      background: #0b0d12;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 12px;
-      max-height: 300px;
-      overflow-y: auto;
-      font-size: 0.9rem;
-      white-space: pre-wrap;
-      margin-top: 12px;
-    }
-    .job-item {
-      padding: 10px 12px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      margin-bottom: 8px;
-      cursor: pointer;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: #131620;
-    }
-    .job-item:hover, .job-item.active {
-      border-color: var(--accent);
-      background: #1a1e2e;
-    }
-    .status-pill {
-      font-size: 0.74rem;
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-weight: 600;
-      text-transform: uppercase;
-    }
-    .status-running { background: rgba(124,92,255,0.2); color: #c4b5fd; }
-    .status-completed { background: rgba(34,197,94,0.2); color: #86efac; }
-    .status-paused { background: rgba(245,158,11,0.2); color: #fcd34d; }
-    .status-error { background: rgba(239,68,68,0.2); color: #fca5a5; }
-    .status-created { background: rgba(148,163,184,0.2); color: #cbd5e1; }
-    .tabs {
+    .actions {
       display: flex;
       gap: 8px;
-      margin-bottom: 18px;
+      flex-wrap: wrap;
+      margin-top: 12px;
     }
-    .tab-btn {
-      background: var(--card);
+    .preview-box {
+      margin-top: 14px;
+      padding: 14px;
+      background: #f8fafc;
       border: 1px solid var(--border);
-      color: var(--muted);
-      padding: 8px 16px;
-      border-radius: 8px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .tab-btn.active {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #fff;
-    }
-    .img-preview {
-      max-width: 100%;
-      max-height: 260px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      margin-top: 10px;
+      border-radius: 10px;
+      max-height: 280px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      font-size: 0.9rem;
       display: none;
     }
+
+    details {
+      margin-top: 14px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    details summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: #475569;
+    }
+
+    .img-preview {
+      max-width: 100%;
+      max-height: 220px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      margin-top: 12px;
+      display: none;
+    }
+
+    .features {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-top: 28px;
+    }
+    @media (max-width: 640px) {
+      .features { grid-template-columns: 1fr; }
+    }
+    .feat {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .feat strong { display: block; font-size: 0.92rem; margin-bottom: 4px; }
+    .feat span { font-size: 0.82rem; color: var(--muted); }
+
+    footer {
+      margin-top: 48px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      text-align: center;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+    footer a { margin: 0 10px; color: #475569; }
+    .ad-slot {
+      margin: 18px 0;
+      padding: 16px;
+      border: 1px dashed #cbd5e1;
+      border-radius: 10px;
+      background: #f1f5f9;
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+      min-height: 90px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .seo-links {
+      margin-top: 24px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px 14px;
+      font-size: 0.8rem;
+    }
+    .seo-links a { color: var(--muted); }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <div>
-        <h1>UltraSizePDF</h1>
-        <div class="subtitle">Translate &amp; OCR large scanned PDF books (100–1,000+ pages) into all 22 Indian languages &amp; English · ₹30 up to 100 pages, ₹0.30/page after</div>
+  <nav class="navbar">
+    <div class="nav-inner">
+      <div class="brand"><span class="brand-dot"></span> UltraSizePDF</div>
+      <div class="nav-tabs">
+        <button id="tabPdf" class="tab-btn active" onclick="switchTab('pdf')">PDF Translator</button>
+        <button id="tabImg" class="tab-btn" onclick="switchTab('img')">Image to Text</button>
+        <button id="tabAi" class="tab-btn" onclick="switchTab('ai')">AI Converters</button>
+        <button id="tabTools" class="tab-btn" onclick="switchTab('tools')">Free PDF Tools</button>
       </div>
-      <div class="badges">
-        <span id="chromeBadge" class="badge">Checking Chrome…</span>
-        <span id="keyBadge" class="badge">Checking API Key…</span>
-      </div>
-    </header>
-
-    <div class="tabs">
-      <button id="tabPdf" class="tab-btn active" onclick="switchTab('pdf')">PDF Book Translator</button>
-      <button id="tabImg" class="tab-btn" onclick="switchTab('img')">Image to Text (OCR)</button>
     </div>
+  </nav>
 
-    <div id="pdfSection" class="grid">
-      <!-- Left: Configure & Start -->
+  <div class="container">
+    <!-- PDF Section -->
+    <div id="pdfSection">
+      <div class="hero">
+        <h1>Translate Large Scanned PDF Books</h1>
+        <p>Convert 100 to 1,000+ page scanned PDFs into all 22 Indian languages &amp; English — starting at ₹30.</p>
+      </div>
+
       <div class="card">
-        <h2>1. Source PDF &amp; Translation Settings</h2>
-
-        <label for="pdfPath">Local PDF Path (best for large 500+ page books)</label>
-        <div class="inline-group">
-          <input id="pdfPath" type="text" value="/Users/uday/Downloads/Yogini Tantra - Kanhaiyya Lal Mishra.pdf" placeholder="/path/to/book.pdf" />
-          <button class="secondary" onclick="inspectLocalPdf()">Inspect</button>
+        <div class="dropzone">
+          <input id="pdfUpload" type="file" accept=".pdf" onchange="uploadPdf(this)" />
+          <div class="dropzone-title">Drop your PDF here or click to browse</div>
+          <div class="dropzone-sub">Supports large scanned books (500+ pages) · Files are not stored permanently</div>
         </div>
-
-        <label for="pdfUpload">Or Upload a PDF</label>
-        <input id="pdfUpload" type="file" accept=".pdf" onchange="uploadPdf(this)" />
-
-        <div id="pdfInfo" class="info-box" style="display:none;"></div>
-
-        <div class="row">
-          <div>
-            <label for="startPage">Start Page</label>
-            <input id="startPage" type="number" min="1" value="1" oninput="updatePriceEstimate()" />
-          </div>
-          <div>
-            <label for="endPage">End Page</label>
-            <input id="endPage" type="number" min="1" value="5" oninput="updatePriceEstimate()" />
-          </div>
-          <div>
-            <label for="batchSize">Pages / Batch (Auto)</label>
-            <input id="batchSize" type="number" min="1" max="25" value="5" />
-          </div>
-        </div>
-
-        <div id="priceBox" class="info-box" style="margin-top:10px; color:#e8eaf0;">
-          Estimated Price: <strong>₹30</strong> <span style="color:var(--muted);">(₹30 minimum up to 100 pages · ₹0.30/page after 100 pages)</span>
-        </div>
+        <div id="pdfInfo" class="file-pill"></div>
 
         <div class="row-2">
           <div>
             <label for="targetLang">Target Language</label>
             <select id="targetLang">
-              <option value="Telugu" selected>Telugu (తెలుగు)</option>
+              <option value="English" selected>English</option>
+              <option value="Telugu">Telugu (తెలుగు)</option>
               <option value="Hindi">Hindi (हिन्दी)</option>
               <option value="Tamil">Tamil (தமிழ்)</option>
               <option value="Kannada">Kannada (ಕನ್ನಡ)</option>
@@ -316,248 +477,455 @@
               <option value="Dogri">Dogri (डोगरी)</option>
               <option value="Bodo">Bodo (बड़ो)</option>
               <option value="Santali">Santali (ᱥᱟᱱᱛᱟᱲᱤ)</option>
-              <option value="English">English</option>
             </select>
           </div>
           <div>
-            <label for="model">Gemini Vision Model (Tier)</label>
+            <label for="model">Quality Tier</label>
             <select id="model" onchange="updatePriceEstimate()">
-              <option value="gemini-3.5-flash-lite" selected>Standard — gemini-3.5-flash-lite (₹0.30/page · ₹30 min)</option>
-              <option value="gemini-4-hydrogen">Balanced — gemini-4-hydrogen (₹0.60/page · ₹60 min)</option>
-              <option value="gemini-4-neon">Pro / Scholar — gemini-4-neon (₹1.00/page · ₹100 min)</option>
-              <option value="gemini-4-carbon">Frontier — gemini-4-carbon (₹1.50/page · ₹150 min)</option>
+              <option value="gemini-3.5-flash-lite" selected>Standard (₹0.30/page · ₹30 min)</option>
+              <option value="gemini-4-hydrogen">Balanced (₹0.60/page · ₹60 min)</option>
+              <option value="gemini-4-neon">Pro / Scholar (₹1.00/page · ₹100 min)</option>
+              <option value="gemini-4-carbon">Ultra Precision (₹1.50/page · ₹150 min)</option>
             </select>
           </div>
         </div>
 
-        <label for="style">Mode / Translation Style</label>
+        <label for="style">Output Mode</label>
         <select id="style">
-          <option value="preserve_verses" selected>Preserve Sanskrit verses in target script + translation</option>
-          <option value="direct">Direct full translation into target language</option>
-          <option value="bilingual">Bilingual (Original transcription + Translation)</option>
-          <option value="same_language_ocr">Same Language OCR Only (Extract text as-is, no translation)</option>
+          <option value="direct" selected>Full translation into target language</option>
+          <option value="preserve_verses">Preserve verses in target script + translation</option>
+          <option value="bilingual">Bilingual (Original text + Translation)</option>
+          <option value="same_language_ocr">Same Language OCR Only (Extract text as-is)</option>
         </select>
 
-        <label for="customInstr">Custom Instructions (optional)</label>
-        <textarea id="customInstr" rows="2" placeholder="e.g., Use traditional Telugu literary style for shastra terms..."></textarea>
+        <details>
+          <summary>Optional: Page range &amp; custom instructions</summary>
+          <div class="row-2" style="margin-top:8px;">
+            <div>
+              <label for="startPage">Start Page</label>
+              <input id="startPage" type="number" min="1" value="1" oninput="updatePriceEstimate()" />
+            </div>
+            <div>
+              <label for="endPage">End Page</label>
+              <input id="endPage" type="number" min="1" value="100" oninput="updatePriceEstimate()" />
+            </div>
+          </div>
+          <label for="customInstr">Custom Instructions (optional)</label>
+          <textarea id="customInstr" rows="2" placeholder="e.g., Use traditional literary style..."></textarea>
+        </details>
 
-        <label for="apiKey">Gemini API Key (leave blank if GEMINI_API_KEY env var is set)</label>
-        <input id="apiKey" type="password" placeholder="AIza..." />
-
-        <div class="actions">
-          <button id="startBtn" onclick="createAndRunJob()">Split, Translate &amp; Build PDF</button>
+        <div id="priceBox" class="price-bar">
+          <div>
+            <div style="font-weight:700; font-size:0.92rem;">Estimated Total</div>
+            <div id="priceNote" class="price-note">₹30 minimum (up to 100 pages) · ₹0.30/page after 100 pages</div>
+          </div>
+          <div id="priceAmount" class="price-amount">₹30</div>
         </div>
+
+        <div style="margin-top:16px; display:flex; flex-direction:column; gap:10px; font-size:0.86rem; color:#334155;">
+          <label style="display:flex; align-items:flex-start; gap:8px; margin:0; font-weight:500; cursor:pointer;">
+            <input id="chkOptions" type="checkbox" style="width:auto; margin-top:3px;" onchange="updateSubmitState()" />
+            <span>I have reviewed my uploaded PDF, Target Language, Quality Tier, and Output Mode.</span>
+          </label>
+          <label style="display:flex; align-items:flex-start; gap:8px; margin:0; font-weight:500; cursor:pointer;">
+            <input id="chkTerms" type="checkbox" style="width:auto; margin-top:3px;" onchange="updateSubmitState()" />
+            <span>I agree to the <a href="/terms" target="_blank">Terms &amp; Refund Policy</a> and understand conversion begins immediately after payment.</span>
+          </label>
+        </div>
+
+        <button id="startBtn" class="btn-primary" onclick="createAndRunJob()" disabled>Pay ₹30 &amp; Convert PDF</button>
       </div>
 
-      <!-- Right: Live Progress & Jobs -->
-      <div class="card">
-        <h2>2. Live Progress &amp; Output</h2>
-        <div id="activeJobHeader" class="info-box">No active job selected. Start a job on the left or pick a previous job below.</div>
-
-        <div class="progress-wrap">
-          <div id="progressBar" class="progress-bar"></div>
+      <!-- Progress Card -->
+      <div id="progressCard" class="card progress-card">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <strong id="activeJobTitle">Processing PDF...</strong>
+          <span id="progressText" style="font-size:0.85rem; color:var(--muted);">0%</span>
         </div>
-        <div id="progressText" style="font-size:0.84rem; color:var(--muted); margin-bottom:10px;">0 / 0 batches</div>
+        <div class="progress-wrap"><div id="progressBar" class="progress-bar"></div></div>
 
-        <div class="actions" style="margin-top:0; margin-bottom:12px;">
-          <button id="resumeBtn" class="secondary" onclick="resumeCurrentJob()" disabled>Resume</button>
-          <button id="stopBtn" class="danger" onclick="stopCurrentJob()" disabled>Pause</button>
-          <button id="buildPdfBtn" class="secondary" onclick="rebuildPdf()" disabled>Build Partial PDF</button>
-          <button id="previewBtn" class="secondary" onclick="loadPreview()" disabled>Preview Text</button>
+        <div class="actions">
+          <button id="stopBtn" class="btn-danger" onclick="stopCurrentJob()" disabled>Pause</button>
+          <button id="resumeBtn" class="btn-secondary" onclick="resumeCurrentJob()" disabled>Resume</button>
+          <button id="previewBtn" class="btn-secondary" onclick="loadPreview()" disabled>Preview Text</button>
         </div>
 
-        <div id="downloadLinks" class="actions" style="margin-top:0; margin-bottom:12px; display:none;">
-          <a id="dlPdf" target="_blank"><button>Download PDF</button></a>
-          <a id="dlTxt" target="_blank"><button class="secondary">Download .txt</button></a>
-          <a id="dlMd" target="_blank"><button class="secondary">Download Markdown</button></a>
-          <a id="dlHtml" target="_blank"><button class="secondary">Download HTML</button></a>
+        <div id="downloadLinks" class="actions" style="display:none; margin-top:14px;">
+          <a id="dlPdf" target="_blank"><button class="btn-primary" style="width:auto; margin:0; padding:10px 18px;">Download PDF</button></a>
+          <a id="dlDocx" target="_blank"><button class="btn-secondary">Download Word (.docx)</button></a>
+          <a id="dlTxt" target="_blank"><button class="btn-secondary">Download .txt</button></a>
+          <a id="dlMd" target="_blank"><button class="btn-secondary">Download Markdown</button></a>
         </div>
 
-        <div id="logBox" class="log-box">Logs will appear here...</div>
-        <div id="previewBox" class="preview-box" style="display:none;"></div>
+        <div id="previewBox" class="preview-box"></div>
+      </div>
 
-        <h2 style="margin-top:20px;">Recent Jobs</h2>
-        <div id="jobsList"></div>
+      <div class="features">
+        <div class="feat">
+          <strong>Built for Large Books</strong>
+          <span>Handles 500+ page scanned PDFs without skipping or summarizing pages.</span>
+        </div>
+        <div class="feat">
+          <strong>All 22 Indian Languages</strong>
+          <span>Clean Unicode PDF rendering for Telugu, Hindi, Tamil, Sanskrit, and more.</span>
+        </div>
+        <div class="feat">
+          <strong>No Subscription Needed</strong>
+          <span>Pay per PDF — ₹30 minimum up to 100 pages, ₹0.30/page after.</span>
+        </div>
       </div>
     </div>
 
-    <!-- Image to Text (OCR) Section -->
-    <div id="imgSection" class="grid" style="display:none;">
+    <!-- Image to Text Section -->
+    <div id="imgSection" style="display:none;">
+      <div class="hero">
+        <h1>Image to Text (OCR)</h1>
+        <p>Extract or translate text from any book page photo or screenshot in seconds.</p>
+      </div>
+
       <div class="card">
-        <h2>1. Upload Image</h2>
-        <label for="imgFile">Select Image (PNG, JPG, WebP)</label>
-        <input id="imgFile" type="file" accept="image/*" onchange="previewSelectedImage(this)" />
+        <div class="dropzone">
+          <input id="imgFile" type="file" accept="image/*" onchange="previewSelectedImage(this)" />
+          <div class="dropzone-title">Drop an image here or click to upload</div>
+          <div class="dropzone-sub">PNG, JPG, or WebP</div>
+        </div>
         <img id="imgPreview" class="img-preview" alt="Selected preview" />
 
         <div class="row-2">
           <div>
             <label for="imgMode">Mode</label>
             <select id="imgMode" onchange="toggleImgLang()">
-              <option value="extract" selected>Extract Text Only (Pure OCR)</option>
-              <option value="translate">OCR + Translate</option>
+              <option value="extract" selected>Extract Text Only (Same Language)</option>
+              <option value="translate">Extract &amp; Translate</option>
             </select>
           </div>
-          <div id="imgLangWrap" style="display:none;">
-            <label for="imgTargetLang">Target Language</label>
-            <select id="imgTargetLang">
-              <option value="Telugu" selected>Telugu (తెలుగు)</option>
-              <option value="Hindi">Hindi (हिन्दी)</option>
-              <option value="Tamil">Tamil (தமிழ்)</option>
-              <option value="Kannada">Kannada (ಕನ್ನಡ)</option>
-              <option value="Malayalam">Malayalam (മലയാളം)</option>
-              <option value="Bengali">Bengali (বাংলা)</option>
-              <option value="Marathi">Marathi (मराठी)</option>
-              <option value="Gujarati">Gujarati (ગુજરાતી)</option>
-              <option value="Punjabi">Punjabi (ਪੰਜਾਬੀ)</option>
-              <option value="Odia">Odia (ଓଡ଼ିଆ)</option>
-              <option value="Assamese">Assamese (অসমীয়া)</option>
-              <option value="Urdu">Urdu (اردو)</option>
-              <option value="Sanskrit">Sanskrit (संस्कृतम्)</option>
-              <option value="Konkani">Konkani (कोंकणी)</option>
-              <option value="Maithili">Maithili (मैथिली)</option>
-              <option value="Manipuri">Manipuri (মৈতৈলোন্)</option>
-              <option value="Nepali">Nepali (नेपाली)</option>
-              <option value="Kashmiri">Kashmiri (کٲشُر)</option>
-              <option value="Sindhi">Sindhi (سنڌي)</option>
-              <option value="Dogri">Dogri (डोगरी)</option>
-              <option value="Bodo">Bodo (बड़ो)</option>
-              <option value="Santali">Santali (ᱥᱟᱱᱛᱟᱲᱤ)</option>
-              <option value="English">English</option>
+          <div>
+            <label for="imgModel">Quality Tier</label>
+            <select id="imgModel">
+              <option value="gemini-3.5-flash-lite" selected>Standard</option>
+              <option value="gemini-4-hydrogen">Balanced</option>
+              <option value="gemini-4-neon">Pro / Scholar</option>
+              <option value="gemini-4-carbon">Ultra Precision</option>
             </select>
           </div>
         </div>
 
-        <label for="imgModel">Gemini Vision Model</label>
-        <select id="imgModel">
-          <option value="gemini-3.5-flash-lite" selected>Standard — gemini-3.5-flash-lite</option>
-          <option value="gemini-4-hydrogen">Balanced — gemini-4-hydrogen</option>
-          <option value="gemini-4-neon">Pro / Scholar — gemini-4-neon</option>
-          <option value="gemini-4-carbon">Frontier — gemini-4-carbon</option>
-        </select>
-
-        <label for="imgInstr">Custom Instructions (optional)</label>
-        <textarea id="imgInstr" rows="2" placeholder="e.g., Preserve Devanagari verse numbering..."></textarea>
-
-        <label for="imgApiKey">Gemini API Key (optional — shares key with PDF tab or env var)</label>
-        <input id="imgApiKey" type="password" placeholder="AIza..." />
-
-        <div class="actions">
-          <button id="imgRunBtn" onclick="runImageOcr()">Extract Text</button>
+        <div id="imgLangWrap" style="display:none;">
+          <label for="imgTargetLang">Target Language</label>
+          <select id="imgTargetLang">
+            <option value="English" selected>English</option>
+            <option value="Telugu">Telugu (తెలుగు)</option>
+            <option value="Hindi">Hindi (हिन्दी)</option>
+            <option value="Tamil">Tamil (தமிழ்)</option>
+            <option value="Kannada">Kannada (ಕನ್ನಡ)</option>
+            <option value="Malayalam">Malayalam (മലയാളം)</option>
+            <option value="Bengali">Bengali (বাংলা)</option>
+            <option value="Marathi">Marathi (मराठी)</option>
+            <option value="Gujarati">Gujarati (ગુજરાતી)</option>
+            <option value="Punjabi">Punjabi (ਪੰਜਾਬੀ)</option>
+            <option value="Odia">Odia (ଓଡ଼ିଆ)</option>
+            <option value="Assamese">Assamese (অসমীয়া)</option>
+            <option value="Urdu">Urdu (اردو)</option>
+            <option value="Sanskrit">Sanskrit (संस्कृतम्)</option>
+            <option value="English">English</option>
+          </select>
         </div>
-      </div>
 
-      <div class="card">
-        <h2>2. Extracted Text</h2>
-        <div id="imgStatus" class="info-box">Upload an image and click Extract Text.</div>
-        <div class="actions" style="margin-top:12px;">
-          <button id="copyImgBtn" class="secondary" onclick="copyImgText()" disabled>Copy Text</button>
-          <button id="dlImgBtn" class="secondary" onclick="downloadImgText()" disabled>Download .txt</button>
+        <button id="imgRunBtn" class="btn-primary" onclick="runImageOcr()">Extract Text</button>
+
+        <div id="imgResultWrap" style="display:none; margin-top:20px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <strong id="imgStatus" style="font-size:0.9rem;">Extracted Text</strong>
+            <div style="display:flex; gap:8px;">
+              <button class="btn-secondary" onclick="copyImgText()">Copy</button>
+              <button class="btn-secondary" onclick="downloadImgText()">Download .txt</button>
+            </div>
+          </div>
+          <textarea id="imgOutput" rows="12" style="line-height:1.7;"></textarea>
         </div>
-        <textarea id="imgOutput" rows="16" style="margin-top:12px; font-family:inherit; line-height:1.7;" placeholder="Extracted text will appear here..."></textarea>
       </div>
     </div>
 
-    <footer style="margin-top:36px; padding-top:18px; border-top:1px solid var(--border); text-align:center; font-size:0.84rem; color:var(--muted);">
-      <a href="/about" style="color:#a78bfa; margin:0 10px; text-decoration:none;">About Us</a>
-      <a href="/contact" style="color:#a78bfa; margin:0 10px; text-decoration:none;">Contact Us</a>
-      <a href="/privacy" style="color:#a78bfa; margin:0 10px; text-decoration:none;">Privacy Policy</a>
-      <a href="/terms" style="color:#a78bfa; margin:0 10px; text-decoration:none;">Terms &amp; Refund Policy</a>
-      <div style="margin-top:8px;">© 2026 UltraSizePDF (ultrasizepdf.com) · ₹30 minimum (up to 100 pages) · ₹0.30/page after 100 pages</div>
+    <!-- Free PDF Tools Section -->
+    <div id="toolsSection" style="display:none;">
+      <div class="hero">
+        <h1>Free Large PDF Tools</h1>
+        <p>Split, merge, compress, or convert large PDFs instantly — 100% free, no signup required.</p>
+      </div>
+
+      <!-- Dedicated Google AdSense Slot (Top of Free Tools Only) -->
+      <div class="ad-slot" id="ad-free-top">
+        <!-- Paste your Google AdSense <ins class="adsbygoogle"> unit here -->
+        <span>Advertisement Space (Free Tools)</span>
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:18px;">
+        <!-- Split PDF -->
+        <div class="card">
+          <strong style="font-size:1.05rem;">Split PDF by Page Range</strong>
+          <div style="font-size:0.85rem; color:var(--muted); margin-bottom:10px;">Extract any range of pages from a large PDF.</div>
+          <input id="splitFile" type="file" accept=".pdf" />
+          <div class="row-2">
+            <div>
+              <label for="splitStart">Start Page</label>
+              <input id="splitStart" type="number" min="1" value="1" />
+            </div>
+            <div>
+              <label for="splitEnd">End Page</label>
+              <input id="splitEnd" type="number" min="1" value="10" />
+            </div>
+          </div>
+          <button class="btn-primary" onclick="runSplitPdf()">Split &amp; Download PDF</button>
+        </div>
+
+        <!-- Merge PDFs -->
+        <div class="card">
+          <strong style="font-size:1.05rem;">Merge Multiple PDFs</strong>
+          <div style="font-size:0.85rem; color:var(--muted); margin-bottom:10px;">Select 2 or more PDFs to combine into one file.</div>
+          <input id="mergeFiles" type="file" accept=".pdf" multiple />
+          <button class="btn-primary" onclick="runMergePdfs()">Merge &amp; Download PDF</button>
+        </div>
+
+        <!-- Compress PDF -->
+        <div class="card">
+          <strong style="font-size:1.05rem;">Compress PDF</strong>
+          <div style="font-size:0.85rem; color:var(--muted); margin-bottom:10px;">Reduce PDF file size cleanly for sharing.</div>
+          <input id="compressFile" type="file" accept=".pdf" />
+          <button class="btn-primary" onclick="runCompressPdf()">Compress &amp; Download PDF</button>
+        </div>
+
+        <!-- Image to PDF -->
+        <div class="card">
+          <strong style="font-size:1.05rem;">Image to PDF</strong>
+          <div style="font-size:0.85rem; color:var(--muted); margin-bottom:10px;">Combine 1 or more PNG/JPG/WebP images into a single PDF.</div>
+          <input id="img2pdfFiles" type="file" accept="image/*" multiple />
+          <button class="btn-primary" onclick="runImageToPdf()">Convert Images to PDF</button>
+        </div>
+
+        <!-- PDF to JPG -->
+        <div class="card">
+          <strong style="font-size:1.05rem;">PDF to JPG</strong>
+          <div style="font-size:0.85rem; color:var(--muted); margin-bottom:10px;">Export every page of a PDF as high-quality JPG images (ZIP).</div>
+          <input id="pdf2jpgFile" type="file" accept=".pdf" />
+          <button class="btn-primary" onclick="runPdfToJpg()">Convert PDF to JPG (ZIP)</button>
+        </div>
+
+        <!-- Text to PDF -->
+        <div class="card">
+          <strong style="font-size:1.05rem;">Text to PDF</strong>
+          <div style="font-size:0.85rem; color:var(--muted); margin-bottom:10px;">Turn plain text (English or any Indian language) into a clean PDF.</div>
+          <input id="txt2pdfTitle" type="text" placeholder="Document Title" value="Document" />
+          <textarea id="txt2pdfBody" rows="4" style="margin-top:8px;" placeholder="Paste your text here..."></textarea>
+          <button class="btn-primary" onclick="runTextToPdf()">Create PDF</button>
+        </div>
+
+        <!-- HTML to PDF -->
+        <div class="card">
+          <strong style="font-size:1.05rem;">HTML to PDF</strong>
+          <div style="font-size:0.85rem; color:var(--muted); margin-bottom:10px;">Paste HTML code or upload an .html file to convert to PDF.</div>
+          <input id="html2pdfFile" type="file" accept=".html,.htm" />
+          <textarea id="html2pdfBody" rows="4" style="margin-top:8px;" placeholder="Or paste HTML here..."></textarea>
+          <button class="btn-primary" onclick="runHtmlToPdf()">Convert HTML to PDF</button>
+        </div>
+      </div>
+
+      <!-- Dedicated Google AdSense Slot (Bottom of Free Tools Only) -->
+      <div class="ad-slot" id="ad-free-bottom">
+        <!-- Paste your Google AdSense <ins class="adsbygoogle"> unit here -->
+        <span>Advertisement Space (Free Tools)</span>
+      </div>
+    </div>
+
+    <!-- AI Converters Section (Paid AI Tools) -->
+    <div id="aiSection" style="display:none;">
+      <div class="hero">
+        <h1>AI Document Converters</h1>
+        <p>Convert bank statements &amp; tables to Excel, or batch-convert 20–50 book photos into a single Word/Text file.</p>
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:18px;">
+        <!-- PDF / Bank Statement to Excel -->
+        <div class="card">
+          <strong style="font-size:1.05rem;">PDF / Bank Statement → Excel (.xlsx / .csv)</strong>
+          <div style="font-size:0.85rem; color:var(--muted); margin-bottom:10px;">Extract transactions, invoices, and tables cleanly into Excel or CSV.</div>
+          <input id="excelFile" type="file" accept=".pdf" />
+          <div class="row-2">
+            <div>
+              <label for="excelFormat">Output Format</label>
+              <select id="excelFormat">
+                <option value="xlsx" selected>Excel (.xlsx)</option>
+                <option value="csv">CSV (.csv)</option>
+              </select>
+            </div>
+            <div>
+              <label for="excelModel">Quality Tier</label>
+              <select id="excelModel">
+                <option value="gemini-3.5-flash-lite" selected>Standard</option>
+                <option value="gemini-4-hydrogen">Balanced</option>
+                <option value="gemini-4-neon">Pro / Scholar</option>
+              </select>
+            </div>
+          </div>
+          <button id="excelBtn" class="btn-primary" onclick="runPdfToExcel()">Convert to Excel / CSV</button>
+        </div>
+
+        <!-- Batch Image to Text -->
+        <div class="card">
+          <strong style="font-size:1.05rem;">Batch Image to Text (20–50 Photos → 1 Word/Text File)</strong>
+          <div style="font-size:0.85rem; color:var(--muted); margin-bottom:10px;">Upload multiple book-page photos at once to extract or translate into a single document.</div>
+          <input id="batchImgFiles" type="file" accept="image/*" multiple />
+          <div class="row-2">
+            <div>
+              <label for="batchImgMode">Mode</label>
+              <select id="batchImgMode">
+                <option value="extract" selected>Extract Text Only (Same Language)</option>
+                <option value="translate">Extract &amp; Translate</option>
+              </select>
+            </div>
+            <div>
+              <label for="batchImgFormat">Output File</label>
+              <select id="batchImgFormat">
+                <option value="docx" selected>Word Document (.docx)</option>
+                <option value="txt">Plain Text (.txt)</option>
+              </select>
+            </div>
+          </div>
+          <div class="row-2">
+            <div>
+              <label for="batchImgLang">Target Language (if translating)</label>
+              <select id="batchImgLang">
+                <option value="English" selected>English</option>
+                <option value="Telugu">Telugu (తెలుగు)</option>
+                <option value="Hindi">Hindi (हिन्दी)</option>
+                <option value="Tamil">Tamil (தமிழ்)</option>
+                <option value="Kannada">Kannada (ಕನ್ನಡ)</option>
+                <option value="Malayalam">Malayalam (മലയാളം)</option>
+                <option value="Marathi">Marathi (मराठी)</option>
+                <option value="Bengali">Bengali (বাংলা)</option>
+                <option value="Gujarati">Gujarati (ગુજરાતી)</option>
+              </select>
+            </div>
+            <div>
+              <label for="batchImgModel">Quality Tier</label>
+              <select id="batchImgModel">
+                <option value="gemini-3.5-flash-lite" selected>Standard</option>
+                <option value="gemini-4-hydrogen">Balanced</option>
+                <option value="gemini-4-neon">Pro / Scholar</option>
+              </select>
+            </div>
+          </div>
+          <button id="batchImgBtn" class="btn-primary" onclick="runBatchImageOcr()">Convert All Images</button>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      <div class="seo-links">
+        <a href="/pdf-to-telugu">PDF to Telugu</a>
+        <a href="/hindi-pdf-to-telugu">Hindi PDF to Telugu</a>
+        <a href="/sanskrit-pdf-to-telugu">Sanskrit PDF to Telugu</a>
+        <a href="/pdf-to-hindi">PDF to Hindi</a>
+        <a href="/pdf-to-tamil">PDF to Tamil</a>
+        <a href="/pdf-to-kannada">PDF to Kannada</a>
+        <a href="/pdf-to-malayalam">PDF to Malayalam</a>
+        <a href="/image-to-text">Image to Text</a>
+        <a href="/pdf-to-excel">PDF to Excel</a>
+        <a href="/bank-statement-to-excel">Bank Statement to Excel</a>
+        <a href="/split-pdf">Split PDF</a>
+        <a href="/merge-pdf">Merge PDF</a>
+        <a href="/compress-pdf">Compress PDF</a>
+      </div>
+      <div style="margin-top:16px;">
+        <a href="/about">About Us</a>
+        <a href="/contact">Contact Us</a>
+        <a href="/privacy">Privacy Policy</a>
+        <a href="/terms">Terms &amp; Refund Policy</a>
+      </div>
+      <div style="margin-top:8px;">© 2026 UltraSizePDF (ultrasizepdf.com)</div>
     </footer>
   </div>
 
   <script>
+    window.__SEO_INIT__ = {};
+    let uploadedPdfPath = null;
     let currentJobId = null;
     let pollTimer = null;
-
-    async function checkHealth() {
-      const res = await fetch('/api/health');
-      const data = await res.json();
-      const cb = document.getElementById('chromeBadge');
-      cb.textContent = data.chrome_available ? 'Chrome PDF: Ready' : 'Chrome PDF: Missing';
-      cb.className = 'badge ' + (data.chrome_available ? 'ok' : 'warn');
-
-      const kb = document.getElementById('keyBadge');
-      kb.textContent = data.has_env_api_key ? 'GEMINI_API_KEY: Env Set' : 'API Key: Enter in Form';
-      kb.className = 'badge ' + (data.has_env_api_key ? 'ok' : 'warn');
-    }
-
-    async function inspectLocalPdf() {
-      const pdfPath = document.getElementById('pdfPath').value.trim();
-      if (!pdfPath) return;
-      const res = await fetch('/api/inspect', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ pdf_path: pdfPath })
-      });
-      const data = await res.json();
-      const box = document.getElementById('pdfInfo');
-      box.style.display = 'block';
-      if (!res.ok) {
-        box.textContent = 'Error: ' + (data.detail || 'Could not inspect PDF');
-        return;
-      }
-      box.textContent = `Loaded: ${data.filename} — ${data.total_pages} pages (${data.size_mb} MB). Auto-set to pages 1–${data.total_pages} (5 pages/batch).`;
-      document.getElementById('startPage').value = 1;
-      document.getElementById('startPage').max = data.total_pages;
-      document.getElementById('endPage').value = data.total_pages;
-      document.getElementById('endPage').max = data.total_pages;
-      document.getElementById('batchSize').value = 5;
-      updatePriceEstimate();
-    }
-
-    async function uploadPdf(input) {
-      if (!input.files.length) return;
-      const form = new FormData();
-      form.append('file', input.files[0]);
-      const res = await fetch('/api/upload', { method: 'POST', body: form });
-      const data = await res.json();
-      const box = document.getElementById('pdfInfo');
-      box.style.display = 'block';
-      if (!res.ok) {
-        box.textContent = 'Upload failed: ' + (data.detail || 'Unknown error');
-        return;
-      }
-      document.getElementById('pdfPath').value = data.path;
-      box.textContent = `Uploaded: ${data.filename} — ${data.total_pages} pages (${data.size_mb} MB). Auto-set to pages 1–${data.total_pages} (5 pages/batch).`;
-      document.getElementById('startPage').value = 1;
-      document.getElementById('startPage').max = data.total_pages;
-      document.getElementById('endPage').value = data.total_pages;
-      document.getElementById('endPage').max = data.total_pages;
-      document.getElementById('batchSize').value = 5;
-      updatePriceEstimate();
-    }
 
     const MODEL_PRICING = {
       'gemini-3.5-flash-lite': { rate: 0.30, min: 30, label: 'Standard' },
       'gemini-4-hydrogen':     { rate: 0.60, min: 60, label: 'Balanced' },
       'gemini-4-neon':         { rate: 1.00, min: 100, label: 'Pro / Scholar' },
-      'gemini-4-carbon':       { rate: 1.50, min: 150, label: 'Frontier' }
+      'gemini-4-carbon':       { rate: 1.50, min: 150, label: 'Ultra Precision' }
     };
+
+    function switchTab(tab) {
+      document.getElementById('pdfSection').style.display = tab === 'pdf' ? 'block' : 'none';
+      document.getElementById('imgSection').style.display = tab === 'img' ? 'block' : 'none';
+      document.getElementById('aiSection').style.display = tab === 'ai' ? 'block' : 'none';
+      document.getElementById('toolsSection').style.display = tab === 'tools' ? 'block' : 'none';
+      document.getElementById('tabPdf').classList.toggle('active', tab === 'pdf');
+      document.getElementById('tabImg').classList.toggle('active', tab === 'img');
+      document.getElementById('tabAi').classList.toggle('active', tab === 'ai');
+      document.getElementById('tabTools').classList.toggle('active', tab === 'tools');
+    }
 
     function updatePriceEstimate() {
       const s = parseInt(document.getElementById('startPage').value, 10) || 1;
       const e = parseInt(document.getElementById('endPage').value, 10) || s;
       const pages = Math.max(1, e - s + 1);
-      const modelId = document.getElementById('model').value;
-      const tier = MODEL_PRICING[modelId] || MODEL_PRICING['gemini-3.5-flash-lite'];
+      const tier = MODEL_PRICING[document.getElementById('model').value] || MODEL_PRICING['gemini-3.5-flash-lite'];
       const price = pages <= 100 ? tier.min : Math.ceil(pages * tier.rate);
-      document.getElementById('priceBox').innerHTML =
-        `Selected: <strong>${pages} page(s)</strong> · Tier: <strong>${tier.label}</strong> · Estimated Price: <strong>₹${price}</strong> ` +
-        `<span style="color:var(--muted);">(₹${tier.min} minimum up to 100 pages · ₹${tier.rate.toFixed(2)}/page after 100 pages)</span>`;
+      document.getElementById('priceAmount').textContent = `₹${price}`;
+      document.getElementById('priceNote').textContent =
+        `${pages} pages · ${tier.label} (₹${tier.min} min up to 100 pages · ₹${tier.rate.toFixed(2)}/page after)`;
+      document.getElementById('startBtn').textContent = `Pay ₹${price} & Convert PDF`;
+      updateSubmitState();
+    }
+
+    function updateSubmitState() {
+      const ready = Boolean(uploadedPdfPath)
+        && document.getElementById('chkOptions').checked
+        && document.getElementById('chkTerms').checked;
+      document.getElementById('startBtn').disabled = !ready;
+    }
+
+    async function uploadPdf(input) {
+      if (!input.files.length) return;
+      const pill = document.getElementById('pdfInfo');
+      pill.style.display = 'block';
+      pill.textContent = 'Uploading and counting pages...';
+
+      const form = new FormData();
+      form.append('file', input.files[0]);
+      const res = await fetch('/api/upload', { method: 'POST', body: form });
+      const data = await res.json();
+      if (!res.ok) {
+        pill.textContent = 'Upload failed: ' + (data.detail || 'Unknown error');
+        return;
+      }
+      uploadedPdfPath = data.path;
+      pill.textContent = `✓ ${data.filename} — ${data.total_pages} pages (${data.size_mb} MB)`;
+      document.getElementById('startPage').value = 1;
+      document.getElementById('startPage').max = data.total_pages;
+      document.getElementById('endPage').value = data.total_pages;
+      document.getElementById('endPage').max = data.total_pages;
+      updatePriceEstimate();
     }
 
     async function createAndRunJob() {
+      if (!uploadedPdfPath) {
+        alert('Please upload a PDF file first.');
+        return;
+      }
       const payload = {
-        pdf_path: document.getElementById('pdfPath').value.trim(),
+        pdf_path: uploadedPdfPath,
         start_page: parseInt(document.getElementById('startPage').value, 10) || 1,
-        end_page: parseInt(document.getElementById('endPage').value, 10) || 5,
-        batch_size: parseInt(document.getElementById('batchSize').value, 10) || 5,
-        target_language: document.getElementById('targetLang').value.trim() || 'Telugu',
+        end_page: parseInt(document.getElementById('endPage').value, 10) || 100,
+        batch_size: 5,
+        target_language: document.getElementById('targetLang').value,
         model: document.getElementById('model').value,
         translation_style: document.getElementById('style').value,
-        custom_instructions: document.getElementById('customInstr').value,
-        api_key: document.getElementById('apiKey').value.trim() || null
+        custom_instructions: document.getElementById('customInstr').value
       };
 
       const res = await fetch('/api/jobs', {
@@ -567,58 +935,25 @@
       });
       const job = await res.json();
       if (!res.ok) {
-        alert(job.detail || 'Failed to create job');
+        alert(job.detail || 'Could not start job');
         return;
       }
       currentJobId = job.job_id;
-      await startJob(currentJobId, payload.api_key);
-      refreshJobsList();
+      document.getElementById('progressCard').style.display = 'block';
+      await startJob(currentJobId);
     }
 
-    async function startJob(jobId, apiKey = null) {
+    async function startJob(jobId) {
       const res = await fetch(`/api/jobs/${jobId}/run`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ api_key: apiKey || document.getElementById('apiKey').value.trim() || null })
+        body: JSON.stringify({})
       });
       const data = await res.json();
       if (!res.ok) {
-        alert(data.detail || 'Failed to start job');
+        alert(data.detail || 'Could not start translation');
         return;
       }
-      startPolling(jobId);
-    }
-
-    function resumeCurrentJob() {
-      if (currentJobId) startJob(currentJobId);
-    }
-
-    async function stopCurrentJob() {
-      if (!currentJobId) return;
-      await fetch(`/api/jobs/${currentJobId}/stop`, { method: 'POST' });
-    }
-
-    async function rebuildPdf() {
-      if (!currentJobId) return;
-      const res = await fetch(`/api/jobs/${currentJobId}/build-pdf`, { method: 'POST' });
-      const data = await res.json();
-      if (!res.ok) {
-        alert(data.detail || 'Could not build PDF');
-        return;
-      }
-      pollJob(currentJobId);
-    }
-
-    async function loadPreview() {
-      if (!currentJobId) return;
-      const res = await fetch(`/api/jobs/${currentJobId}/preview`);
-      const data = await res.json();
-      const box = document.getElementById('previewBox');
-      box.style.display = 'block';
-      box.textContent = data.markdown || '(No translated text yet)';
-    }
-
-    function startPolling(jobId) {
       if (pollTimer) clearInterval(pollTimer);
       pollJob(jobId);
       pollTimer = setInterval(() => pollJob(jobId), 2000);
@@ -628,85 +963,46 @@
       const res = await fetch(`/api/jobs/${jobId}`);
       if (!res.ok) return;
       const job = await res.json();
-      renderJob(job);
-      if (['completed', 'paused', 'error'].includes(job.status) && pollTimer) {
-        clearInterval(pollTimer);
-        pollTimer = null;
-        refreshJobsList();
-      }
-    }
-
-    function renderJob(job) {
-      const hdr = document.getElementById('activeJobHeader');
-      hdr.innerHTML = `<strong>${job.filename}</strong> (Pages ${job.start_page}–${job.end_page} → ${job.target_language}) — <span class="status-pill status-${job.status}">${job.status}</span>`;
-
       const pct = job.total_batches ? Math.round((job.completed_batches / job.total_batches) * 100) : 0;
+      document.getElementById('activeJobTitle').textContent = `${job.filename} (${job.status})`;
       document.getElementById('progressBar').style.width = pct + '%';
-      document.getElementById('progressText').textContent = `${job.completed_batches} / ${job.total_batches} batches (${pct}%) — Stage: ${job.stage}`;
-
-      const logBox = document.getElementById('logBox');
-      logBox.textContent = (job.logs || []).join('\n');
-      logBox.scrollTop = logBox.scrollHeight;
+      document.getElementById('progressText').textContent = `${pct}% (${job.completed_batches}/${job.total_batches} batches)`;
 
       const isRunning = job.status === 'running';
       document.getElementById('stopBtn').disabled = !isRunning;
       document.getElementById('resumeBtn').disabled = isRunning || job.status === 'completed';
-      document.getElementById('buildPdfBtn').disabled = job.completed_batches === 0;
       document.getElementById('previewBtn').disabled = job.completed_batches === 0;
 
-      const dl = document.getElementById('downloadLinks');
       if (job.output_pdf) {
-        dl.style.display = 'flex';
+        document.getElementById('downloadLinks').style.display = 'flex';
         document.getElementById('dlPdf').href = `/api/jobs/${job.job_id}/download/pdf`;
+        document.getElementById('dlDocx').href = `/api/jobs/${job.job_id}/download/docx`;
         document.getElementById('dlTxt').href = `/api/jobs/${job.job_id}/download/txt`;
         document.getElementById('dlMd').href = `/api/jobs/${job.job_id}/download/md`;
-        document.getElementById('dlHtml').href = `/api/jobs/${job.job_id}/download/html`;
-      } else {
-        dl.style.display = 'none';
+      }
+      if (['completed', 'paused', 'error'].includes(job.status) && pollTimer) {
+        clearInterval(pollTimer);
+        pollTimer = null;
       }
     }
 
-    async function refreshJobsList() {
-      const res = await fetch('/api/jobs');
-      const jobs = await res.json();
-      const el = document.getElementById('jobsList');
-      if (!jobs.length) {
-        el.innerHTML = '<div style="color:var(--muted);font-size:0.84rem;">No jobs yet.</div>';
-        return;
-      }
-      el.innerHTML = jobs.map(j => `
-        <div class="job-item ${j.job_id === currentJobId ? 'active' : ''}" onclick="selectJob('${j.job_id}')">
-          <div>
-            <div style="font-weight:600;font-size:0.88rem;">${j.filename}</div>
-            <div style="font-size:0.78rem;color:var(--muted);">Pages ${j.start_page}–${j.end_page} · ${j.target_language} · ${j.completed_batches}/${j.total_batches} batches</div>
-          </div>
-          <span class="status-pill status-${j.status}">${j.status}</span>
-        </div>
-      `).join('');
+    function resumeCurrentJob() { if (currentJobId) startJob(currentJobId); }
+    async function stopCurrentJob() {
+      if (currentJobId) await fetch(`/api/jobs/${currentJobId}/stop`, { method: 'POST' });
     }
-
-    function selectJob(jobId) {
-      currentJobId = jobId;
-      document.getElementById('previewBox').style.display = 'none';
-      startPolling(jobId);
-      refreshJobsList();
-    }
-
-    checkHealth();
-    refreshJobsList();
-
-    function switchTab(tab) {
-      const isPdf = tab === 'pdf';
-      document.getElementById('pdfSection').style.display = isPdf ? 'grid' : 'none';
-      document.getElementById('imgSection').style.display = isPdf ? 'none' : 'grid';
-      document.getElementById('tabPdf').classList.toggle('active', isPdf);
-      document.getElementById('tabImg').classList.toggle('active', !isPdf);
+    async function loadPreview() {
+      if (!currentJobId) return;
+      const res = await fetch(`/api/jobs/${currentJobId}/preview`);
+      const data = await res.json();
+      const box = document.getElementById('previewBox');
+      box.style.display = 'block';
+      box.textContent = data.markdown || '(No text yet)';
     }
 
     function toggleImgLang() {
       const mode = document.getElementById('imgMode').value;
       document.getElementById('imgLangWrap').style.display = mode === 'translate' ? 'block' : 'none';
-      document.getElementById('imgRunBtn').textContent = mode === 'translate' ? 'OCR & Translate' : 'Extract Text';
+      document.getElementById('imgRunBtn').textContent = mode === 'translate' ? 'Extract & Translate' : 'Extract Text';
     }
 
     function previewSelectedImage(input) {
@@ -714,8 +1010,6 @@
       if (input.files && input.files[0]) {
         img.src = URL.createObjectURL(input.files[0]);
         img.style.display = 'block';
-      } else {
-        img.style.display = 'none';
       }
     }
 
@@ -726,32 +1020,29 @@
         return;
       }
       const btn = document.getElementById('imgRunBtn');
+      const wrap = document.getElementById('imgResultWrap');
       const status = document.getElementById('imgStatus');
       const output = document.getElementById('imgOutput');
       btn.disabled = true;
-      status.textContent = 'Processing image with Gemini Vision...';
+      wrap.style.display = 'block';
+      status.textContent = 'Processing image...';
       output.value = '';
 
       const form = new FormData();
       form.append('file', fileInput.files[0]);
       form.append('mode', document.getElementById('imgMode').value);
-      form.append('target_language', document.getElementById('imgTargetLang').value.trim() || 'Telugu');
+      form.append('target_language', document.getElementById('imgTargetLang').value);
       form.append('model', document.getElementById('imgModel').value);
-      form.append('custom_instructions', document.getElementById('imgInstr').value);
-      const key = document.getElementById('imgApiKey').value.trim() || document.getElementById('apiKey').value.trim();
-      form.append('api_key', key);
 
       try {
         const res = await fetch('/api/image-to-text', { method: 'POST', body: form });
         const data = await res.json();
         if (!res.ok) {
-          status.textContent = 'Error: ' + (data.detail || 'Failed to extract text');
+          status.textContent = 'Error: ' + (data.detail || 'Failed');
           return;
         }
         output.value = data.text || '';
-        status.textContent = `Done! Extracted text from ${data.filename}.`;
-        document.getElementById('copyImgBtn').disabled = false;
-        document.getElementById('dlImgBtn').disabled = false;
+        status.textContent = 'Done!';
       } catch (err) {
         status.textContent = 'Error: ' + err.message;
       } finally {
@@ -760,20 +1051,137 @@
     }
 
     async function copyImgText() {
-      const text = document.getElementById('imgOutput').value;
-      if (!text) return;
-      await navigator.clipboard.writeText(text);
-      document.getElementById('imgStatus').textContent = 'Copied to clipboard!';
+      await navigator.clipboard.writeText(document.getElementById('imgOutput').value);
+      document.getElementById('imgStatus').textContent = 'Copied!';
     }
-
     function downloadImgText() {
-      const text = document.getElementById('imgOutput').value;
-      if (!text) return;
-      const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+      const blob = new Blob([document.getElementById('imgOutput').value], { type: 'text/plain;charset=utf-8' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
       a.download = 'extracted_text.txt';
       a.click();
+    }
+
+    async function downloadFormResponse(url, formData, fallbackName) {
+      const res = await fetch(url, { method: 'POST', body: formData });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        alert(err.detail || 'Operation failed');
+        return;
+      }
+      const blob = await res.blob();
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = fallbackName;
+      a.click();
+    }
+
+    async function runSplitPdf() {
+      const f = document.getElementById('splitFile').files[0];
+      if (!f) return alert('Please select a PDF first.');
+      const form = new FormData();
+      form.append('file', f);
+      form.append('start_page', document.getElementById('splitStart').value || 1);
+      form.append('end_page', document.getElementById('splitEnd').value || 10);
+      await downloadFormResponse('/api/tools/split', form, 'split.pdf');
+    }
+
+    async function runMergePdfs() {
+      const files = document.getElementById('mergeFiles').files;
+      if (!files || files.length < 2) return alert('Please select at least 2 PDF files.');
+      const form = new FormData();
+      for (const f of files) form.append('files', f);
+      await downloadFormResponse('/api/tools/merge', form, 'merged.pdf');
+    }
+
+    async function runCompressPdf() {
+      const f = document.getElementById('compressFile').files[0];
+      if (!f) return alert('Please select a PDF first.');
+      const form = new FormData();
+      form.append('file', f);
+      await downloadFormResponse('/api/tools/compress', form, 'compressed.pdf');
+    }
+
+    async function runImageToPdf() {
+      const files = document.getElementById('img2pdfFiles').files;
+      if (!files || !files.length) return alert('Please select at least 1 image.');
+      const form = new FormData();
+      for (const f of files) form.append('files', f);
+      await downloadFormResponse('/api/tools/image-to-pdf', form, 'images_combined.pdf');
+    }
+
+    async function runPdfToJpg() {
+      const f = document.getElementById('pdf2jpgFile').files[0];
+      if (!f) return alert('Please select a PDF first.');
+      const form = new FormData();
+      form.append('file', f);
+      await downloadFormResponse('/api/tools/pdf-to-jpg', form, 'pages_jpg.zip');
+    }
+
+    async function runTextToPdf() {
+      const text = document.getElementById('txt2pdfBody').value;
+      if (!text.trim()) return alert('Please enter some text.');
+      const form = new FormData();
+      form.append('title', document.getElementById('txt2pdfTitle').value || 'Document');
+      form.append('text', text);
+      await downloadFormResponse('/api/tools/text-to-pdf', form, 'document.pdf');
+    }
+
+    async function runHtmlToPdf() {
+      const f = document.getElementById('html2pdfFile').files[0];
+      const html = document.getElementById('html2pdfBody').value;
+      if (!f && !html.trim()) return alert('Please paste HTML or upload an .html file.');
+      const form = new FormData();
+      if (f) form.append('file', f);
+      form.append('html_content', html);
+      await downloadFormResponse('/api/tools/html-to-pdf', form, 'converted.pdf');
+    }
+
+    async function runPdfToExcel() {
+      const f = document.getElementById('excelFile').files[0];
+      if (!f) return alert('Please select a PDF first.');
+      const btn = document.getElementById('excelBtn');
+      const fmt = document.getElementById('excelFormat').value;
+      btn.disabled = true;
+      btn.textContent = 'Extracting tables...';
+      try {
+        const form = new FormData();
+        form.append('file', f);
+        form.append('output_format', fmt);
+        form.append('model', document.getElementById('excelModel').value);
+        await downloadFormResponse('/api/ai/pdf-to-excel', form, fmt === 'csv' ? 'extracted.csv' : 'extracted.xlsx');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Convert to Excel / CSV';
+      }
+    }
+
+    async function runBatchImageOcr() {
+      const files = document.getElementById('batchImgFiles').files;
+      if (!files || !files.length) return alert('Please select at least 1 image.');
+      const btn = document.getElementById('batchImgBtn');
+      const fmt = document.getElementById('batchImgFormat').value;
+      btn.disabled = true;
+      btn.textContent = `Processing ${files.length} image(s)...`;
+      try {
+        const form = new FormData();
+        for (const f of files) form.append('files', f);
+        form.append('mode', document.getElementById('batchImgMode').value);
+        form.append('target_language', document.getElementById('batchImgLang').value);
+        form.append('model', document.getElementById('batchImgModel').value);
+        form.append('output_format', fmt);
+        await downloadFormResponse('/api/ai/batch-image-to-text', form, fmt === 'txt' ? 'batch_extracted.txt' : 'batch_extracted.docx');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Convert All Images';
+      }
+    }
+    if (window.__SEO_INIT__ && window.__SEO_INIT__.tab) {
+      switchTab(window.__SEO_INIT__.tab);
+    }
+    if (window.__SEO_INIT__ && window.__SEO_INIT__.lang) {
+      const sel = document.getElementById('targetLang');
+      if (sel) sel.value = window.__SEO_INIT__.lang;
     }
   </script>
 </body>

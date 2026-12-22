@@ -118,7 +118,7 @@ def privacy_page():
     <p>Last updated: December 2026</p>
     <p>At <strong>UltraSizePDF</strong> (ultrasizepdf.com), we respect your privacy and handle your documents securely.</p>
     <h2>1. Files &amp; Data We Process</h2>
-    <p>When you upload a PDF or image, it is processed solely to perform OCR and/or translation as requested by you. Uploaded files and generated outputs are automatically deleted from our servers within 24 hours.</p>
+    <p>When you upload a PDF or image, it is processed solely to perform OCR and/or translation as requested by you. We do not permanently store your documents—temporary processing files are purged automatically after your conversion is complete.</p>
     <h2>2. Payments</h2>
     <p>Payments are processed securely through third-party payment gateways (such as Razorpay). We do not store your card, UPI PIN, or banking credentials on our servers.</p>
     <h2>3. No Selling of Data</h2>
@@ -133,25 +133,45 @@ def privacy_page():
 def terms_page():
     body = """
     <p>Last updated: December 2026</p>
-    <h2>1. Service Description</h2>
-    <p>UltraSizePDF provides automated OCR and translation for large PDF documents and images across Indian languages and English.</p>
-    <h2>2. Pricing</h2>
-    <p>PDF conversion is priced by AI model tier (minimum covers up to 100 pages; per-page rate applies beyond 100 pages):</p>
+    <p>By accessing or using <strong>UltraSizePDF</strong> (<strong>ultrasizepdf.com</strong>), uploading any file, or making a payment, you legally agree to be bound by these Terms and Conditions.</p>
+
+    <h2>1. Service Description &amp; Automated AI Disclaimer</h2>
+    <p>UltraSizePDF provides automated AI-based OCR, document translation, and PDF utilities. All outputs are generated automatically by artificial intelligence models and are provided strictly on an <strong>"AS IS" and "AS AVAILABLE"</strong> basis.</p>
     <ul>
-      <li><strong>Standard (gemini-3.5-flash-lite):</strong> ₹30 minimum (up to 100 pages) · ₹0.30/page after 100 pages</li>
-      <li><strong>Balanced (gemini-4-hydrogen):</strong> ₹60 minimum (up to 100 pages) · ₹0.60/page after 100 pages</li>
-      <li><strong>Pro / Scholar (gemini-4-neon):</strong> ₹100 minimum (up to 100 pages) · ₹1.00/page after 100 pages</li>
-      <li><strong>Frontier (gemini-4-carbon):</strong> ₹150 minimum (up to 100 pages) · ₹1.50/page after 100 pages</li>
+      <li>We do <strong>not</strong> guarantee 100% accuracy in OCR, formatting, or translation—especially on damaged, faded, handwritten, or low-resolution scans.</li>
+      <li>Outputs are <strong>not</strong> certified translations and must <strong>not</strong> be relied upon as legal, medical, financial, tax, or official government advice or certified records without independent human verification.</li>
     </ul>
-    <p>Exact prices are shown clearly before payment.</p>
-    <h2>3. User Responsibility</h2>
-    <p>You confirm that you have the legal right to upload and translate the documents you submit. You may not use the service for illegal or infringing content.</p>
-    <h2>4. Refund &amp; Cancellation Policy</h2>
+
+    <h2>2. Pricing &amp; Taxes</h2>
+    <p>PDF conversion is priced by Quality Tier (minimum covers up to 100 pages; per-page rate applies beyond 100 pages):</p>
     <ul>
-      <li><strong>Before Processing Starts:</strong> Orders cancelled before processing begins are eligible for a full refund.</li>
-      <li><strong>Failed or Incomplete Jobs:</strong> If a technical error on our side prevents your PDF from being generated, we will either re-process your file at no extra cost or issue a full refund within 5–7 business days to your original payment method.</li>
-      <li><strong>Completed Digital Downloads:</strong> Because AI compute costs are incurred immediately upon processing, completed translations are generally non-refundable once delivered.</li>
+      <li><strong>Standard:</strong> ₹30 minimum (up to 100 pages) · ₹0.30/page after 100 pages</li>
+      <li><strong>Balanced:</strong> ₹60 minimum (up to 100 pages) · ₹0.60/page after 100 pages</li>
+      <li><strong>Pro / Scholar:</strong> ₹100 minimum (up to 100 pages) · ₹1.00/page after 100 pages</li>
+      <li><strong>Ultra Precision:</strong> ₹150 minimum (up to 100 pages) · ₹1.50/page after 100 pages</li>
     </ul>
-    <p>For refund requests, email <strong>support@ultrasizepdf.com</strong> with your payment reference ID.</p>
+    <p>Exact prices are shown clearly before payment. All prices are final and inclusive of all applicable taxes.</p>
+
+    <h2>3. Strict Non-Refundable Policy</h2>
+    <ul>
+      <li><strong>Non-Refundable After Payment:</strong> Because PDF conversion starts immediately upon successful payment and third-party AI compute costs are incurred right away, <strong>all payments are strictly non-refundable</strong> once processing begins, including for user mistakes (such as selecting the wrong file, wrong language, wrong tier, or uploading unreadable/encrypted PDFs).</li>
+      <li><strong>Technical Failure Remedy:</strong> If a verified technical fault solely on our servers prevents any output PDF from being generated at all, our sole obligation is to either re-process your file at no extra cost or refund the exact amount paid for that failed order within 5–7 business days.</li>
+    </ul>
+
+    <h2>4. Technical Glitches, Downtime &amp; Force Majeure</h2>
+    <p>We rely on third-party cloud infrastructure, AI APIs, and payment gateways. UltraSizePDF shall not be liable for temporary downtime, processing delays, network interruptions, browser crashes, corrupted uploads, or third-party API outages beyond our reasonable control.</p>
+
+    <h2>5. Acceptable Use, Copyright &amp; Indemnification</h2>
+    <ul>
+      <li>You represent and warrant that you own the copyright or have full legal authorization to upload, OCR, and translate every document you submit.</li>
+      <li>You strictly agree <strong>not</strong> to upload illegal, pirated, defamatory, obscene, malicious, or unauthorized confidential third-party documents, or attempt to abuse, scrape, or disrupt the platform.</li>
+      <li><strong>Indemnification:</strong> You agree to fully indemnify, defend, and hold harmless UltraSizePDF and its operators from any claims, legal notices, penalties, damages, or legal fees arising out of your uploaded files, copyright violations, or misuse of the service.</li>
+    </ul>
+
+    <h2>6. Limitation of Liability</h2>
+    <p>To the maximum extent permitted by applicable law, UltraSizePDF and its operators shall <strong>never</strong> be liable for any indirect, incidental, special, consequential, or punitive damages (including loss of profits, data, business, or reputation). In all cases, our total aggregate liability for any claim shall be strictly limited to the <strong>exact fee paid by you for the specific order</strong> giving rise to the claim.</p>
+
+    <h2>7. Dispute Resolution &amp; Governing Law</h2>
+    <p>Before initiating any formal legal claim, you agree to contact <strong>support@ultrasizepdf.com</strong> with your payment reference ID and allow at least 15 business days for good-faith resolution. These Terms are governed by the laws of India, and any unresolved disputes shall be subject to the exclusive jurisdiction of the competent courts in India.</p>
     """
     return HTMLResponse(PAGE_TEMPLATE.format(title="Terms, Conditions & Refund Policy", body=body))

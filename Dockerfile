@@ -23,7 +23,11 @@ RUN pip install --no-cache-dir --upgrade pip && \
     python-multipart>=0.0.12 \
     pypdf>=5.0.0 \
     google-genai>=3.8.0 \
-    markdown>=3.7
+    markdown>=3.7 \
+    python-docx>=1.1.2 \
+    pillow>=11.0.0 \
+    pypdfium2>=4.30.0 \
+    openpyxl>=3.1.5
 
 COPY app.py pipeline.py pages.py ./
 COPY static ./static
