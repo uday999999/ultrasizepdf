@@ -1,3 +1,4 @@
+from concurrent.futures import ThreadPoolExecutor, as_completed
 import csv
 import html as html_lib
 import io
@@ -5,6 +6,7 @@ import json
 import os
 import shutil
 import threading
+import time
 import uuid
 import zipfile
 from datetime import datetime
@@ -50,10 +52,23 @@ app = FastAPI(title="UltraSizePDF")
 app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 app.include_router(pages_router)
 
-# In-memory job runner controls
+# In-memory job runner controls & simple per-IP rate limiter for AI abuse protection
 _stop_events: dict[str, threading.Event] = {}
 _running_threads: dict[str, threading.Thread] = {}
 _state_lock = threading.Lock()
+_rate_limit_hits: dict[str, list[float]] = {}
+
+
+def _enforce_rate_limit(request: Request, max_per_hour: int = 15) -> None:
+    ip = (request.headers.get("x-forwarded-for") or (request.client.host if request.client else "unknown")).split(",")[0].strip()
+    now = time.time()
+    cutoff = now - 3600
+    with _state_lock:
+        hits = [t for t in _rate_limit_hits.get(ip, []) if t > cutoff]
+        if len(hits) >= max_per_hour:
+            raise HTTPException(status_code=429, detail="Rate limit reached. Please try again later.")
+        hits.append(now)
+        _rate_limit_hits[ip] = hits
 
 
 def _job_state_path(job_id: str) -> Path:
@@ -289,46 +304,66 @@ def _run_pipeline_worker(job_id: str, api_key: Optional[str]):
         _save_job(job_id, state)
         _append_log(job_id, f"Prepared {len(chunks)} PDF batch(es).")
 
-        # Stage 2: OCR + Translate
+        # Stage 2: OCR + Translate (4 parallel workers for ~4x faster conversion)
+        pending_chunks = []
         for chunk in chunks:
-            if stop_event.is_set():
-                state = _load_job(job_id)
-                state["status"] = "paused"
-                state["stage"] = "paused"
-                _save_job(job_id, state)
-                _append_log(job_id, "Paused by user. You can resume anytime.")
-                return
-
             bnum = chunk["batch_num"]
             batch_md_path = batches_dir / f"batch_{bnum:04d}.md"
-
             if batch_md_path.exists() and batch_md_path.read_text(encoding="utf-8").strip():
-                _append_log(job_id, f"Batch {bnum}/{len(chunks)} (pages {chunk['start_page']}–{chunk['end_page']}) already done — skipping.")
+                _append_log(job_id, f"Batch {bnum}/{len(chunks)} already done — skipping.")
             else:
-                _append_log(
-                    job_id,
-                    f"OCR + Translating batch {bnum}/{len(chunks)} (pages {chunk['start_page']}–{chunk['end_page']}) with {state['model']}...",
-                )
-                prompt = build_translation_prompt(
-                    target_language=state["target_language"],
-                    translation_style=state["translation_style"],
-                    start_page=chunk["start_page"],
-                    end_page=chunk["end_page"],
-                    custom_instructions=state["custom_instructions"],
-                )
-                translated_md = ocr_and_translate_chunk(
-                    chunk_path=Path(chunk["chunk_path"]),
-                    model=state["model"],
-                    prompt=prompt,
-                    api_key=api_key,
-                )
-                batch_md_path.write_text(translated_md, encoding="utf-8")
-                _append_log(job_id, f"Completed batch {bnum}/{len(chunks)}.")
+                pending_chunks.append(chunk)
 
-            done_count = len(list(batches_dir.glob("batch_*.md")))
-            state = _load_job(job_id)
-            state["completed_batches"] = done_count
-            _save_job(job_id, state)
+        done_count = len(chunks) - len(pending_chunks)
+        state = _load_job(job_id)
+        state["completed_batches"] = done_count
+        _save_job(job_id, state)
+
+        def _process_one(chunk: dict):
+            if stop_event.is_set():
+                return None
+            bnum = chunk["batch_num"]
+            batch_md_path = batches_dir / f"batch_{bnum:04d}.md"
+            _append_log(
+                job_id,
+                f"Translating batch {bnum}/{len(chunks)} (pages {chunk['start_page']}–{chunk['end_page']})...",
+            )
+            prompt = build_translation_prompt(
+                target_language=state["target_language"],
+                translation_style=state["translation_style"],
+                start_page=chunk["start_page"],
+                end_page=chunk["end_page"],
+                custom_instructions=state["custom_instructions"],
+            )
+            translated_md = ocr_and_translate_chunk(
+                chunk_path=Path(chunk["chunk_path"]),
+                model=state["model"],
+                prompt=prompt,
+                api_key=api_key,
+            )
+            batch_md_path.write_text(translated_md, encoding="utf-8")
+            return bnum
+
+        if pending_chunks:
+            max_workers = min(4, len(pending_chunks))
+            with ThreadPoolExecutor(max_workers=max_workers) as pool:
+                futures = {pool.submit(_process_one, ch): ch for ch in pending_chunks}
+                for fut in as_completed(futures):
+                    if stop_event.is_set():
+                        pool.shutdown(wait=False, cancel_futures=True)
+                        s = _load_job(job_id)
+                        s["status"] = "paused"
+                        s["stage"] = "paused"
+                        _save_job(job_id, s)
+                        _append_log(job_id, "Paused by user. You can resume anytime.")
+                        return
+                    bnum = fut.result()
+                    if bnum is not None:
+                        done_now = len(list(batches_dir.glob("batch_*.md")))
+                        s = _load_job(job_id)
+                        s["completed_batches"] = done_now
+                        _save_job(job_id, s)
+                        _append_log(job_id, f"Completed batch {bnum}/{len(chunks)} ({done_now}/{len(chunks)} done).")
 
         # Stage 3: Build PDF
         state = _load_job(job_id)
@@ -532,6 +567,7 @@ def download_output(job_id: str, kind: str):
 
 @app.post("/api/image-to-text")
 async def api_image_to_text(
+    request: Request,
     file: UploadFile = File(...),
     mode: str = Form("extract"),
     target_language: str = Form("Telugu"),
@@ -539,6 +575,7 @@ async def api_image_to_text(
     custom_instructions: str = Form(""),
     api_key: str = Form(""),
 ):
+    _enforce_rate_limit(request, max_per_hour=15)
     resolved_key = api_key.strip() or os.environ.get("GEMINI_API_KEY")
     if not resolved_key:
         raise HTTPException(

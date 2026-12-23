@@ -985,7 +985,9 @@
       if (!res.ok) return;
       const job = await res.json();
       const pct = job.total_batches ? Math.round((job.completed_batches / job.total_batches) * 100) : 0;
-      document.getElementById('activeJobTitle').textContent = `${job.filename} (${job.status})`;
+      document.getElementById('activeJobTitle').textContent = job.error
+        ? `${job.filename} — Error: ${job.error.slice(0, 120)}`
+        : `${job.filename} (${job.status})`;
       document.getElementById('recoveryBadge').style.display = 'block';
       document.getElementById('recoveryIdText').textContent = job.job_id;
       document.getElementById('progressBar').style.width = pct + '%';

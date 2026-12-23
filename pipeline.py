@@ -140,6 +140,11 @@ def build_translation_prompt(
     )
 
 
+def _make_genai_client(api_key: Optional[str] = None) -> genai.Client:
+    opts = {"timeout": 120_000}  # 120s timeout so a single batch can never hang forever
+    return genai.Client(api_key=api_key, http_options=opts) if api_key else genai.Client(http_options=opts)
+
+
 def ocr_and_translate_chunk(
     chunk_path: Path,
     model: str,
@@ -147,14 +152,14 @@ def ocr_and_translate_chunk(
     api_key: Optional[str] = None,
     max_retries: int = 3,
 ) -> str:
-    client = genai.Client(api_key=api_key) if api_key else genai.Client()
+    client = _make_genai_client(api_key)
     pdf_bytes = chunk_path.read_bytes()
     pdf_b64 = base64.b64encode(pdf_bytes).decode("utf-8")
+    use_flex = os.environ.get("USE_GEMINI_FLEX", "").strip().lower() == "true"
 
     last_err = None
     for attempt in range(1, max_retries + 1):
         try:
-            # Use Flex tier (50% cost savings) on first attempts, fall back to standard on final retry
             kwargs = {
                 "model": model,
                 "input": [
@@ -167,7 +172,7 @@ def ocr_and_translate_chunk(
                 ],
                 "store": False,
             }
-            if attempt < max_retries:
+            if use_flex and attempt < max_retries:
                 kwargs["service_tier"] = "flex"
 
             interaction = client.interactions.create(**kwargs)
