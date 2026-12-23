@@ -136,6 +136,10 @@ SEO_ROUTES = {
     "/compress-pdf": ("Free Compress Large PDF Online — UltraSizePDF", "Reduce large PDF file size cleanly for sharing on WhatsApp and email — 100% free.", "tools", "English"),
     "/image-to-pdf": ("Free Image to PDF Converter Online — UltraSizePDF", "Combine PNG, JPG, and WebP images into a single PDF for free.", "tools", "English"),
     "/pdf-to-jpg": ("Free PDF to JPG Converter Online — UltraSizePDF", "Convert every page of a PDF into high-quality JPG images (ZIP) for free.", "tools", "English"),
+    "/compress-image": ("Free Compress Image to Exact KB / MB Online (20KB, 50KB, 100KB, 300KB) — UltraSizePDF", "Compress JPG, PNG, and WebP images under 20KB, 50KB, 100KB, 200KB, 300KB or any custom size for government exams, SSC, UPSC, and college forms — 100% free.", "tools", "English"),
+    "/compress-image-to-50kb": ("Compress Image to 50KB Online Free (Passport Photo / Govt Forms) — UltraSizePDF", "Shrink passport photos and documents under 50KB instantly for SSC, UPSC, IBPS, and college applications.", "tools", "English"),
+    "/compress-image-to-100kb": ("Compress Image to 100KB Online Free — UltraSizePDF", "Reduce image size under 100KB without losing clarity for online forms and job applications.", "tools", "English"),
+    "/compress-image-to-200kb": ("Compress Image to 200KB Online Free — UltraSizePDF", "Compress photos and scanned documents under 200KB cleanly for free.", "tools", "English"),
 }
 
 
@@ -758,6 +762,60 @@ async def tool_html_to_pdf(html_content: str = Form(""), file: Optional[UploadFi
         return FileResponse(str(pdf_path), media_type="application/pdf", filename="converted.pdf")
     except Exception as exc:
         raise HTTPException(status_code=500, detail=str(exc))
+
+
+@app.post("/api/tools/compress-image")
+async def tool_compress_image(
+    file: UploadFile = File(...),
+    target_size: float = Form(200),
+    unit: str = Form("KB"),
+):
+    from PIL import Image
+
+    data = await file.read()
+    if not data:
+        raise HTTPException(status_code=400, detail="Please upload a valid image.")
+
+    multiplier = 1024 * 1024 if unit.upper() == "MB" else 1024
+    target_bytes = max(5 * 1024, int(target_size * multiplier))
+
+    try:
+        img = Image.open(io.BytesIO(data)).convert("RGB")
+        best_bytes = None
+
+        # Try quality binary search first, then progressively scale down dimensions if needed
+        cur_img = img
+        for _scale_step in range(8):
+            low, high = 15, 95
+            step_best = None
+            while low <= high:
+                mid = (low + high) // 2
+                buf = io.BytesIO()
+                cur_img.save(buf, format="JPEG", quality=mid, optimize=True)
+                raw = buf.getvalue()
+                if len(raw) <= target_bytes:
+                    step_best = raw
+                    low = mid + 1
+                else:
+                    high = mid - 1
+            if step_best is not None:
+                best_bytes = step_best
+                break
+            w, h = cur_img.size
+            if w <= 120 or h <= 120:
+                buf = io.BytesIO()
+                cur_img.save(buf, format="JPEG", quality=15, optimize=True)
+                best_bytes = buf.getvalue()
+                break
+            cur_img = cur_img.resize((int(w * 0.78), int(h * 0.78)), Image.Resampling.LANCZOS)
+
+        stem = Path(file.filename or "image").stem
+        out_path = UPLOADS_DIR / f"cimg_{uuid.uuid4().hex[:8]}.jpg"
+        out_path.write_bytes(best_bytes)
+        label = f"{int(target_size)}{unit.upper()}" if target_size == int(target_size) else f"{target_size}{unit.upper()}"
+        return FileResponse(str(out_path), media_type="image/jpeg", filename=f"{stem}_under_{label}.jpg")
+    except Exception as exc:
+        raise HTTPException(status_code=400, detail=f"Image compression failed: {exc}")
 
 
 @app.post("/api/ai/pdf-to-excel")

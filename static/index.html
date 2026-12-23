@@ -665,6 +665,35 @@
       </div>
 
       <div style="display:flex; flex-direction:column; gap:18px;">
+        <!-- Compress Image to Exact KB / MB -->
+        <div class="card">
+          <strong style="font-size:1.05rem;">Compress Image to Exact Size (KB / MB)</strong>
+          <div style="font-size:0.85rem; color:var(--muted); margin-bottom:10px;">Resize photos &amp; signatures under 20KB, 50KB, 100KB, 300KB, or any custom size (great for Govt job exams, SSC, UPSC &amp; college forms).</div>
+          <input id="compImgFile" type="file" accept="image/*" />
+          <div class="actions" style="margin-top:10px;">
+            <button type="button" class="btn-secondary" onclick="setCompImgPreset(20,'KB')">20 KB (Signature)</button>
+            <button type="button" class="btn-secondary" onclick="setCompImgPreset(50,'KB')">50 KB (Photo)</button>
+            <button type="button" class="btn-secondary" onclick="setCompImgPreset(100,'KB')">100 KB</button>
+            <button type="button" class="btn-secondary" onclick="setCompImgPreset(200,'KB')">200 KB</button>
+            <button type="button" class="btn-secondary" onclick="setCompImgPreset(300,'KB')">300 KB</button>
+            <button type="button" class="btn-secondary" onclick="setCompImgPreset(1,'MB')">1 MB</button>
+          </div>
+          <div class="row-2">
+            <div>
+              <label for="compImgSize">Target Max Size</label>
+              <input id="compImgSize" type="number" min="5" step="any" value="200" />
+            </div>
+            <div>
+              <label for="compImgUnit">Unit</label>
+              <select id="compImgUnit">
+                <option value="KB" selected>KB (Kilobytes)</option>
+                <option value="MB">MB (Megabytes)</option>
+              </select>
+            </div>
+          </div>
+          <button class="btn-primary" onclick="runCompressImage(this)">Compress &amp; Download Image</button>
+        </div>
+
         <!-- Split PDF -->
         <div class="card">
           <strong style="font-size:1.05rem;">Split PDF by Page Range</strong>
@@ -853,6 +882,9 @@
         <a href="/split-pdf">Split PDF</a>
         <a href="/merge-pdf">Merge PDF</a>
         <a href="/compress-pdf">Compress PDF</a>
+        <a href="/compress-image">Compress Image (KB/MB)</a>
+        <a href="/compress-image-to-50kb">Compress Image to 50KB</a>
+        <a href="/compress-image-to-100kb">Compress Image to 100KB</a>
       </div>
       <div style="margin-top:16px;">
         <a href="/about">About Us</a>
@@ -1327,6 +1359,25 @@
       a.href = URL.createObjectURL(blob);
       a.download = fallbackName;
       a.click();
+    }
+
+    function setCompImgPreset(size, unit) {
+      document.getElementById('compImgSize').value = size;
+      document.getElementById('compImgUnit').value = unit;
+    }
+
+    async function runCompressImage(btn) {
+      const f = document.getElementById('compImgFile').files[0];
+      if (!f) return alert('Please select an image first.');
+      const size = document.getElementById('compImgSize').value || 200;
+      const unit = document.getElementById('compImgUnit').value || 'KB';
+      await withButtonLoading(btn, `Compressing under ${size}${unit}… please wait`, async () => {
+        const form = new FormData();
+        form.append('file', f);
+        form.append('target_size', size);
+        form.append('unit', unit);
+        await downloadFormResponse('/api/tools/compress-image', form, `compressed_under_${size}${unit}.jpg`);
+      });
     }
 
     async function runSplitPdf(btn) {
