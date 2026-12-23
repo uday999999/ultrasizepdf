@@ -273,7 +273,26 @@ LANGUAGE_FONT_MAP = {
     "Sindhi": ("Noto+Sans+Arabic:wght@400;600;700", '"Noto Sans Arabic", "Geeza Pro", sans-serif', "sd", "rtl"),
     "Santali": ("Noto+Sans+Ol+Chiki:wght@400;600;700", '"Noto Sans Ol Chiki", sans-serif', "sat", "ltr"),
     "English": ("Noto+Serif:wght@400;600;700", '"Noto Serif", Georgia, serif', "en", "ltr"),
+    "Arabic": ("Noto+Sans+Arabic:wght@400;600;700", '"Noto Sans Arabic", "Geeza Pro", sans-serif', "ar", "rtl"),
+    "Persian (Farsi)": ("Noto+Sans+Arabic:wght@400;600;700", '"Noto Sans Arabic", "Geeza Pro", sans-serif', "fa", "rtl"),
+    "Hebrew": ("Noto+Sans+Hebrew:wght@400;600;700", '"Noto Sans Hebrew", sans-serif', "he", "rtl"),
+    "Pashto": ("Noto+Sans+Arabic:wght@400;600;700", '"Noto Sans Arabic", sans-serif', "ps", "rtl"),
+    "Chinese (Simplified)": ("Noto+Sans+SC:wght@400;600;700", '"Noto Sans CJK SC", "Noto Sans SC", sans-serif', "zh-CN", "ltr"),
+    "Chinese (Traditional)": ("Noto+Sans+TC:wght@400;600;700", '"Noto Sans CJK TC", "Noto Sans TC", sans-serif', "zh-TW", "ltr"),
+    "Japanese": ("Noto+Sans+JP:wght@400;600;700", '"Noto Sans CJK JP", "Noto Sans JP", sans-serif', "ja", "ltr"),
+    "Korean": ("Noto+Sans+KR:wght@400;600;700", '"Noto Sans CJK KR", "Noto Sans KR", sans-serif', "ko", "ltr"),
+    "Thai": ("Noto+Sans+Thai:wght@400;600;700", '"Noto Sans Thai", sans-serif', "th", "ltr"),
 }
+
+
+def _get_language_font_config(target_language: str) -> tuple[str, str, str, str]:
+    if target_language in LANGUAGE_FONT_MAP:
+        return LANGUAGE_FONT_MAP[target_language]
+    low = target_language.lower()
+    rtl_hints = ("arabic", "urdu", "persian", "farsi", "hebrew", "pashto", "sindhi", "kashmiri", "kurdish", "yiddish")
+    if any(h in low for h in rtl_hints):
+        return ("Noto+Sans+Arabic:wght@400;600;700", '"Noto Sans Arabic", "Noto Sans", sans-serif', "ar", "rtl")
+    return ("Noto+Sans:wght@400;600;700", '"Noto Serif", "Noto Sans", "Noto Sans CJK SC", sans-serif', "en", "ltr")
 
 
 def build_html_and_pdf(
@@ -303,10 +322,7 @@ def build_html_and_pdf(
 
     safe_title = html.escape(book_title)
     safe_lang = html.escape(target_language)
-    font_query, font_family, lang_code, text_dir = LANGUAGE_FONT_MAP.get(
-        target_language,
-        ("Noto+Sans:wght@400;600;700", '"Noto Sans", sans-serif', "en", "ltr"),
-    )
+    font_query, font_family, lang_code, text_dir = _get_language_font_config(target_language)
 
     full_html = f"""<!DOCTYPE html>
 <html lang="{lang_code}" dir="{text_dir}">

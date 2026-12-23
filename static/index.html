@@ -439,7 +439,7 @@
     <div id="pdfSection">
       <div class="hero">
         <h1>Translate Large Scanned PDF Books</h1>
-        <p>Convert 100 to 1,000+ page scanned PDFs into all 22 Indian languages &amp; English — starting at ₹30.</p>
+        <p>Convert 100 to 1,000+ page scanned PDFs into English, all 22 Indian languages &amp; 100+ world languages — starting at ₹30.</p>
       </div>
 
       <div class="card">
@@ -453,31 +453,8 @@
         <div class="row-2">
           <div>
             <label for="targetLang">Target Language</label>
-            <select id="targetLang">
-              <option value="English" selected>English</option>
-              <option value="Telugu">Telugu (తెలుగు)</option>
-              <option value="Hindi">Hindi (हिन्दी)</option>
-              <option value="Tamil">Tamil (தமிழ்)</option>
-              <option value="Kannada">Kannada (ಕನ್ನಡ)</option>
-              <option value="Malayalam">Malayalam (മലയാളം)</option>
-              <option value="Bengali">Bengali (বাংলা)</option>
-              <option value="Marathi">Marathi (मराठी)</option>
-              <option value="Gujarati">Gujarati (ગુજરાતી)</option>
-              <option value="Punjabi">Punjabi (ਪੰਜਾਬੀ)</option>
-              <option value="Odia">Odia (ଓଡ଼ିଆ)</option>
-              <option value="Assamese">Assamese (অসমীয়া)</option>
-              <option value="Urdu">Urdu (اردو)</option>
-              <option value="Sanskrit">Sanskrit (संस्कृतम्)</option>
-              <option value="Konkani">Konkani (कोंकणी)</option>
-              <option value="Maithili">Maithili (मैथिली)</option>
-              <option value="Manipuri">Manipuri (মৈতৈলোন্)</option>
-              <option value="Nepali">Nepali (नेपाली)</option>
-              <option value="Kashmiri">Kashmiri (کٲشُر)</option>
-              <option value="Sindhi">Sindhi (سنڌي)</option>
-              <option value="Dogri">Dogri (डोगरी)</option>
-              <option value="Bodo">Bodo (बड़ो)</option>
-              <option value="Santali">Santali (ᱥᱟᱱᱛᱟᱲᱤ)</option>
-            </select>
+            <select id="targetLang" onchange="toggleCustomLang('targetLang', 'customTargetLang')"></select>
+            <input id="customTargetLang" type="text" placeholder="Type any language (e.g., Tibetan, Latin, Swahili...)" style="display:none; margin-top:8px;" />
           </div>
           <div>
             <label for="model">Quality Tier</label>
@@ -573,8 +550,8 @@
           <span>Handles 500+ page scanned PDFs without skipping or summarizing pages.</span>
         </div>
         <div class="feat">
-          <strong>All 22 Indian Languages</strong>
-          <span>Clean Unicode PDF rendering for Telugu, Hindi, Tamil, Sanskrit, and more.</span>
+          <strong>100+ World &amp; Indian Languages</strong>
+          <span>Clean Unicode PDF rendering for English, all 22 Indian languages, European, Asian &amp; RTL scripts.</span>
         </div>
         <div class="feat">
           <strong>No Subscription Needed</strong>
@@ -628,22 +605,8 @@
 
         <div id="imgLangWrap" style="display:none;">
           <label for="imgTargetLang">Target Language</label>
-          <select id="imgTargetLang">
-            <option value="English" selected>English</option>
-            <option value="Telugu">Telugu (తెలుగు)</option>
-            <option value="Hindi">Hindi (हिन्दी)</option>
-            <option value="Tamil">Tamil (தமிழ்)</option>
-            <option value="Kannada">Kannada (ಕನ್ನಡ)</option>
-            <option value="Malayalam">Malayalam (മലയാളം)</option>
-            <option value="Bengali">Bengali (বাংলা)</option>
-            <option value="Marathi">Marathi (मराठी)</option>
-            <option value="Gujarati">Gujarati (ગુજરાતી)</option>
-            <option value="Punjabi">Punjabi (ਪੰਜਾਬੀ)</option>
-            <option value="Odia">Odia (ଓଡ଼ିଆ)</option>
-            <option value="Assamese">Assamese (অসমীয়া)</option>
-            <option value="Urdu">Urdu (اردو)</option>
-            <option value="Sanskrit">Sanskrit (संस्कृतम्)</option>
-          </select>
+          <select id="imgTargetLang" onchange="toggleCustomLang('imgTargetLang', 'customImgLang')"></select>
+          <input id="customImgLang" type="text" placeholder="Type any language..." style="display:none; margin-top:8px;" />
         </div>
 
         <div class="price-bar">
@@ -823,17 +786,7 @@
           <div class="row-2">
             <div>
               <label for="batchImgLang">Target Language (if translating)</label>
-              <select id="batchImgLang">
-                <option value="English" selected>English</option>
-                <option value="Telugu">Telugu (తెలుగు)</option>
-                <option value="Hindi">Hindi (हिन्दी)</option>
-                <option value="Tamil">Tamil (தமிழ்)</option>
-                <option value="Kannada">Kannada (ಕನ್ನಡ)</option>
-                <option value="Malayalam">Malayalam (മലയാളം)</option>
-                <option value="Marathi">Marathi (मराठी)</option>
-                <option value="Bengali">Bengali (বাংলা)</option>
-                <option value="Gujarati">Gujarati (ગુજરાતી)</option>
-              </select>
+              <select id="batchImgLang"></select>
             </div>
             <div>
               <label for="batchImgModel">Quality Tier</label>
@@ -887,6 +840,126 @@
       'gemini-4-neon':         { rate: 1.00, min: 100, label: 'Pro / Scholar' },
       'gemini-4-carbon':       { rate: 1.50, min: 150, label: 'Ultra Precision' }
     };
+
+    const LANGUAGE_GROUPS = [
+      {
+        label: 'Popular',
+        items: [
+          ['English', 'English'],
+          ['Hindi', 'Hindi (हिन्दी)'],
+          ['Telugu', 'Telugu (తెలుగు)'],
+          ['Spanish', 'Spanish (Español)'],
+          ['French', 'French (Français)'],
+          ['German', 'German (Deutsch)'],
+          ['Arabic', 'Arabic (العربية)'],
+          ['Chinese (Simplified)', 'Chinese — Simplified (简体中文)'],
+          ['Japanese', 'Japanese (日本語)'],
+          ['Korean', 'Korean (한국어)'],
+          ['Portuguese', 'Portuguese (Português)'],
+          ['Russian', 'Russian (Русский)']
+        ]
+      },
+      {
+        label: 'All 22 Indian Languages',
+        items: [
+          ['Assamese', 'Assamese (অসমীয়া)'],
+          ['Bengali', 'Bengali (বাংলা)'],
+          ['Bodo', 'Bodo (बड़ो)'],
+          ['Dogri', 'Dogri (डोगरी)'],
+          ['Gujarati', 'Gujarati (ગુજરાતી)'],
+          ['Hindi', 'Hindi (हिन्दी)'],
+          ['Kannada', 'Kannada (ಕನ್ನಡ)'],
+          ['Kashmiri', 'Kashmiri (کٲشُر)'],
+          ['Konkani', 'Konkani (कोंकणी)'],
+          ['Maithili', 'Maithili (मैथिली)'],
+          ['Malayalam', 'Malayalam (മലയാളം)'],
+          ['Manipuri', 'Manipuri (মৈতৈলোন্)'],
+          ['Marathi', 'Marathi (मराठी)'],
+          ['Nepali', 'Nepali (नेपाली)'],
+          ['Odia', 'Odia (ଓଡ଼ିଆ)'],
+          ['Punjabi', 'Punjabi (ਪੰਜਾਬੀ)'],
+          ['Sanskrit', 'Sanskrit (संस्कृतम्)'],
+          ['Santali', 'Santali (ᱥᱟᱱᱛᱟᱲᱤ)'],
+          ['Sindhi', 'Sindhi (سنڌي)'],
+          ['Tamil', 'Tamil (தமிழ்)'],
+          ['Telugu', 'Telugu (తెలుగు)'],
+          ['Urdu', 'Urdu (اردو)']
+        ]
+      },
+      {
+        label: 'World Languages',
+        items: [
+          ['Afrikaans', 'Afrikaans'], ['Albanian', 'Albanian'], ['Amharic', 'Amharic'],
+          ['Armenian', 'Armenian'], ['Azerbaijani', 'Azerbaijani'], ['Basque', 'Basque'],
+          ['Belarusian', 'Belarusian'], ['Bosnian', 'Bosnian'], ['Bulgarian', 'Bulgarian'],
+          ['Burmese', 'Burmese (မြန်မာ)'], ['Catalan', 'Catalan'], ['Cebuano', 'Cebuano'],
+          ['Chinese (Traditional)', 'Chinese — Traditional (繁體中文)'], ['Croatian', 'Croatian'],
+          ['Czech', 'Czech'], ['Danish', 'Danish'], ['Dutch', 'Dutch'],
+          ['Estonian', 'Estonian'], ['Filipino (Tagalog)', 'Filipino (Tagalog)'], ['Finnish', 'Finnish'],
+          ['Galician', 'Galician'], ['Georgian', 'Georgian'], ['Greek', 'Greek (Ελληνικά)'],
+          ['Haitian Creole', 'Haitian Creole'], ['Hausa', 'Hausa'], ['Hebrew', 'Hebrew (עברית)'],
+          ['Hungarian', 'Hungarian'], ['Icelandic', 'Icelandic'], ['Igbo', 'Igbo'],
+          ['Indonesian', 'Indonesian'], ['Irish', 'Irish'], ['Italian', 'Italian (Italiano)'],
+          ['Javanese', 'Javanese'], ['Kazakh', 'Kazakh'], ['Khmer', 'Khmer'],
+          ['Kurdish', 'Kurdish'], ['Kyrgyz', 'Kyrgyz'], ['Lao', 'Lao'], ['Latin', 'Latin'],
+          ['Latvian', 'Latvian'], ['Lithuanian', 'Lithuanian'], ['Macedonian', 'Macedonian'],
+          ['Malagasy', 'Malagasy'], ['Malay', 'Malay'], ['Maltese', 'Maltese'], ['Maori', 'Maori'],
+          ['Mongolian', 'Mongolian'], ['Norwegian', 'Norwegian'], ['Pashto', 'Pashto'],
+          ['Persian (Farsi)', 'Persian / Farsi (فارسی)'], ['Polish', 'Polish'], ['Romanian', 'Romanian'],
+          ['Samoan', 'Samoan'], ['Serbian', 'Serbian'], ['Shona', 'Shona'], ['Sinhala', 'Sinhala (සිංහල)'],
+          ['Slovak', 'Slovak'], ['Slovenian', 'Slovenian'], ['Somali', 'Somali'],
+          ['Sundanese', 'Sundanese'], ['Swahili', 'Swahili'], ['Swedish', 'Swedish'],
+          ['Tajik', 'Tajik'], ['Thai', 'Thai (ไทย)'], ['Tibetan', 'Tibetan'],
+          ['Turkish', 'Turkish (Türkçe)'], ['Turkmen', 'Turkmen'], ['Ukrainian', 'Ukrainian'],
+          ['Uzbek', 'Uzbek'], ['Vietnamese', 'Vietnamese (Tiếng Việt)'], ['Welsh', 'Welsh'],
+          ['Xhosa', 'Xhosa'], ['Yiddish', 'Yiddish'], ['Yoruba', 'Yoruba'], ['Zulu', 'Zulu']
+        ]
+      }
+    ];
+
+    function populateLanguageSelect(selectId, includeOther = true) {
+      const sel = document.getElementById(selectId);
+      if (!sel) return;
+      sel.innerHTML = '';
+      for (const grp of LANGUAGE_GROUPS) {
+        const og = document.createElement('optgroup');
+        og.label = grp.label;
+        for (const [val, text] of grp.items) {
+          const opt = document.createElement('option');
+          opt.value = val;
+          opt.textContent = text;
+          og.appendChild(opt);
+        }
+        sel.appendChild(og);
+      }
+      if (includeOther) {
+        const opt = document.createElement('option');
+        opt.value = '__other__';
+        opt.textContent = 'Other (Type any language…)';
+        sel.appendChild(opt);
+      }
+      sel.value = 'English';
+    }
+
+    function toggleCustomLang(selectId, inputId) {
+      const sel = document.getElementById(selectId);
+      const inp = document.getElementById(inputId);
+      if (!sel || !inp) return;
+      inp.style.display = sel.value === '__other__' ? 'block' : 'none';
+    }
+
+    function getSelectedLang(selectId, inputId) {
+      const val = document.getElementById(selectId).value;
+      if (val === '__other__') {
+        const custom = document.getElementById(inputId).value.trim();
+        return custom || 'English';
+      }
+      return val;
+    }
+
+    populateLanguageSelect('targetLang', true);
+    populateLanguageSelect('imgTargetLang', true);
+    populateLanguageSelect('batchImgLang', false);
 
     function switchTab(tab) {
       document.getElementById('pdfSection').style.display = tab === 'pdf' ? 'block' : 'none';
@@ -952,7 +1025,7 @@
         start_page: parseInt(document.getElementById('startPage').value, 10) || 1,
         end_page: parseInt(document.getElementById('endPage').value, 10) || 100,
         batch_size: 3,
-        target_language: document.getElementById('targetLang').value,
+        target_language: getSelectedLang('targetLang', 'customTargetLang'),
         model: document.getElementById('model').value,
         translation_style: document.getElementById('style').value,
         custom_instructions: document.getElementById('customInstr').value
@@ -1135,7 +1208,7 @@
           const form = new FormData();
           form.append('file', fileInput.files[i]);
           form.append('mode', document.getElementById('imgMode').value);
-          form.append('target_language', document.getElementById('imgTargetLang').value);
+          form.append('target_language', getSelectedLang('imgTargetLang', 'customImgLang'));
           form.append('model', document.getElementById('imgModel').value);
           const res = await fetch('/api/image-to-text', { method: 'POST', body: form });
           const data = await res.json();
