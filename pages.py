@@ -146,13 +146,13 @@ def terms_page():
     </ul>
 
     <h2>2. Pricing &amp; Taxes</h2>
-    <p>PDF conversion is priced by Quality Tier (minimum covers up to 100 pages; per-page rate applies beyond 100 pages):</p>
+    <p>PDF conversion &amp; AI Converters are priced by Quality Tier:</p>
     <ul>
       <li><strong>Standard:</strong> ₹37 minimum (up to 100 pages) · ₹0.37/page after 100 pages</li>
-      <li><strong>Balanced:</strong> ₹115 minimum (up to 100 pages) · ₹1.15/page after 100 pages</li>
-      <li><strong>Pro / Scholar:</strong> ₹220 minimum (up to 100 pages) · ₹2.20/page after 100 pages</li>
-      <li><strong>Ultra Precision:</strong> ₹290 minimum (up to 100 pages) · ₹2.90/page after 100 pages</li>
-      <li><strong>Image to Text (OCR):</strong> ₹5 minimum (up to 10 images) · ₹0.50/image after 10 images (Standard tier; ₹12 / ₹22 / ₹29 min for higher tiers)</li>
+      <li><strong>Balanced:</strong> ₹58 minimum (up to 50 pages) · ₹1.15/page after 50 pages</li>
+      <li><strong>Pro / Scholar:</strong> ₹88 minimum (up to 40 pages) · ₹2.20/page after 40 pages</li>
+      <li><strong>Ultra Precision:</strong> ₹87 minimum (up to 30 pages) · ₹2.90/page after 30 pages</li>
+      <li><strong>Image to Text &amp; Batch Image OCR:</strong> ₹5 minimum (up to 10 images) · ₹0.50/image after 10 images (Standard tier; ₹12 / ₹22 / ₹29 min for higher tiers)</li>
     </ul>
     <p>Exact prices are shown clearly before payment. All prices are final and inclusive of all applicable taxes.</p>
 

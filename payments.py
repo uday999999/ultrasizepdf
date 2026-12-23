@@ -3,16 +3,16 @@ import os
 import requests
 
 MODEL_PRICING_INR = {
-    "gemini-3.5-flash-lite": {"rate": 0.37, "min": 37, "img_rate": 0.50, "img_min": 5},
-    "gemini-4-hydrogen": {"rate": 1.15, "min": 115, "img_rate": 1.20, "img_min": 12},
-    "gemini-4-neon": {"rate": 2.20, "min": 220, "img_rate": 2.20, "img_min": 22},
-    "gemini-4-carbon": {"rate": 2.90, "min": 290, "img_rate": 2.90, "img_min": 29},
+    "gemini-3.5-flash-lite": {"rate": 0.37, "min_pages": 100, "min": 37, "img_rate": 0.50, "img_min": 5},
+    "gemini-4-hydrogen": {"rate": 1.15, "min_pages": 50, "min": 58, "img_rate": 1.20, "img_min": 12},
+    "gemini-4-neon": {"rate": 2.20, "min_pages": 40, "min": 88, "img_rate": 2.20, "img_min": 22},
+    "gemini-4-carbon": {"rate": 2.90, "min_pages": 30, "min": 87, "img_rate": 2.90, "img_min": 29},
 }
 
 
 def calculate_price_inr(pages: int, model: str) -> int:
     tier = MODEL_PRICING_INR.get(model, MODEL_PRICING_INR["gemini-3.5-flash-lite"])
-    if pages <= 100:
+    if pages <= tier["min_pages"]:
         return int(tier["min"])
     return int(math.ceil(pages * tier["rate"]))
 

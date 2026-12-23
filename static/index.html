@@ -459,10 +459,10 @@
           <div>
             <label for="model">Quality Tier</label>
             <select id="model" onchange="updatePriceEstimate()">
-              <option value="gemini-3.5-flash-lite" selected>Standard (₹0.37/page · ₹37 min)</option>
-              <option value="gemini-4-hydrogen">Balanced (₹1.15/page · ₹115 min)</option>
-              <option value="gemini-4-neon">Pro / Scholar (₹2.20/page · ₹220 min)</option>
-              <option value="gemini-4-carbon">Ultra Precision (₹2.90/page · ₹290 min)</option>
+              <option value="gemini-3.5-flash-lite" selected>Standard (₹0.37/page · ₹37 min / 100p)</option>
+              <option value="gemini-4-hydrogen">Balanced (₹1.15/page · ₹58 min / 50p)</option>
+              <option value="gemini-4-neon">Pro / Scholar (₹2.20/page · ₹88 min / 40p)</option>
+              <option value="gemini-4-carbon">Ultra Precision (₹2.90/page · ₹87 min / 30p)</option>
             </select>
           </div>
         </div>
@@ -741,7 +741,7 @@
         <div class="card">
           <strong style="font-size:1.05rem;">PDF / Bank Statement → Excel (.xlsx / .csv)</strong>
           <div style="font-size:0.85rem; color:var(--muted); margin-bottom:10px;">Extract transactions, invoices, and tables cleanly into Excel or CSV.</div>
-          <input id="excelFile" type="file" accept=".pdf" />
+          <input id="excelFile" type="file" accept=".pdf" onchange="updateExcelPrice()" />
           <div class="row-2">
             <div>
               <label for="excelFormat">Output Format</label>
@@ -752,21 +752,33 @@
             </div>
             <div>
               <label for="excelModel">Quality Tier</label>
-              <select id="excelModel">
-                <option value="gemini-3.5-flash-lite" selected>Standard</option>
-                <option value="gemini-4-hydrogen">Balanced</option>
-                <option value="gemini-4-neon">Pro / Scholar</option>
+              <select id="excelModel" onchange="updateExcelPrice()">
+                <option value="gemini-3.5-flash-lite" selected>Standard (₹37 min / 100p)</option>
+                <option value="gemini-4-hydrogen">Balanced (₹58 min / 50p)</option>
+                <option value="gemini-4-neon">Pro / Scholar (₹88 min / 40p)</option>
+                <option value="gemini-4-carbon">Ultra Precision (₹87 min / 30p)</option>
               </select>
             </div>
           </div>
-          <button id="excelBtn" class="btn-primary" onclick="runPdfToExcel()">Convert to Excel / CSV</button>
+          <div class="price-bar">
+            <div>
+              <div style="font-weight:700; font-size:0.9rem;">Estimated Total</div>
+              <div id="excelPriceNote" class="price-note">₹37 minimum (up to 100 pages) · ₹0.37/page after</div>
+            </div>
+            <div id="excelPriceAmount" class="price-amount">₹37</div>
+          </div>
+          <label style="display:flex; align-items:flex-start; gap:8px; margin-top:12px; font-weight:500; font-size:0.84rem; cursor:pointer;">
+            <input id="chkExcelTerms" type="checkbox" style="width:auto; margin-top:3px;" onchange="updateExcelPrice()" />
+            <span>I agree to the <a href="/terms" target="_blank">Terms &amp; Refund Policy</a>.</span>
+          </label>
+          <button id="excelBtn" class="btn-primary" onclick="runPdfToExcel()" disabled>Pay ₹37 &amp; Convert to Excel</button>
         </div>
 
         <!-- Batch Image to Text -->
         <div class="card">
           <strong style="font-size:1.05rem;">Batch Image to Text (20–50 Photos → 1 Word/Text File)</strong>
           <div style="font-size:0.85rem; color:var(--muted); margin-bottom:10px;">Upload multiple book-page photos at once to extract or translate into a single document.</div>
-          <input id="batchImgFiles" type="file" accept="image/*" multiple />
+          <input id="batchImgFiles" type="file" accept="image/*" multiple onchange="updateBatchImgPrice()" />
           <div class="row-2">
             <div>
               <label for="batchImgMode">Mode</label>
@@ -790,14 +802,26 @@
             </div>
             <div>
               <label for="batchImgModel">Quality Tier</label>
-              <select id="batchImgModel">
-                <option value="gemini-3.5-flash-lite" selected>Standard</option>
-                <option value="gemini-4-hydrogen">Balanced</option>
-                <option value="gemini-4-neon">Pro / Scholar</option>
+              <select id="batchImgModel" onchange="updateBatchImgPrice()">
+                <option value="gemini-3.5-flash-lite" selected>Standard (₹5 min / ₹0.50 per img)</option>
+                <option value="gemini-4-hydrogen">Balanced (₹12 min / ₹1.20 per img)</option>
+                <option value="gemini-4-neon">Pro / Scholar (₹22 min / ₹2.20 per img)</option>
+                <option value="gemini-4-carbon">Ultra Precision (₹29 min / ₹2.90 per img)</option>
               </select>
             </div>
           </div>
-          <button id="batchImgBtn" class="btn-primary" onclick="runBatchImageOcr()">Convert All Images</button>
+          <div class="price-bar">
+            <div>
+              <div style="font-weight:700; font-size:0.9rem;">Estimated Total</div>
+              <div id="batchImgPriceNote" class="price-note">₹5 minimum (up to 10 images) · ₹0.50/image after</div>
+            </div>
+            <div id="batchImgPriceAmount" class="price-amount">₹5</div>
+          </div>
+          <label style="display:flex; align-items:flex-start; gap:8px; margin-top:12px; font-weight:500; font-size:0.84rem; cursor:pointer;">
+            <input id="chkBatchImgTerms" type="checkbox" style="width:auto; margin-top:3px;" onchange="updateBatchImgPrice()" />
+            <span>I agree to the <a href="/terms" target="_blank">Terms &amp; Refund Policy</a>.</span>
+          </label>
+          <button id="batchImgBtn" class="btn-primary" onclick="runBatchImageOcr()" disabled>Pay ₹5 &amp; Convert All Images</button>
         </div>
       </div>
     </div>
@@ -835,10 +859,10 @@
     let pollTimer = null;
 
     const MODEL_PRICING = {
-      'gemini-3.5-flash-lite': { rate: 0.37, min: 37,  imgRate: 0.50, imgMin: 5,  label: 'Standard' },
-      'gemini-4-hydrogen':     { rate: 1.15, min: 115, imgRate: 1.20, imgMin: 12, label: 'Balanced' },
-      'gemini-4-neon':         { rate: 2.20, min: 220, imgRate: 2.20, imgMin: 22, label: 'Pro / Scholar' },
-      'gemini-4-carbon':       { rate: 2.90, min: 290, imgRate: 2.90, imgMin: 29, label: 'Ultra Precision' }
+      'gemini-3.5-flash-lite': { rate: 0.37, minPages: 100, min: 37, imgRate: 0.50, imgMin: 5,  label: 'Standard' },
+      'gemini-4-hydrogen':     { rate: 1.15, minPages: 50,  min: 58, imgRate: 1.20, imgMin: 12, label: 'Balanced' },
+      'gemini-4-neon':         { rate: 2.20, minPages: 40,  min: 88, imgRate: 2.20, imgMin: 22, label: 'Pro / Scholar' },
+      'gemini-4-carbon':       { rate: 2.90, minPages: 30,  min: 87, imgRate: 2.90, imgMin: 29, label: 'Ultra Precision' }
     };
 
     const LANGUAGE_GROUPS = [
@@ -977,10 +1001,10 @@
       const e = parseInt(document.getElementById('endPage').value, 10) || s;
       const pages = Math.max(1, e - s + 1);
       const tier = MODEL_PRICING[document.getElementById('model').value] || MODEL_PRICING['gemini-3.5-flash-lite'];
-      const price = pages <= 100 ? tier.min : Math.ceil(pages * tier.rate);
+      const price = pages <= tier.minPages ? tier.min : Math.ceil(pages * tier.rate);
       document.getElementById('priceAmount').textContent = `₹${price}`;
       document.getElementById('priceNote').textContent =
-        `${pages} pages · ${tier.label} (₹${tier.min} min up to 100 pages · ₹${tier.rate.toFixed(2)}/page after)`;
+        `${pages} pages · ${tier.label} (₹${tier.min} min up to ${tier.minPages} pages · ₹${tier.rate.toFixed(2)}/page after)`;
       document.getElementById('startBtn').textContent = `Pay ₹${price} & Convert PDF`;
       updateSubmitState();
     }
@@ -1312,6 +1336,28 @@
       if (f) form.append('file', f);
       form.append('html_content', html);
       await downloadFormResponse('/api/tools/html-to-pdf', form, 'converted.pdf');
+    }
+
+    function updateExcelPrice() {
+      const f = document.getElementById('excelFile').files[0];
+      const tier = MODEL_PRICING[document.getElementById('excelModel').value] || MODEL_PRICING['gemini-3.5-flash-lite'];
+      document.getElementById('excelPriceAmount').textContent = `₹${tier.min}`;
+      document.getElementById('excelPriceNote').textContent =
+        `${tier.label} (₹${tier.min} min up to ${tier.minPages} pages · ₹${tier.rate.toFixed(2)}/page after)`;
+      document.getElementById('excelBtn').textContent = `Pay ₹${tier.min} & Convert to Excel`;
+      document.getElementById('excelBtn').disabled = !(Boolean(f) && document.getElementById('chkExcelTerms').checked);
+    }
+
+    function updateBatchImgPrice() {
+      const files = document.getElementById('batchImgFiles').files;
+      const count = files ? files.length : 0;
+      const tier = MODEL_PRICING[document.getElementById('batchImgModel').value] || MODEL_PRICING['gemini-3.5-flash-lite'];
+      const price = count <= 10 ? tier.imgMin : Math.ceil(count * tier.imgRate);
+      document.getElementById('batchImgPriceAmount').textContent = `₹${price}`;
+      document.getElementById('batchImgPriceNote').textContent =
+        `${count || 1} image(s) · ${tier.label} (₹${tier.imgMin} min up to 10 images · ₹${tier.imgRate.toFixed(2)}/image after)`;
+      document.getElementById('batchImgBtn').textContent = `Pay ₹${price} & Convert All Images`;
+      document.getElementById('batchImgBtn').disabled = !(count > 0 && document.getElementById('chkBatchImgTerms').checked);
     }
 
     async function runPdfToExcel() {

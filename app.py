@@ -762,10 +762,14 @@ async def tool_html_to_pdf(html_content: str = Form(""), file: Optional[UploadFi
 
 @app.post("/api/ai/pdf-to-excel")
 async def ai_pdf_to_excel(
+    request: Request,
     file: UploadFile = File(...),
     output_format: str = Form("xlsx"),
     model: str = Form("gemini-3.5-flash-lite"),
 ):
+    _enforce_rate_limit(request, max_per_hour=5)
+    if is_phonepe_configured():
+        raise HTTPException(status_code=402, detail="Payment required before conversion.")
     api_key = os.environ.get("GEMINI_API_KEY")
     if not api_key:
         raise HTTPException(status_code=400, detail="Server GEMINI_API_KEY is not configured.")
@@ -801,12 +805,16 @@ async def ai_pdf_to_excel(
 
 @app.post("/api/ai/batch-image-to-text")
 async def ai_batch_image_to_text(
+    request: Request,
     files: List[UploadFile] = File(...),
     mode: str = Form("extract"),
     target_language: str = Form("English"),
     model: str = Form("gemini-3.5-flash-lite"),
     output_format: str = Form("docx"),
 ):
+    _enforce_rate_limit(request, max_per_hour=5)
+    if is_phonepe_configured():
+        raise HTTPException(status_code=402, detail="Payment required before conversion.")
     api_key = os.environ.get("GEMINI_API_KEY")
     if not api_key:
         raise HTTPException(status_code=400, detail="Server GEMINI_API_KEY is not configured.")
