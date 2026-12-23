@@ -3,7 +3,7 @@ import os
 import requests
 
 MODEL_PRICING_INR = {
-    "gemini-3.5-flash-lite": {"rate": 0.37, "min_pages": 100, "min": 37, "img_rate": 0.50, "img_min": 5},
+    "gemini-3.5-flash-lite": {"rate": 0.37, "min_pages": 100, "min": 37, "img_rate": 0.40, "img_min": 4},
     "gemini-4-hydrogen": {"rate": 1.12, "min_pages": 33, "min": 37, "img_rate": 1.20, "img_min": 12},
     "gemini-4-neon": {"rate": 2.17, "min_pages": 17, "min": 37, "img_rate": 2.20, "img_min": 22},
     "gemini-4-carbon": {"rate": 2.84, "min_pages": 13, "min": 37, "img_rate": 2.90, "img_min": 29},
