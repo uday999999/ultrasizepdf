@@ -288,7 +288,19 @@
       transition: background 0.15s;
     }
     .btn-primary:hover { background: var(--accent-hover); }
-    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+    .spinner {
+      display: inline-block;
+      width: 15px;
+      height: 15px;
+      border: 2.5px solid rgba(255, 255, 255, 0.35);
+      border-top-color: #ffffff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      vertical-align: -2px;
+      margin-right: 8px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
 
     .btn-secondary {
       padding: 9px 14px;
@@ -668,7 +680,7 @@
               <input id="splitEnd" type="number" min="1" value="10" />
             </div>
           </div>
-          <button class="btn-primary" onclick="runSplitPdf()">Split &amp; Download PDF</button>
+          <button class="btn-primary" onclick="runSplitPdf(this)">Split &amp; Download PDF</button>
         </div>
 
         <!-- Merge PDFs -->
@@ -676,7 +688,7 @@
           <strong style="font-size:1.05rem;">Merge Multiple PDFs</strong>
           <div style="font-size:0.85rem; color:var(--muted); margin-bottom:10px;">Select 2 or more PDFs to combine into one file.</div>
           <input id="mergeFiles" type="file" accept=".pdf" multiple />
-          <button class="btn-primary" onclick="runMergePdfs()">Merge &amp; Download PDF</button>
+          <button class="btn-primary" onclick="runMergePdfs(this)">Merge &amp; Download PDF</button>
         </div>
 
         <!-- Compress PDF -->
@@ -684,7 +696,7 @@
           <strong style="font-size:1.05rem;">Compress PDF</strong>
           <div style="font-size:0.85rem; color:var(--muted); margin-bottom:10px;">Reduce PDF file size cleanly for sharing.</div>
           <input id="compressFile" type="file" accept=".pdf" />
-          <button class="btn-primary" onclick="runCompressPdf()">Compress &amp; Download PDF</button>
+          <button class="btn-primary" onclick="runCompressPdf(this)">Compress &amp; Download PDF</button>
         </div>
 
         <!-- Image to PDF -->
@@ -692,7 +704,7 @@
           <strong style="font-size:1.05rem;">Image to PDF</strong>
           <div style="font-size:0.85rem; color:var(--muted); margin-bottom:10px;">Combine 1 or more PNG/JPG/WebP images into a single PDF.</div>
           <input id="img2pdfFiles" type="file" accept="image/*" multiple />
-          <button class="btn-primary" onclick="runImageToPdf()">Convert Images to PDF</button>
+          <button class="btn-primary" onclick="runImageToPdf(this)">Convert Images to PDF</button>
         </div>
 
         <!-- PDF to JPG -->
@@ -700,7 +712,7 @@
           <strong style="font-size:1.05rem;">PDF to JPG</strong>
           <div style="font-size:0.85rem; color:var(--muted); margin-bottom:10px;">Export every page of a PDF as high-quality JPG images (ZIP).</div>
           <input id="pdf2jpgFile" type="file" accept=".pdf" />
-          <button class="btn-primary" onclick="runPdfToJpg()">Convert PDF to JPG (ZIP)</button>
+          <button class="btn-primary" onclick="runPdfToJpg(this)">Convert PDF to JPG (ZIP)</button>
         </div>
 
         <!-- Text to PDF -->
@@ -709,7 +721,7 @@
           <div style="font-size:0.85rem; color:var(--muted); margin-bottom:10px;">Turn plain text (English or any Indian language) into a clean PDF.</div>
           <input id="txt2pdfTitle" type="text" placeholder="Document Title" value="Document" />
           <textarea id="txt2pdfBody" rows="4" style="margin-top:8px;" placeholder="Paste your text here..."></textarea>
-          <button class="btn-primary" onclick="runTextToPdf()">Create PDF</button>
+          <button class="btn-primary" onclick="runTextToPdf(this)">Create PDF</button>
         </div>
 
         <!-- HTML to PDF -->
@@ -718,7 +730,7 @@
           <div style="font-size:0.85rem; color:var(--muted); margin-bottom:10px;">Paste HTML code or upload an .html file to convert to PDF.</div>
           <input id="html2pdfFile" type="file" accept=".html,.htm" />
           <textarea id="html2pdfBody" rows="4" style="margin-top:8px;" placeholder="Or paste HTML here..."></textarea>
-          <button class="btn-primary" onclick="runHtmlToPdf()">Convert HTML to PDF</button>
+          <button class="btn-primary" onclick="runHtmlToPdf(this)">Convert HTML to PDF</button>
         </div>
       </div>
 
@@ -1047,45 +1059,75 @@
       updatePriceEstimate();
     }
 
+    async function withButtonLoading(btn, loadingText, fn) {
+      if (!btn) return await fn();
+      const origHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = `<span class="spinner"></span>${loadingText}`;
+      try {
+        return await fn();
+      } finally {
+        btn.innerHTML = origHtml;
+        btn.disabled = false;
+      }
+    }
+
     async function createAndRunJob() {
       if (!uploadedPdfPath) {
         alert('Please upload a PDF file first.');
         return;
       }
-      const payload = {
-        pdf_path: uploadedPdfPath,
-        start_page: parseInt(document.getElementById('startPage').value, 10) || 1,
-        end_page: parseInt(document.getElementById('endPage').value, 10) || 100,
-        batch_size: 3,
-        target_language: getSelectedLang('targetLang', 'customTargetLang'),
-        model: document.getElementById('model').value,
-        translation_style: document.getElementById('style').value,
-        custom_instructions: document.getElementById('customInstr').value
-      };
+      const btn = document.getElementById('startBtn');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span>Starting conversion… please wait';
 
-      const res = await fetch('/api/jobs', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-      });
-      const job = await res.json();
-      if (!res.ok) {
-        alert(job.detail || 'Could not start job');
-        return;
+      try {
+        const payload = {
+          pdf_path: uploadedPdfPath,
+          start_page: parseInt(document.getElementById('startPage').value, 10) || 1,
+          end_page: parseInt(document.getElementById('endPage').value, 10) || 100,
+          batch_size: 3,
+          target_language: getSelectedLang('targetLang', 'customTargetLang'),
+          model: document.getElementById('model').value,
+          translation_style: document.getElementById('style').value,
+          custom_instructions: document.getElementById('customInstr').value
+        };
+
+        const res = await fetch('/api/jobs', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const job = await res.json();
+        if (!res.ok) {
+          alert(job.detail || 'Could not start job');
+          updatePriceEstimate();
+          return;
+        }
+        currentJobId = job.job_id;
+        const payRes = await fetch(`/api/jobs/${currentJobId}/pay`, { method: 'POST' });
+        const payData = await payRes.json();
+        if (!payRes.ok) {
+          alert(payData.detail || 'Could not initiate PhonePe payment');
+          updatePriceEstimate();
+          return;
+        }
+        if (payData.payment_required && payData.redirect_url) {
+          btn.innerHTML = '<span class="spinner"></span>Redirecting to PhonePe…';
+          window.location.href = payData.redirect_url;
+          return;
+        }
+        const card = document.getElementById('progressCard');
+        card.style.display = 'block';
+        document.getElementById('downloadWaitBox').style.display = 'block';
+        document.getElementById('downloadWaitBtn').innerHTML = '<span class="spinner"></span>Starting translation… please wait';
+        card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        await startJob(currentJobId);
+        updatePriceEstimate();
+      } catch (err) {
+        alert('Error: ' + err.message);
+        updatePriceEstimate();
       }
-      currentJobId = job.job_id;
-      const payRes = await fetch(`/api/jobs/${currentJobId}/pay`, { method: 'POST' });
-      const payData = await payRes.json();
-      if (!payRes.ok) {
-        alert(payData.detail || 'Could not initiate PhonePe payment');
-        return;
-      }
-      if (payData.payment_required && payData.redirect_url) {
-        window.location.href = payData.redirect_url;
-        return;
-      }
-      document.getElementById('progressCard').style.display = 'block';
-      await startJob(currentJobId);
     }
 
     async function startJob(jobId) {
@@ -1143,9 +1185,9 @@
       } else if (isRunning) {
         document.getElementById('downloadLinks').style.display = 'none';
         waitBox.style.display = 'block';
-        waitBtn.textContent = job.stage === 'rendering_pdf'
-          ? 'Generating final PDF… almost ready, please wait'
-          : `Translating pages (${pct}%)… Download button will appear here`;
+        waitBtn.innerHTML = job.stage === 'rendering_pdf'
+          ? '<span class="spinner"></span>Generating final PDF… almost ready, please wait'
+          : `<span class="spinner"></span>Translating pages (${pct}%)… Download button will appear here`;
       } else {
         waitBox.style.display = 'none';
       }
@@ -1230,6 +1272,7 @@
       const status = document.getElementById('imgStatus');
       const output = document.getElementById('imgOutput');
       btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span>Extracting text… please wait';
       wrap.style.display = 'block';
       output.value = '';
 
@@ -1237,6 +1280,7 @@
       try {
         for (let i = 0; i < fileInput.files.length; i++) {
           status.textContent = `Processing image ${i + 1} of ${fileInput.files.length}...`;
+          btn.innerHTML = `<span class="spinner"></span>Processing image ${i + 1} of ${fileInput.files.length}…`;
           const form = new FormData();
           form.append('file', fileInput.files[i]);
           form.append('mode', document.getElementById('imgMode').value);
@@ -1255,7 +1299,7 @@
       } catch (err) {
         status.textContent = 'Error: ' + err.message;
       } finally {
-        updateImgSubmitState();
+        updateImagePriceEstimate();
       }
     }
 
@@ -1285,65 +1329,79 @@
       a.click();
     }
 
-    async function runSplitPdf() {
+    async function runSplitPdf(btn) {
       const f = document.getElementById('splitFile').files[0];
       if (!f) return alert('Please select a PDF first.');
-      const form = new FormData();
-      form.append('file', f);
-      form.append('start_page', document.getElementById('splitStart').value || 1);
-      form.append('end_page', document.getElementById('splitEnd').value || 10);
-      await downloadFormResponse('/api/tools/split', form, 'split.pdf');
+      await withButtonLoading(btn, 'Splitting PDF… please wait', async () => {
+        const form = new FormData();
+        form.append('file', f);
+        form.append('start_page', document.getElementById('splitStart').value || 1);
+        form.append('end_page', document.getElementById('splitEnd').value || 10);
+        await downloadFormResponse('/api/tools/split', form, 'split.pdf');
+      });
     }
 
-    async function runMergePdfs() {
+    async function runMergePdfs(btn) {
       const files = document.getElementById('mergeFiles').files;
       if (!files || files.length < 2) return alert('Please select at least 2 PDF files.');
-      const form = new FormData();
-      for (const f of files) form.append('files', f);
-      await downloadFormResponse('/api/tools/merge', form, 'merged.pdf');
+      await withButtonLoading(btn, 'Merging PDFs… please wait', async () => {
+        const form = new FormData();
+        for (const f of files) form.append('files', f);
+        await downloadFormResponse('/api/tools/merge', form, 'merged.pdf');
+      });
     }
 
-    async function runCompressPdf() {
+    async function runCompressPdf(btn) {
       const f = document.getElementById('compressFile').files[0];
       if (!f) return alert('Please select a PDF first.');
-      const form = new FormData();
-      form.append('file', f);
-      await downloadFormResponse('/api/tools/compress', form, 'compressed.pdf');
+      await withButtonLoading(btn, 'Compressing PDF… please wait', async () => {
+        const form = new FormData();
+        form.append('file', f);
+        await downloadFormResponse('/api/tools/compress', form, 'compressed.pdf');
+      });
     }
 
-    async function runImageToPdf() {
+    async function runImageToPdf(btn) {
       const files = document.getElementById('img2pdfFiles').files;
       if (!files || !files.length) return alert('Please select at least 1 image.');
-      const form = new FormData();
-      for (const f of files) form.append('files', f);
-      await downloadFormResponse('/api/tools/image-to-pdf', form, 'images_combined.pdf');
+      await withButtonLoading(btn, 'Creating PDF… please wait', async () => {
+        const form = new FormData();
+        for (const f of files) form.append('files', f);
+        await downloadFormResponse('/api/tools/image-to-pdf', form, 'images_combined.pdf');
+      });
     }
 
-    async function runPdfToJpg() {
+    async function runPdfToJpg(btn) {
       const f = document.getElementById('pdf2jpgFile').files[0];
       if (!f) return alert('Please select a PDF first.');
-      const form = new FormData();
-      form.append('file', f);
-      await downloadFormResponse('/api/tools/pdf-to-jpg', form, 'pages_jpg.zip');
+      await withButtonLoading(btn, 'Converting pages to JPG… please wait', async () => {
+        const form = new FormData();
+        form.append('file', f);
+        await downloadFormResponse('/api/tools/pdf-to-jpg', form, 'pages_jpg.zip');
+      });
     }
 
-    async function runTextToPdf() {
+    async function runTextToPdf(btn) {
       const text = document.getElementById('txt2pdfBody').value;
       if (!text.trim()) return alert('Please enter some text.');
-      const form = new FormData();
-      form.append('title', document.getElementById('txt2pdfTitle').value || 'Document');
-      form.append('text', text);
-      await downloadFormResponse('/api/tools/text-to-pdf', form, 'document.pdf');
+      await withButtonLoading(btn, 'Creating PDF… please wait', async () => {
+        const form = new FormData();
+        form.append('title', document.getElementById('txt2pdfTitle').value || 'Document');
+        form.append('text', text);
+        await downloadFormResponse('/api/tools/text-to-pdf', form, 'document.pdf');
+      });
     }
 
-    async function runHtmlToPdf() {
+    async function runHtmlToPdf(btn) {
       const f = document.getElementById('html2pdfFile').files[0];
       const html = document.getElementById('html2pdfBody').value;
       if (!f && !html.trim()) return alert('Please paste HTML or upload an .html file.');
-      const form = new FormData();
-      if (f) form.append('file', f);
-      form.append('html_content', html);
-      await downloadFormResponse('/api/tools/html-to-pdf', form, 'converted.pdf');
+      await withButtonLoading(btn, 'Converting HTML to PDF… please wait', async () => {
+        const form = new FormData();
+        if (f) form.append('file', f);
+        form.append('html_content', html);
+        await downloadFormResponse('/api/tools/html-to-pdf', form, 'converted.pdf');
+      });
     }
 
     function updateExcelPrice() {
@@ -1374,7 +1432,7 @@
       const btn = document.getElementById('excelBtn');
       const fmt = document.getElementById('excelFormat').value;
       btn.disabled = true;
-      btn.textContent = 'Extracting tables...';
+      btn.innerHTML = '<span class="spinner"></span>Extracting tables… please wait';
       try {
         const form = new FormData();
         form.append('file', f);
@@ -1382,8 +1440,7 @@
         form.append('model', document.getElementById('excelModel').value);
         await downloadFormResponse('/api/ai/pdf-to-excel', form, fmt === 'csv' ? 'extracted.csv' : 'extracted.xlsx');
       } finally {
-        btn.disabled = false;
-        btn.textContent = 'Convert to Excel / CSV';
+        updateExcelPrice();
       }
     }
 
@@ -1393,7 +1450,7 @@
       const btn = document.getElementById('batchImgBtn');
       const fmt = document.getElementById('batchImgFormat').value;
       btn.disabled = true;
-      btn.textContent = `Processing ${files.length} image(s)...`;
+      btn.innerHTML = `<span class="spinner"></span>Processing ${files.length} image(s)… please wait`;
       try {
         const form = new FormData();
         for (const f of files) form.append('files', f);
@@ -1403,8 +1460,7 @@
         form.append('output_format', fmt);
         await downloadFormResponse('/api/ai/batch-image-to-text', form, fmt === 'txt' ? 'batch_extracted.txt' : 'batch_extracted.docx');
       } finally {
-        btn.disabled = false;
-        btn.textContent = 'Convert All Images';
+        updateBatchImgPrice();
       }
     }
     if (window.__SEO_INIT__ && window.__SEO_INIT__.tab) {
