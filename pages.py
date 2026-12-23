@@ -151,7 +151,7 @@ def terms_page():
       <li><strong>Balanced:</strong> ₹115 minimum (up to 100 pages) · ₹1.15/page after 100 pages</li>
       <li><strong>Pro / Scholar:</strong> ₹220 minimum (up to 100 pages) · ₹2.20/page after 100 pages</li>
       <li><strong>Ultra Precision:</strong> ₹290 minimum (up to 100 pages) · ₹2.90/page after 100 pages</li>
-      <li><strong>Image to Text (OCR):</strong> ₹4 minimum (up to 10 images) · ₹0.37/image after 10 images (Standard tier; ₹12 / ₹22 / ₹29 min for higher tiers)</li>
+      <li><strong>Image to Text (OCR):</strong> ₹5 minimum (up to 10 images) · ₹0.50/image after 10 images (Standard tier; ₹12 / ₹22 / ₹29 min for higher tiers)</li>
     </ul>
     <p>Exact prices are shown clearly before payment. All prices are final and inclusive of all applicable taxes.</p>
 

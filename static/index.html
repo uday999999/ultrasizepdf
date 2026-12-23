@@ -572,14 +572,14 @@
     <div id="imgSection" style="display:none;">
       <div class="hero">
         <h1>Image to Text (OCR)</h1>
-        <p>Extract or translate text from book pages &amp; screenshots — ₹4 minimum (up to 10 images), ₹0.37/image after.</p>
+        <p>Extract or translate text from book pages &amp; screenshots — ₹5 minimum (up to 10 images), ₹0.50/image after.</p>
       </div>
 
       <div class="card">
         <div class="dropzone">
           <input id="imgFile" type="file" accept="image/*" multiple onchange="previewSelectedImage(this)" />
           <div class="dropzone-title">Drop 1 or more images here or click to upload</div>
-          <div class="dropzone-sub">PNG, JPG, or WebP · ₹4 minimum up to 10 images</div>
+          <div class="dropzone-sub">PNG, JPG, or WebP · ₹5 minimum up to 10 images</div>
         </div>
         <div id="imgFilePill" class="file-pill"></div>
         <img id="imgPreview" class="img-preview" alt="Selected preview" />
@@ -595,8 +595,8 @@
           <div>
             <label for="imgModel">Quality Tier</label>
             <select id="imgModel" onchange="updateImagePriceEstimate()">
-              <option value="gemini-3.5-flash-lite" selected>Standard (₹0.37/image · ₹4 min)</option>
-              <option value="gemini-4-hydrogen">Balanced (₹1.15/image · ₹12 min)</option>
+              <option value="gemini-3.5-flash-lite" selected>Standard (₹0.50/image · ₹5 min)</option>
+              <option value="gemini-4-hydrogen">Balanced (₹1.20/image · ₹12 min)</option>
               <option value="gemini-4-neon">Pro / Scholar (₹2.20/image · ₹22 min)</option>
               <option value="gemini-4-carbon">Ultra Precision (₹2.90/image · ₹29 min)</option>
             </select>
@@ -612,9 +612,9 @@
         <div class="price-bar">
           <div>
             <div style="font-weight:700; font-size:0.92rem;">Estimated Total</div>
-            <div id="imgPriceNote" class="price-note">₹4 minimum (up to 10 images) · ₹0.37/image after 10 images</div>
+            <div id="imgPriceNote" class="price-note">₹5 minimum (up to 10 images) · ₹0.50/image after 10 images</div>
           </div>
-          <div id="imgPriceAmount" class="price-amount">₹4</div>
+          <div id="imgPriceAmount" class="price-amount">₹5</div>
         </div>
 
         <div style="margin-top:16px; display:flex; flex-direction:column; gap:10px; font-size:0.86rem; color:#334155;">
@@ -624,7 +624,7 @@
           </label>
         </div>
 
-        <button id="imgRunBtn" class="btn-primary" onclick="runImageOcr()" disabled>Pay ₹4 &amp; Extract Text</button>
+        <button id="imgRunBtn" class="btn-primary" onclick="runImageOcr()" disabled>Pay ₹5 &amp; Extract Text</button>
 
         <div id="imgResultWrap" style="display:none; margin-top:20px;">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
@@ -835,10 +835,10 @@
     let pollTimer = null;
 
     const MODEL_PRICING = {
-      'gemini-3.5-flash-lite': { rate: 0.37, min: 37, imgMin: 4,  label: 'Standard' },
-      'gemini-4-hydrogen':     { rate: 1.15, min: 115, imgMin: 12, label: 'Balanced' },
-      'gemini-4-neon':         { rate: 2.20, min: 220, imgMin: 22, label: 'Pro / Scholar' },
-      'gemini-4-carbon':       { rate: 2.90, min: 290, imgMin: 29, label: 'Ultra Precision' }
+      'gemini-3.5-flash-lite': { rate: 0.37, min: 37,  imgRate: 0.50, imgMin: 5,  label: 'Standard' },
+      'gemini-4-hydrogen':     { rate: 1.15, min: 115, imgRate: 1.20, imgMin: 12, label: 'Balanced' },
+      'gemini-4-neon':         { rate: 2.20, min: 220, imgRate: 2.20, imgMin: 22, label: 'Pro / Scholar' },
+      'gemini-4-carbon':       { rate: 2.90, min: 290, imgRate: 2.90, imgMin: 29, label: 'Ultra Precision' }
     };
 
     const LANGUAGE_GROUPS = [
@@ -1156,12 +1156,12 @@
       const count = files ? files.length : 0;
       const tier = MODEL_PRICING[document.getElementById('imgModel').value] || MODEL_PRICING['gemini-3.5-flash-lite'];
       const min10 = tier.imgMin;
-      const price = count <= 10 ? min10 : Math.ceil(count * tier.rate);
+      const price = count <= 10 ? min10 : Math.ceil(count * tier.imgRate);
       const mode = document.getElementById('imgMode').value;
       const verb = mode === 'translate' ? 'Extract & Translate' : 'Extract Text';
       document.getElementById('imgPriceAmount').textContent = `₹${price}`;
       document.getElementById('imgPriceNote').textContent =
-        `${count || 1} image(s) · ${tier.label} (₹${min10} min up to 10 images · ₹${tier.rate.toFixed(2)}/image after)`;
+        `${count || 1} image(s) · ${tier.label} (₹${min10} min up to 10 images · ₹${tier.imgRate.toFixed(2)}/image after)`;
       document.getElementById('imgRunBtn').textContent = `Pay ₹${price} & ${verb}`;
       updateImgSubmitState();
     }
