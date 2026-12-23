@@ -106,6 +106,7 @@ def contact_page():
       <li><strong>Owner / Proprietor:</strong> Uday Kumar Chakradharamahanty</li>
       <li><strong>Legal Entity:</strong> OneSideLabs (Udyam Reg: UDYAM-TS-20-0219018)</li>
       <li><strong>Website:</strong> https://ultrasizepdf.com</li>
+      <li><strong>Phone / Support Mobile:</strong> +91 7799111599</li>
       <li><strong>Support Email:</strong> support@ultrasizepdf.com</li>
       <li><strong>Response Time:</strong> Within 24–48 business hours (Monday to Saturday, 10:00 AM – 6:00 PM IST)</li>
       <li><strong>Location:</strong> India</li>
