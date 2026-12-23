@@ -29,7 +29,7 @@ RUN pip install --no-cache-dir --upgrade pip && \
     pypdfium2>=4.30.0 \
     openpyxl>=3.1.5
 
-COPY app.py pipeline.py pages.py ./
+COPY app.py pipeline.py pages.py payments.py ./
 COPY static ./static
 
 EXPOSE 8000

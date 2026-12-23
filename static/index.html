@@ -939,6 +939,16 @@
         return;
       }
       currentJobId = job.job_id;
+      const payRes = await fetch(`/api/jobs/${currentJobId}/pay`, { method: 'POST' });
+      const payData = await payRes.json();
+      if (!payRes.ok) {
+        alert(payData.detail || 'Could not initiate PhonePe payment');
+        return;
+      }
+      if (payData.payment_required && payData.redirect_url) {
+        window.location.href = payData.redirect_url;
+        return;
+      }
       document.getElementById('progressCard').style.display = 'block';
       await startJob(currentJobId);
     }
@@ -1182,6 +1192,20 @@
     if (window.__SEO_INIT__ && window.__SEO_INIT__.lang) {
       const sel = document.getElementById('targetLang');
       if (sel) sel.value = window.__SEO_INIT__.lang;
+    }
+
+    // Resume progress view automatically when returning from PhonePe Checkout
+    const urlParams = new URLSearchParams(window.location.search);
+    const returnedJobId = urlParams.get('job_id');
+    const payStatus = urlParams.get('payment');
+    if (returnedJobId) {
+      currentJobId = returnedJobId;
+      document.getElementById('progressCard').style.display = 'block';
+      if (payStatus && payStatus !== 'success') {
+        document.getElementById('activeJobTitle').textContent = `Payment status: ${payStatus}. Please retry if needed.`;
+      }
+      pollJob(currentJobId);
+      pollTimer = setInterval(() => pollJob(currentJobId), 2000);
     }
   </script>
 </body>

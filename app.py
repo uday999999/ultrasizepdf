@@ -11,13 +11,19 @@ from datetime import datetime
 from pathlib import Path
 from typing import List, Optional
 
-from fastapi import FastAPI, File, Form, HTTPException, UploadFile
-from fastapi.responses import FileResponse, HTMLResponse, PlainTextResponse, Response
+from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
+from fastapi.responses import FileResponse, HTMLResponse, PlainTextResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 from pypdf import PdfReader, PdfWriter
 
 from pages import router as pages_router
+from payments import (
+    calculate_price_inr,
+    check_phonepe_status,
+    create_phonepe_payment,
+    is_phonepe_configured,
+)
 from pipeline import (
     build_docx_from_markdown,
     build_html_and_pdf,
@@ -170,6 +176,7 @@ def health():
         "status": "ok",
         "chrome_available": bool(find_chrome()),
         "has_env_api_key": bool(os.environ.get("GEMINI_API_KEY")),
+        "phonepe_configured": is_phonepe_configured(),
     }
 
 
@@ -210,11 +217,17 @@ def create_job(req: CreateJobRequest):
     job_dir = JOBS_DIR / job_id
     job_dir.mkdir(parents=True, exist_ok=True)
 
+    pages_count = max(1, end_page - start_page + 1)
+    amount_inr = calculate_price_inr(pages_count, req.model)
+
     state = {
         "job_id": job_id,
         "created_at": datetime.now().isoformat(),
         "status": "created",
         "stage": "idle",
+        "paid": not is_phonepe_configured(),
+        "amount_inr": amount_inr,
+        "merchant_order_id": None,
         "pdf_path": str(pdf_path.resolve()),
         "filename": pdf_path.name,
         "book_title": pdf_path.stem,
@@ -350,9 +363,59 @@ class RunJobRequest(BaseModel):
     api_key: Optional[str] = None
 
 
+@app.post("/api/jobs/{job_id}/pay")
+def init_phonepe_payment(job_id: str, request: Request):
+    state = _load_job(job_id)
+    if not is_phonepe_configured():
+        return {"payment_required": False, "job_id": job_id}
+
+    merchant_order_id = f"USP_{job_id}_{uuid.uuid4().hex[:6].upper()}"
+    base = str(request.base_url).rstrip("/")
+    redirect_url = f"{base}/payment/callback?job_id={job_id}"
+    try:
+        resp = create_phonepe_payment(
+            merchant_order_id=merchant_order_id,
+            amount_inr=state.get("amount_inr", 30),
+            redirect_url=redirect_url,
+            message=f"UltraSizePDF - {state['filename']}",
+        )
+        state["merchant_order_id"] = merchant_order_id
+        _save_job(job_id, state)
+        return {
+            "payment_required": True,
+            "merchant_order_id": merchant_order_id,
+            "redirect_url": resp.get("redirectUrl"),
+        }
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail=str(exc))
+
+
+@app.get("/payment/callback")
+def phonepe_callback(job_id: str):
+    state = _load_job(job_id)
+    order_id = state.get("merchant_order_id")
+    if not order_id:
+        return RedirectResponse(url=f"/?job_id={job_id}&payment=missing")
+    try:
+        status_data = check_phonepe_status(order_id)
+        pg_state = (status_data.get("state") or "").upper()
+        if pg_state == "COMPLETED":
+            state["paid"] = True
+            _save_job(job_id, state)
+            _append_log(job_id, f"PhonePe payment verified ({order_id}). Starting conversion...")
+            run_job(job_id)
+            return RedirectResponse(url=f"/?job_id={job_id}&payment=success")
+        return RedirectResponse(url=f"/?job_id={job_id}&payment={pg_state.lower() or 'failed'}")
+    except Exception as exc:
+        _append_log(job_id, f"Payment verification error: {exc}")
+        return RedirectResponse(url=f"/?job_id={job_id}&payment=error")
+
+
 @app.post("/api/jobs/{job_id}/run")
 def run_job(job_id: str, req: Optional[RunJobRequest] = None):
-    _load_job(job_id)
+    state = _load_job(job_id)
+    if is_phonepe_configured() and not state.get("paid"):
+        raise HTTPException(status_code=402, detail="Payment required before starting conversion.")
     t = _running_threads.get(job_id)
     if t and t.is_alive():
         return {"status": "already_running"}
