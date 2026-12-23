@@ -17,6 +17,14 @@ def calculate_price_inr(pages: int, model: str) -> int:
     return int(math.ceil(pages * tier["rate"]))
 
 
+def calculate_image_price_inr(num_images: int, model: str) -> int:
+    tier = MODEL_PRICING_INR.get(model, MODEL_PRICING_INR["gemini-3.5-flash-lite"])
+    min_10 = int(round(tier["rate"] * 10))  # ₹3 Standard, ₹6 Balanced, ₹10 Pro, ₹15 Ultra
+    if num_images <= 10:
+        return min_10
+    return int(math.ceil(num_images * tier["rate"]))
+
+
 def is_phonepe_configured() -> bool:
     return bool(
         os.environ.get("PHONEPE_CLIENT_ID", "").strip()

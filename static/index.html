@@ -591,15 +591,16 @@
     <div id="imgSection" style="display:none;">
       <div class="hero">
         <h1>Image to Text (OCR)</h1>
-        <p>Extract or translate text from any book page photo or screenshot in seconds.</p>
+        <p>Extract or translate text from book pages &amp; screenshots — ₹3 minimum (up to 10 images), ₹0.30/image after.</p>
       </div>
 
       <div class="card">
         <div class="dropzone">
-          <input id="imgFile" type="file" accept="image/*" onchange="previewSelectedImage(this)" />
-          <div class="dropzone-title">Drop an image here or click to upload</div>
-          <div class="dropzone-sub">PNG, JPG, or WebP</div>
+          <input id="imgFile" type="file" accept="image/*" multiple onchange="previewSelectedImage(this)" />
+          <div class="dropzone-title">Drop 1 or more images here or click to upload</div>
+          <div class="dropzone-sub">PNG, JPG, or WebP · ₹3 minimum up to 10 images</div>
         </div>
+        <div id="imgFilePill" class="file-pill"></div>
         <img id="imgPreview" class="img-preview" alt="Selected preview" />
 
         <div class="row-2">
@@ -612,11 +613,11 @@
           </div>
           <div>
             <label for="imgModel">Quality Tier</label>
-            <select id="imgModel">
-              <option value="gemini-3.5-flash-lite" selected>Standard</option>
-              <option value="gemini-4-hydrogen">Balanced</option>
-              <option value="gemini-4-neon">Pro / Scholar</option>
-              <option value="gemini-4-carbon">Ultra Precision</option>
+            <select id="imgModel" onchange="updateImagePriceEstimate()">
+              <option value="gemini-3.5-flash-lite" selected>Standard (₹0.30/image · ₹3 min)</option>
+              <option value="gemini-4-hydrogen">Balanced (₹0.60/image · ₹6 min)</option>
+              <option value="gemini-4-neon">Pro / Scholar (₹1.00/image · ₹10 min)</option>
+              <option value="gemini-4-carbon">Ultra Precision (₹1.50/image · ₹15 min)</option>
             </select>
           </div>
         </div>
@@ -638,11 +639,25 @@
             <option value="Assamese">Assamese (অসমীয়া)</option>
             <option value="Urdu">Urdu (اردو)</option>
             <option value="Sanskrit">Sanskrit (संस्कृतम्)</option>
-            <option value="English">English</option>
           </select>
         </div>
 
-        <button id="imgRunBtn" class="btn-primary" onclick="runImageOcr()">Extract Text</button>
+        <div class="price-bar">
+          <div>
+            <div style="font-weight:700; font-size:0.92rem;">Estimated Total</div>
+            <div id="imgPriceNote" class="price-note">₹3 minimum (up to 10 images) · ₹0.30/image after 10 images</div>
+          </div>
+          <div id="imgPriceAmount" class="price-amount">₹3</div>
+        </div>
+
+        <div style="margin-top:16px; display:flex; flex-direction:column; gap:10px; font-size:0.86rem; color:#334155;">
+          <label style="display:flex; align-items:flex-start; gap:8px; margin:0; font-weight:500; cursor:pointer;">
+            <input id="chkImgTerms" type="checkbox" style="width:auto; margin-top:3px;" onchange="updateImgSubmitState()" />
+            <span>I have verified my images &amp; options and agree to the <a href="/terms" target="_blank">Terms &amp; Refund Policy</a>.</span>
+          </label>
+        </div>
+
+        <button id="imgRunBtn" class="btn-primary" onclick="runImageOcr()" disabled>Pay ₹3 &amp; Extract Text</button>
 
         <div id="imgResultWrap" style="display:none; margin-top:20px;">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
@@ -1036,21 +1051,49 @@
     function toggleImgLang() {
       const mode = document.getElementById('imgMode').value;
       document.getElementById('imgLangWrap').style.display = mode === 'translate' ? 'block' : 'none';
-      document.getElementById('imgRunBtn').textContent = mode === 'translate' ? 'Extract & Translate' : 'Extract Text';
+      updateImagePriceEstimate();
+    }
+
+    function updateImagePriceEstimate() {
+      const files = document.getElementById('imgFile').files;
+      const count = files ? files.length : 0;
+      const tier = MODEL_PRICING[document.getElementById('imgModel').value] || MODEL_PRICING['gemini-3.5-flash-lite'];
+      const min10 = Math.round(tier.rate * 10);
+      const price = count <= 10 ? min10 : Math.ceil(count * tier.rate);
+      const mode = document.getElementById('imgMode').value;
+      const verb = mode === 'translate' ? 'Extract & Translate' : 'Extract Text';
+      document.getElementById('imgPriceAmount').textContent = `₹${price}`;
+      document.getElementById('imgPriceNote').textContent =
+        `${count || 1} image(s) · ${tier.label} (₹${min10} min up to 10 images · ₹${tier.rate.toFixed(2)}/image after)`;
+      document.getElementById('imgRunBtn').textContent = `Pay ₹${price} & ${verb}`;
+      updateImgSubmitState();
+    }
+
+    function updateImgSubmitState() {
+      const files = document.getElementById('imgFile').files;
+      const ready = Boolean(files && files.length > 0) && document.getElementById('chkImgTerms').checked;
+      document.getElementById('imgRunBtn').disabled = !ready;
     }
 
     function previewSelectedImage(input) {
       const img = document.getElementById('imgPreview');
-      if (input.files && input.files[0]) {
+      const pill = document.getElementById('imgFilePill');
+      if (input.files && input.files.length > 0) {
+        pill.style.display = 'block';
+        pill.textContent = `✓ ${input.files.length} image(s) selected`;
         img.src = URL.createObjectURL(input.files[0]);
         img.style.display = 'block';
+      } else {
+        pill.style.display = 'none';
+        img.style.display = 'none';
       }
+      updateImagePriceEstimate();
     }
 
     async function runImageOcr() {
       const fileInput = document.getElementById('imgFile');
-      if (!fileInput.files || !fileInput.files[0]) {
-        alert('Please select an image first.');
+      if (!fileInput.files || !fileInput.files.length) {
+        alert('Please select at least 1 image first.');
         return;
       }
       const btn = document.getElementById('imgRunBtn');
@@ -1059,28 +1102,31 @@
       const output = document.getElementById('imgOutput');
       btn.disabled = true;
       wrap.style.display = 'block';
-      status.textContent = 'Processing image...';
       output.value = '';
 
-      const form = new FormData();
-      form.append('file', fileInput.files[0]);
-      form.append('mode', document.getElementById('imgMode').value);
-      form.append('target_language', document.getElementById('imgTargetLang').value);
-      form.append('model', document.getElementById('imgModel').value);
-
+      const results = [];
       try {
-        const res = await fetch('/api/image-to-text', { method: 'POST', body: form });
-        const data = await res.json();
-        if (!res.ok) {
-          status.textContent = 'Error: ' + (data.detail || 'Failed');
-          return;
+        for (let i = 0; i < fileInput.files.length; i++) {
+          status.textContent = `Processing image ${i + 1} of ${fileInput.files.length}...`;
+          const form = new FormData();
+          form.append('file', fileInput.files[i]);
+          form.append('mode', document.getElementById('imgMode').value);
+          form.append('target_language', document.getElementById('imgTargetLang').value);
+          form.append('model', document.getElementById('imgModel').value);
+          const res = await fetch('/api/image-to-text', { method: 'POST', body: form });
+          const data = await res.json();
+          if (!res.ok) {
+            status.textContent = 'Error: ' + (data.detail || 'Failed');
+            return;
+          }
+          results.push(fileInput.files.length > 1 ? `--- Image ${i + 1}: ${data.filename} ---\n${data.text}` : (data.text || ''));
         }
-        output.value = data.text || '';
-        status.textContent = 'Done!';
+        output.value = results.join('\n\n');
+        status.textContent = `Done! Processed ${fileInput.files.length} image(s).`;
       } catch (err) {
         status.textContent = 'Error: ' + err.message;
       } finally {
-        btn.disabled = false;
+        updateImgSubmitState();
       }
     }
 
