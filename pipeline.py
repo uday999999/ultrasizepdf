@@ -154,9 +154,10 @@ def ocr_and_translate_chunk(
     last_err = None
     for attempt in range(1, max_retries + 1):
         try:
-            interaction = client.interactions.create(
-                model=model,
-                input=[
+            # Use Flex tier (50% cost savings) on first attempts, fall back to standard on final retry
+            kwargs = {
+                "model": model,
+                "input": [
                     {
                         "type": "document",
                         "data": pdf_b64,
@@ -164,8 +165,12 @@ def ocr_and_translate_chunk(
                     },
                     {"type": "text", "text": prompt},
                 ],
-                store=False,
-            )
+                "store": False,
+            }
+            if attempt < max_retries:
+                kwargs["service_tier"] = "flex"
+
+            interaction = client.interactions.create(**kwargs)
             text = interaction.output_text or ""
             if text.strip():
                 return text.strip()

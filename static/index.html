@@ -538,15 +538,18 @@
 
       <!-- Progress Card -->
       <div id="progressCard" class="card progress-card">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
           <strong id="activeJobTitle">Processing PDF...</strong>
           <span id="progressText" style="font-size:0.85rem; color:var(--muted);">0%</span>
+        </div>
+        <div id="recoveryBadge" style="margin-top:6px; font-size:0.8rem; color:#475569; display:none;">
+          Order / Recovery ID: <strong id="recoveryIdText" style="color:var(--accent);"></strong> *(save this to resume or re-download if you close this tab)*
         </div>
         <div class="progress-wrap"><div id="progressBar" class="progress-bar"></div></div>
 
         <div class="actions">
           <button id="stopBtn" class="btn-danger" onclick="stopCurrentJob()" disabled>Pause</button>
-          <button id="resumeBtn" class="btn-secondary" onclick="resumeCurrentJob()" disabled>Resume</button>
+          <button id="resumeBtn" class="btn-secondary" onclick="resumeCurrentJob()" disabled>Retry / Resume (Free)</button>
           <button id="previewBtn" class="btn-secondary" onclick="loadPreview()" disabled>Preview Text</button>
         </div>
 
@@ -571,7 +574,15 @@
         </div>
         <div class="feat">
           <strong>No Subscription Needed</strong>
-          <span>Pay per PDF — ₹30 minimum up to 100 pages, ₹0.30/page after.</span>
+          <span>Pay per PDF via UPI — ₹30 minimum up to 100 pages, ₹0.30/page after.</span>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:20px; padding:18px 22px;">
+        <div style="font-size:0.86rem; font-weight:600; color:#334155; margin-bottom:8px;">Already paid? Resume or download your PDF using your Recovery ID</div>
+        <div style="display:flex; gap:8px;">
+          <input id="recoverInput" type="text" placeholder="Enter Recovery ID (e.g., a84c0b027a)" />
+          <button class="btn-secondary" style="white-space:nowrap;" onclick="recoverExistingJob()">Check / Download</button>
         </div>
       </div>
     </div>
@@ -975,6 +986,8 @@
       const job = await res.json();
       const pct = job.total_batches ? Math.round((job.completed_batches / job.total_batches) * 100) : 0;
       document.getElementById('activeJobTitle').textContent = `${job.filename} (${job.status})`;
+      document.getElementById('recoveryBadge').style.display = 'block';
+      document.getElementById('recoveryIdText').textContent = job.job_id;
       document.getElementById('progressBar').style.width = pct + '%';
       document.getElementById('progressText').textContent = `${pct}% (${job.completed_batches}/${job.total_batches} batches)`;
 
@@ -997,6 +1010,15 @@
     }
 
     function resumeCurrentJob() { if (currentJobId) startJob(currentJobId); }
+    function recoverExistingJob() {
+      const id = document.getElementById('recoverInput').value.trim();
+      if (!id) return alert('Please enter your Recovery ID.');
+      currentJobId = id;
+      document.getElementById('progressCard').style.display = 'block';
+      if (pollTimer) clearInterval(pollTimer);
+      pollJob(currentJobId);
+      pollTimer = setInterval(() => pollJob(currentJobId), 2000);
+    }
     async function stopCurrentJob() {
       if (currentJobId) await fetch(`/api/jobs/${currentJobId}/stop`, { method: 'POST' });
     }

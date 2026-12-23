@@ -121,7 +121,7 @@ def privacy_page():
     <h2>1. Files &amp; Data We Process</h2>
     <p>When you upload a PDF or image, it is processed solely to perform OCR and/or translation as requested by you. We do not permanently store your documents—temporary processing files are purged automatically after your conversion is complete.</p>
     <h2>2. Payments</h2>
-    <p>Payments are processed securely through third-party payment gateways (such as Razorpay). We do not store your card, UPI PIN, or banking credentials on our servers.</p>
+    <p>Payments are processed securely through PhonePe Payment Gateway (UPI, Cards, and NetBanking). We do not store your card, UPI PIN, or banking credentials on our servers.</p>
     <h2>3. No Selling of Data</h2>
     <p>We never sell, rent, or share your uploaded documents or personal information with third-party marketers.</p>
     <h2>4. Contact</h2>
