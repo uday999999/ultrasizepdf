@@ -553,6 +553,10 @@
           <button id="previewBtn" class="btn-secondary" onclick="loadPreview()" disabled>Preview Text</button>
         </div>
 
+        <div id="downloadWaitBox" style="margin-top:14px; display:none;">
+          <button id="downloadWaitBtn" class="btn-primary" style="width:auto; margin:0; padding:10px 18px; opacity:0.75; cursor:wait;" disabled>Translating pages… please wait</button>
+        </div>
+
         <div id="downloadLinks" class="actions" style="display:none; margin-top:14px;">
           <a id="dlPdf" target="_blank"><button class="btn-primary" style="width:auto; margin:0; padding:10px 18px;">Download PDF</button></a>
           <a id="dlDocx" target="_blank"><button class="btn-secondary">Download Word (.docx)</button></a>
@@ -997,7 +1001,14 @@
 
     async function pollJob(jobId) {
       const res = await fetch(`/api/jobs/${jobId}`);
-      if (!res.ok) return;
+      if (!res.ok) {
+        if (res.status === 404) {
+          document.getElementById('activeJobTitle').textContent = 'Job ID not found (expired or server restarted). Please upload your PDF fresh.';
+          document.getElementById('downloadWaitBox').style.display = 'none';
+          if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+        }
+        return;
+      }
       const job = await res.json();
       const pct = job.total_batches ? Math.round((job.completed_batches / job.total_batches) * 100) : 0;
       document.getElementById('activeJobTitle').textContent = job.error
@@ -1006,19 +1017,32 @@
       document.getElementById('recoveryBadge').style.display = 'block';
       document.getElementById('recoveryIdText').textContent = job.job_id;
       document.getElementById('progressBar').style.width = pct + '%';
-      document.getElementById('progressText').textContent = `${pct}% (${job.completed_batches}/${job.total_batches} batches)`;
+      document.getElementById('progressText').textContent = job.stage === 'rendering_pdf'
+        ? '100% — Generating PDF...'
+        : `${pct}% (${job.completed_batches}/${job.total_batches} batches)`;
 
       const isRunning = job.status === 'running';
       document.getElementById('stopBtn').disabled = !isRunning;
       document.getElementById('resumeBtn').disabled = isRunning || job.status === 'completed';
       document.getElementById('previewBtn').disabled = job.completed_batches === 0;
 
+      const waitBox = document.getElementById('downloadWaitBox');
+      const waitBtn = document.getElementById('downloadWaitBtn');
       if (job.output_pdf) {
+        waitBox.style.display = 'none';
         document.getElementById('downloadLinks').style.display = 'flex';
         document.getElementById('dlPdf').href = `/api/jobs/${job.job_id}/download/pdf`;
         document.getElementById('dlDocx').href = `/api/jobs/${job.job_id}/download/docx`;
         document.getElementById('dlTxt').href = `/api/jobs/${job.job_id}/download/txt`;
         document.getElementById('dlMd').href = `/api/jobs/${job.job_id}/download/md`;
+      } else if (isRunning) {
+        document.getElementById('downloadLinks').style.display = 'none';
+        waitBox.style.display = 'block';
+        waitBtn.textContent = job.stage === 'rendering_pdf'
+          ? 'Generating final PDF… almost ready, please wait'
+          : `Translating pages (${pct}%)… Download button will appear here`;
+      } else {
+        waitBox.style.display = 'none';
       }
       if (['completed', 'paused', 'error'].includes(job.status) && pollTimer) {
         clearInterval(pollTimer);
