@@ -92,7 +92,7 @@ def about_page():
       <li><strong>Full-Book PDF Translation:</strong> Automatically splits large scanned PDFs, performs Vision-AI OCR &amp; translation, and exports a clean, properly formatted Unicode PDF.</li>
       <li><strong>All 22 Indian Languages + English:</strong> Supports Telugu, Hindi, Tamil, Kannada, Malayalam, Bengali, Marathi, Gujarati, Punjabi, Odia, Urdu, Sanskrit, and more.</li>
       <li><strong>Same-Language OCR &amp; Image-to-Text:</strong> Convert scanned books or book-page photos into selectable text without translation.</li>
-      <li><strong>Transparent Pricing:</strong> ₹30 minimum (covers up to 100 pages) and ₹0.30 per page after 100 pages. No monthly subscription required.</li>
+      <li><strong>Transparent Pricing:</strong> ₹37 minimum (covers up to 100 pages) and ₹0.37 per page after 100 pages. No monthly subscription required.</li>
     </ul>
     """
     return HTMLResponse(PAGE_TEMPLATE.format(title="About Us", body=body))
@@ -146,11 +146,11 @@ def terms_page():
     <h2>2. Pricing &amp; Taxes</h2>
     <p>PDF conversion is priced by Quality Tier (minimum covers up to 100 pages; per-page rate applies beyond 100 pages):</p>
     <ul>
-      <li><strong>Standard:</strong> ₹30 minimum (up to 100 pages) · ₹0.30/page after 100 pages</li>
-      <li><strong>Balanced:</strong> ₹60 minimum (up to 100 pages) · ₹0.60/page after 100 pages</li>
-      <li><strong>Pro / Scholar:</strong> ₹100 minimum (up to 100 pages) · ₹1.00/page after 100 pages</li>
-      <li><strong>Ultra Precision:</strong> ₹150 minimum (up to 100 pages) · ₹1.50/page after 100 pages</li>
-      <li><strong>Image to Text (OCR):</strong> ₹3 minimum (up to 10 images) · ₹0.30/image after 10 images (Standard tier; scales proportionally for higher tiers)</li>
+      <li><strong>Standard:</strong> ₹37 minimum (up to 100 pages) · ₹0.37/page after 100 pages</li>
+      <li><strong>Balanced:</strong> ₹115 minimum (up to 100 pages) · ₹1.15/page after 100 pages</li>
+      <li><strong>Pro / Scholar:</strong> ₹220 minimum (up to 100 pages) · ₹2.20/page after 100 pages</li>
+      <li><strong>Ultra Precision:</strong> ₹290 minimum (up to 100 pages) · ₹2.90/page after 100 pages</li>
+      <li><strong>Image to Text (OCR):</strong> ₹4 minimum (up to 10 images) · ₹0.37/image after 10 images (Standard tier; ₹12 / ₹22 / ₹29 min for higher tiers)</li>
     </ul>
     <p>Exact prices are shown clearly before payment. All prices are final and inclusive of all applicable taxes.</p>
 

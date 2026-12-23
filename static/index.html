@@ -439,7 +439,7 @@
     <div id="pdfSection">
       <div class="hero">
         <h1>Translate Large Scanned PDF Books</h1>
-        <p>Convert 100 to 1,000+ page scanned PDFs into English, all 22 Indian languages &amp; 100+ world languages — starting at ₹30.</p>
+        <p>Convert 100 to 1,000+ page scanned PDFs into English, all 22 Indian languages &amp; 100+ world languages — starting at ₹37.</p>
       </div>
 
       <div class="card">
@@ -459,10 +459,10 @@
           <div>
             <label for="model">Quality Tier</label>
             <select id="model" onchange="updatePriceEstimate()">
-              <option value="gemini-3.5-flash-lite" selected>Standard (₹0.30/page · ₹30 min)</option>
-              <option value="gemini-4-hydrogen">Balanced (₹0.60/page · ₹60 min)</option>
-              <option value="gemini-4-neon">Pro / Scholar (₹1.00/page · ₹100 min)</option>
-              <option value="gemini-4-carbon">Ultra Precision (₹1.50/page · ₹150 min)</option>
+              <option value="gemini-3.5-flash-lite" selected>Standard (₹0.37/page · ₹37 min)</option>
+              <option value="gemini-4-hydrogen">Balanced (₹1.15/page · ₹115 min)</option>
+              <option value="gemini-4-neon">Pro / Scholar (₹2.20/page · ₹220 min)</option>
+              <option value="gemini-4-carbon">Ultra Precision (₹2.90/page · ₹290 min)</option>
             </select>
           </div>
         </div>
@@ -494,9 +494,9 @@
         <div id="priceBox" class="price-bar">
           <div>
             <div style="font-weight:700; font-size:0.92rem;">Estimated Total</div>
-            <div id="priceNote" class="price-note">₹30 minimum (up to 100 pages) · ₹0.30/page after 100 pages</div>
+            <div id="priceNote" class="price-note">₹37 minimum (up to 100 pages) · ₹0.37/page after 100 pages</div>
           </div>
-          <div id="priceAmount" class="price-amount">₹30</div>
+          <div id="priceAmount" class="price-amount">₹37</div>
         </div>
 
         <div style="margin-top:16px; display:flex; flex-direction:column; gap:10px; font-size:0.86rem; color:#334155;">
@@ -510,7 +510,7 @@
           </label>
         </div>
 
-        <button id="startBtn" class="btn-primary" onclick="createAndRunJob()" disabled>Pay ₹30 &amp; Convert PDF</button>
+        <button id="startBtn" class="btn-primary" onclick="createAndRunJob()" disabled>Pay ₹37 &amp; Convert PDF</button>
       </div>
 
       <!-- Progress Card -->
@@ -555,7 +555,7 @@
         </div>
         <div class="feat">
           <strong>No Subscription Needed</strong>
-          <span>Pay per PDF via UPI — ₹30 minimum up to 100 pages, ₹0.30/page after.</span>
+          <span>Pay per PDF via UPI — ₹37 minimum up to 100 pages, ₹0.37/page after.</span>
         </div>
       </div>
 
@@ -572,14 +572,14 @@
     <div id="imgSection" style="display:none;">
       <div class="hero">
         <h1>Image to Text (OCR)</h1>
-        <p>Extract or translate text from book pages &amp; screenshots — ₹3 minimum (up to 10 images), ₹0.30/image after.</p>
+        <p>Extract or translate text from book pages &amp; screenshots — ₹4 minimum (up to 10 images), ₹0.37/image after.</p>
       </div>
 
       <div class="card">
         <div class="dropzone">
           <input id="imgFile" type="file" accept="image/*" multiple onchange="previewSelectedImage(this)" />
           <div class="dropzone-title">Drop 1 or more images here or click to upload</div>
-          <div class="dropzone-sub">PNG, JPG, or WebP · ₹3 minimum up to 10 images</div>
+          <div class="dropzone-sub">PNG, JPG, or WebP · ₹4 minimum up to 10 images</div>
         </div>
         <div id="imgFilePill" class="file-pill"></div>
         <img id="imgPreview" class="img-preview" alt="Selected preview" />
@@ -595,10 +595,10 @@
           <div>
             <label for="imgModel">Quality Tier</label>
             <select id="imgModel" onchange="updateImagePriceEstimate()">
-              <option value="gemini-3.5-flash-lite" selected>Standard (₹0.30/image · ₹3 min)</option>
-              <option value="gemini-4-hydrogen">Balanced (₹0.60/image · ₹6 min)</option>
-              <option value="gemini-4-neon">Pro / Scholar (₹1.00/image · ₹10 min)</option>
-              <option value="gemini-4-carbon">Ultra Precision (₹1.50/image · ₹15 min)</option>
+              <option value="gemini-3.5-flash-lite" selected>Standard (₹0.37/image · ₹4 min)</option>
+              <option value="gemini-4-hydrogen">Balanced (₹1.15/image · ₹12 min)</option>
+              <option value="gemini-4-neon">Pro / Scholar (₹2.20/image · ₹22 min)</option>
+              <option value="gemini-4-carbon">Ultra Precision (₹2.90/image · ₹29 min)</option>
             </select>
           </div>
         </div>
@@ -612,9 +612,9 @@
         <div class="price-bar">
           <div>
             <div style="font-weight:700; font-size:0.92rem;">Estimated Total</div>
-            <div id="imgPriceNote" class="price-note">₹3 minimum (up to 10 images) · ₹0.30/image after 10 images</div>
+            <div id="imgPriceNote" class="price-note">₹4 minimum (up to 10 images) · ₹0.37/image after 10 images</div>
           </div>
-          <div id="imgPriceAmount" class="price-amount">₹3</div>
+          <div id="imgPriceAmount" class="price-amount">₹4</div>
         </div>
 
         <div style="margin-top:16px; display:flex; flex-direction:column; gap:10px; font-size:0.86rem; color:#334155;">
@@ -624,7 +624,7 @@
           </label>
         </div>
 
-        <button id="imgRunBtn" class="btn-primary" onclick="runImageOcr()" disabled>Pay ₹3 &amp; Extract Text</button>
+        <button id="imgRunBtn" class="btn-primary" onclick="runImageOcr()" disabled>Pay ₹4 &amp; Extract Text</button>
 
         <div id="imgResultWrap" style="display:none; margin-top:20px;">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
@@ -835,10 +835,10 @@
     let pollTimer = null;
 
     const MODEL_PRICING = {
-      'gemini-3.5-flash-lite': { rate: 0.30, min: 30, label: 'Standard' },
-      'gemini-4-hydrogen':     { rate: 0.60, min: 60, label: 'Balanced' },
-      'gemini-4-neon':         { rate: 1.00, min: 100, label: 'Pro / Scholar' },
-      'gemini-4-carbon':       { rate: 1.50, min: 150, label: 'Ultra Precision' }
+      'gemini-3.5-flash-lite': { rate: 0.37, min: 37, imgMin: 4,  label: 'Standard' },
+      'gemini-4-hydrogen':     { rate: 1.15, min: 115, imgMin: 12, label: 'Balanced' },
+      'gemini-4-neon':         { rate: 2.20, min: 220, imgMin: 22, label: 'Pro / Scholar' },
+      'gemini-4-carbon':       { rate: 2.90, min: 290, imgMin: 29, label: 'Ultra Precision' }
     };
 
     const LANGUAGE_GROUPS = [
@@ -1155,7 +1155,7 @@
       const files = document.getElementById('imgFile').files;
       const count = files ? files.length : 0;
       const tier = MODEL_PRICING[document.getElementById('imgModel').value] || MODEL_PRICING['gemini-3.5-flash-lite'];
-      const min10 = Math.round(tier.rate * 10);
+      const min10 = tier.imgMin;
       const price = count <= 10 ? min10 : Math.ceil(count * tier.rate);
       const mode = document.getElementById('imgMode').value;
       const verb = mode === 'translate' ? 'Extract & Translate' : 'Extract Text';

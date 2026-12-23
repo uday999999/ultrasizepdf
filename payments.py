@@ -3,10 +3,10 @@ import os
 import requests
 
 MODEL_PRICING_INR = {
-    "gemini-3.5-flash-lite": {"rate": 0.30, "min": 30},
-    "gemini-4-hydrogen": {"rate": 0.60, "min": 60},
-    "gemini-4-neon": {"rate": 1.00, "min": 100},
-    "gemini-4-carbon": {"rate": 1.50, "min": 150},
+    "gemini-3.5-flash-lite": {"rate": 0.37, "min": 37, "img_min": 4},
+    "gemini-4-hydrogen": {"rate": 1.15, "min": 115, "img_min": 12},
+    "gemini-4-neon": {"rate": 2.20, "min": 220, "img_min": 22},
+    "gemini-4-carbon": {"rate": 2.90, "min": 290, "img_min": 29},
 }
 
 
@@ -19,9 +19,8 @@ def calculate_price_inr(pages: int, model: str) -> int:
 
 def calculate_image_price_inr(num_images: int, model: str) -> int:
     tier = MODEL_PRICING_INR.get(model, MODEL_PRICING_INR["gemini-3.5-flash-lite"])
-    min_10 = int(round(tier["rate"] * 10))  # ₹3 Standard, ₹6 Balanced, ₹10 Pro, ₹15 Ultra
     if num_images <= 10:
-        return min_10
+        return int(tier["img_min"])
     return int(math.ceil(num_images * tier["rate"]))
 
 
