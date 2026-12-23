@@ -4,9 +4,13 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PORT=8000
 
-# Install Chromium and Noto Indic fonts for accurate PDF rendering across all 22 Indian languages
+# Install Pango/HarfBuzz (for fast, low-RAM WeasyPrint PDF rendering) + Noto Indic fonts for all 22 Indian languages
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    chromium \
+    libpango-1.0-0 \
+    libpangoft2-1.0-0 \
+    libharfbuzz0b \
+    libffi-dev \
+    libcairo2 \
     fonts-noto-core \
     fonts-noto-ui-core \
     fonts-noto-extra \
@@ -27,7 +31,8 @@ RUN pip install --no-cache-dir --upgrade pip && \
     python-docx>=1.1.2 \
     pillow>=11.0.0 \
     pypdfium2>=4.30.0 \
-    openpyxl>=3.1.5
+    openpyxl>=3.1.5 \
+    weasyprint>=62.0
 
 COPY app.py pipeline.py pages.py payments.py ./
 COPY static ./static

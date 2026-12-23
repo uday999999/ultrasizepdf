@@ -313,9 +313,6 @@ def build_html_and_pdf(
 <head>
   <meta charset="UTF-8" />
   <title>{safe_title} ({safe_lang})</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family={font_query}&display=swap" rel="stylesheet" />
   <style>
     @page {{
       size: A4;
@@ -385,27 +382,8 @@ def build_html_and_pdf(
 """
 
     html_path = job_dir / "translated.html"
-    html_path.write_text(full_html, encoding="utf-8")
-
     pdf_path = job_dir / "translated.pdf"
-    chrome = find_chrome()
-    if not chrome:
-        raise RuntimeError(
-            "Google Chrome / Chromium was not found. Install Chrome to render Unicode PDFs."
-        )
-
-    cmd = [
-        chrome,
-        "--headless=new",
-        "--disable-gpu",
-        "--no-sandbox",
-        f"--print-to-pdf={pdf_path}",
-        "--print-to-pdf-no-header",
-        html_path.resolve().as_uri(),
-    ]
-    result = subprocess.run(cmd, capture_output=True, text=True, timeout=300)
-    if result.returncode != 0 or not pdf_path.exists():
-        raise RuntimeError(f"Chrome PDF rendering failed: {result.stderr or result.stdout}")
+    render_html_to_pdf_file(full_html, html_path, pdf_path)
 
     return {
         "md_path": str(md_path),
@@ -445,14 +423,25 @@ def build_docx_from_markdown(md_text: str, docx_path: Path, book_title: str) -> 
 
 def render_html_to_pdf_file(html_content: str, html_path: Path, pdf_path: Path) -> Path:
     html_path.write_text(html_content, encoding="utf-8")
+
+    # Prefer WeasyPrint (Pango/HarfBuzz): ~10x faster, ~40MB RAM, zero Chromium /dev/shm crashes
+    try:
+        from weasyprint import HTML as WeasyHTML
+        WeasyHTML(string=html_content, base_url=str(html_path.parent)).write_pdf(str(pdf_path))
+        if pdf_path.exists():
+            return pdf_path
+    except ImportError:
+        pass
+
     chrome = find_chrome()
     if not chrome:
-        raise RuntimeError("Chrome / Chromium not found for PDF rendering.")
+        raise RuntimeError("Neither WeasyPrint nor Chrome/Chromium was found for PDF rendering.")
     cmd = [
         chrome,
         "--headless=new",
         "--disable-gpu",
         "--no-sandbox",
+        "--disable-dev-shm-usage",
         f"--print-to-pdf={pdf_path}",
         "--print-to-pdf-no-header",
         html_path.resolve().as_uri(),
