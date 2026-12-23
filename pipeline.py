@@ -170,6 +170,7 @@ def ocr_and_translate_chunk(
                     },
                     {"type": "text", "text": prompt},
                 ],
+                "generation_config": {"thinking_level": "minimal"},
                 "store": False,
             }
             if use_flex and attempt < max_retries:

@@ -345,7 +345,8 @@ def _run_pipeline_worker(job_id: str, api_key: Optional[str]):
             return bnum
 
         if pending_chunks:
-            max_workers = min(4, len(pending_chunks))
+            worker_cap = int(os.environ.get("MAX_WORKERS", "8"))
+            max_workers = min(max(1, worker_cap), len(pending_chunks))
             with ThreadPoolExecutor(max_workers=max_workers) as pool:
                 futures = {pool.submit(_process_one, ch): ch for ch in pending_chunks}
                 for fut in as_completed(futures):
