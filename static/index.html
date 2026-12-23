@@ -459,10 +459,10 @@
           <div>
             <label for="model">Quality Tier</label>
             <select id="model" onchange="updatePriceEstimate()">
-              <option value="gemini-3.5-flash-lite" selected>Standard (₹0.37/page · ₹37 min / 100p)</option>
-              <option value="gemini-4-hydrogen">Balanced (₹1.15/page · ₹58 min / 50p)</option>
-              <option value="gemini-4-neon">Pro / Scholar (₹2.20/page · ₹88 min / 40p)</option>
-              <option value="gemini-4-carbon">Ultra Precision (₹2.90/page · ₹87 min / 30p)</option>
+              <option value="gemini-3.5-flash-lite" selected>Standard (₹37 min / 100p · ₹0.37/page after)</option>
+              <option value="gemini-4-hydrogen">Balanced (₹37 min / 33p · ₹1.12/page after)</option>
+              <option value="gemini-4-neon">Pro / Scholar (₹37 min / 17p · ₹2.17/page after)</option>
+              <option value="gemini-4-carbon">Ultra Precision (₹37 min / 13p · ₹2.84/page after)</option>
             </select>
           </div>
         </div>
@@ -754,9 +754,9 @@
               <label for="excelModel">Quality Tier</label>
               <select id="excelModel" onchange="updateExcelPrice()">
                 <option value="gemini-3.5-flash-lite" selected>Standard (₹37 min / 100p)</option>
-                <option value="gemini-4-hydrogen">Balanced (₹58 min / 50p)</option>
-                <option value="gemini-4-neon">Pro / Scholar (₹88 min / 40p)</option>
-                <option value="gemini-4-carbon">Ultra Precision (₹87 min / 30p)</option>
+                <option value="gemini-4-hydrogen">Balanced (₹37 min / 33p)</option>
+                <option value="gemini-4-neon">Pro / Scholar (₹37 min / 17p)</option>
+                <option value="gemini-4-carbon">Ultra Precision (₹37 min / 13p)</option>
               </select>
             </div>
           </div>
@@ -860,9 +860,9 @@
 
     const MODEL_PRICING = {
       'gemini-3.5-flash-lite': { rate: 0.37, minPages: 100, min: 37, imgRate: 0.50, imgMin: 5,  label: 'Standard' },
-      'gemini-4-hydrogen':     { rate: 1.15, minPages: 50,  min: 58, imgRate: 1.20, imgMin: 12, label: 'Balanced' },
-      'gemini-4-neon':         { rate: 2.20, minPages: 40,  min: 88, imgRate: 2.20, imgMin: 22, label: 'Pro / Scholar' },
-      'gemini-4-carbon':       { rate: 2.90, minPages: 30,  min: 87, imgRate: 2.90, imgMin: 29, label: 'Ultra Precision' }
+      'gemini-4-hydrogen':     { rate: 1.12, minPages: 33,  min: 37, imgRate: 1.20, imgMin: 12, label: 'Balanced' },
+      'gemini-4-neon':         { rate: 2.17, minPages: 17,  min: 37, imgRate: 2.20, imgMin: 22, label: 'Pro / Scholar' },
+      'gemini-4-carbon':       { rate: 2.84, minPages: 13,  min: 37, imgRate: 2.90, imgMin: 29, label: 'Ultra Precision' }
     };
 
     const LANGUAGE_GROUPS = [
