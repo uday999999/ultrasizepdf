@@ -140,7 +140,8 @@ SEO_ROUTES = {
     "/compress-image-to-50kb": ("Compress Image to 50KB Online Free (Passport Photo / Govt Forms) — UltraSizePDF", "Shrink passport photos and documents under 50KB instantly for SSC, UPSC, IBPS, and college applications.", "tools", "English"),
     "/compress-image-to-100kb": ("Compress Image to 100KB Online Free — UltraSizePDF", "Reduce image size under 100KB without losing clarity for online forms and job applications.", "tools", "English"),
     "/compress-image-to-200kb": ("Compress Image to 200KB Online Free — UltraSizePDF", "Compress photos and scanned documents under 200KB cleanly for free.", "tools", "English"),
-    "/text-to-video": ("Free Text to Video Maker Online (Reels, Shorts & Slides) — UltraSizePDF", "Turn text into animated slide videos for YouTube Shorts, Instagram Reels, and WhatsApp Status in English, Telugu, Hindi, and 100+ languages — 100% free.", "video", "English"),
+    "/pdf-to-video": ("Free PDF to Video Maker Online (Reels, Shorts & Slides) — UltraSizePDF", "Convert any PDF into animated slide videos with copyright-free music and a local offline timeline editor — 100% free on UltraSizePDF.", "video", "English"),
+    "/text-to-video": ("Free PDF & Text to Video Maker Online — UltraSizePDF", "Turn PDFs or text into animated slide videos for YouTube Shorts, Instagram Reels, and WhatsApp Status — 100% free.", "video", "English"),
 }
 
 

@@ -442,7 +442,7 @@
         <button id="tabImg" class="tab-btn" onclick="switchTab('img')">Image to Text</button>
         <button id="tabAi" class="tab-btn" onclick="switchTab('ai')">AI Converters</button>
         <button id="tabTools" class="tab-btn" onclick="switchTab('tools')">Free PDF Tools</button>
-        <button id="tabVideo" class="tab-btn" onclick="switchTab('video')">Text to Video</button>
+        <button id="tabVideo" class="tab-btn" onclick="switchTab('video')">PDF to Video</button>
       </div>
     </div>
   </nav>
@@ -869,27 +869,28 @@
       </div>
     </div>
 
-    <!-- Text to Video Section (100% Free, In-Browser) -->
+    <!-- PDF to Video Section (100% Free, In-Browser) -->
     <div id="videoSection" style="display:none;">
       <div class="hero">
-        <h1>Free Text to Video Maker</h1>
-        <p>Turn text into clean animated slide videos for Reels, Shorts &amp; YouTube — 100% free, runs in your browser.</p>
+        <h1>PDF to Video</h1>
+        <p>Turn any PDF into animated slide videos with copyright-free music — 100% free, runs locally in your browser.</p>
       </div>
 
       <div class="card">
-        <div style="padding:12px 14px; background:#f8fafc; border:1px solid var(--border); border-radius:10px; margin-bottom:14px;">
-          <strong style="font-size:0.88rem;">Optional: Load Slides Directly from a PDF (100% Free)</strong>
-          <div style="display:flex; gap:8px; margin-top:8px; align-items:center;">
-            <input id="vidPdfFile" type="file" accept=".pdf" style="flex:1;" />
-            <button type="button" class="btn-secondary" style="white-space:nowrap;" onclick="loadSlidesFromPdf(this)">Extract Slides</button>
-          </div>
+        <div class="dropzone" style="padding:20px;">
+          <input id="vidPdfFile" type="file" accept=".pdf" onchange="loadSlidesFromPdf(null)" />
+          <div class="dropzone-title">Drop your PDF here or click to load slides</div>
+          <div class="dropzone-sub">Extracts up to 20 clean slides automatically (₹0 cost)</div>
         </div>
+        <div id="vidPdfStatus" class="file-pill"></div>
 
-        <label for="vidText">Enter Your Slides (one slide per line — works in English, Telugu, Hindi &amp; any language)</label>
-        <textarea id="vidText" rows="6" placeholder="Welcome to UltraSizePDF!&#10;Translate 500+ page scanned PDF books&#10;Supports all 22 Indian &amp; 100+ world languages&#10;Try it today at ultrasizepdf.com">Welcome to UltraSizePDF!
-Translate 500+ page scanned PDF books
-Supports 100+ Indian &amp; world languages
-Visit ultrasizepdf.com</textarea>
+        <div style="margin-top:12px;">
+          <button type="button" id="toggleManualTextBtn" class="btn-secondary" onclick="toggleManualVidText()">+ Add / Edit Text Manually</button>
+        </div>
+        <div id="manualVidTextWrap" style="display:none;">
+          <label for="vidText">Slide Text (one slide per line — works in English, Telugu, Hindi &amp; 100+ languages)</label>
+          <textarea id="vidText" rows="6" placeholder="Paste or edit your slide lines here..."></textarea>
+        </div>
 
         <div class="row-2">
           <div>
@@ -969,6 +970,24 @@ Visit ultrasizepdf.com</textarea>
           </div>
         </div>
 
+        <div class="row-2" style="margin-bottom:12px;">
+          <div>
+            <label for="timelineResize" style="margin-top:0;">Resize Output Video</label>
+            <select id="timelineResize">
+              <option value="9:16" selected>9:16 Vertical (720×1280 — Reels / Shorts)</option>
+              <option value="16:9">16:9 Landscape (1280×720 — YouTube)</option>
+              <option value="1:1">1:1 Square (1080×1080 — Instagram)</option>
+            </select>
+          </div>
+          <div>
+            <label for="timelineFit" style="margin-top:0;">Resize Fit Mode</label>
+            <select id="timelineFit">
+              <option value="contain" selected>Fit Full Video (No Crop)</option>
+              <option value="cover">Fill Frame (Center Crop)</option>
+            </select>
+          </div>
+        </div>
+
         <div id="timelineTrack" style="display:flex; gap:10px; overflow-x:auto; padding:12px; background:#f8fafc; border:1px dashed #cbd5e1; border-radius:10px; min-height:92px; align-items:center;">
           <span style="font-size:0.84rem; color:var(--muted);">No clips in timeline yet. Generate a clip above and click "+ Add Clip to Timeline".</span>
         </div>
@@ -1009,7 +1028,7 @@ Visit ultrasizepdf.com</textarea>
         <a href="/compress-image">Compress Image (KB/MB)</a>
         <a href="/compress-image-to-50kb">Compress Image to 50KB</a>
         <a href="/compress-image-to-100kb">Compress Image to 100KB</a>
-        <a href="/text-to-video">Text to Video</a>
+        <a href="/pdf-to-video">PDF to Video</a>
       </div>
       <div style="margin-top:16px;">
         <a href="/about">About Us</a>
@@ -1750,17 +1769,31 @@ Visit ultrasizepdf.com</textarea>
       document.getElementById('timelineAudioFile').style.display = m === 'upload' ? 'block' : 'none';
     }
 
+    function toggleManualVidText() {
+      const wrap = document.getElementById('manualVidTextWrap');
+      const isOpen = wrap.style.display === 'block';
+      wrap.style.display = isOpen ? 'none' : 'block';
+      document.getElementById('toggleManualTextBtn').textContent = isOpen ? '+ Add / Edit Text Manually' : '− Hide Manual Text';
+    }
+
     async function loadSlidesFromPdf(btn) {
       const f = document.getElementById('vidPdfFile').files[0];
-      if (!f) return alert('Please select a PDF first.');
+      if (!f) return;
+      const pill = document.getElementById('vidPdfStatus');
+      pill.style.display = 'block';
+      pill.textContent = 'Extracting slides from PDF...';
       await withButtonLoading(btn, 'Extracting…', async () => {
         const form = new FormData();
         form.append('file', f);
         form.append('max_slides', '20');
         const res = await fetch('/api/tools/pdf-extract-text', { method: 'POST', body: form });
         const data = await res.json();
-        if (!res.ok) return alert(data.detail || 'Could not extract slides from PDF');
+        if (!res.ok) {
+          pill.textContent = 'Error: ' + (data.detail || 'Could not extract slides from PDF');
+          return;
+        }
         document.getElementById('vidText').value = (data.slides || []).join('\n');
+        pill.textContent = `✓ Loaded ${data.count} slides from ${f.name} — ready to generate video!`;
       });
     }
 
@@ -1777,6 +1810,11 @@ Visit ultrasizepdf.com</textarea>
         .map(s => s.length > 150 ? s.slice(0, 147) + '...' : s);
       if (!lines.length) return alert('No translated text available yet.');
       document.getElementById('vidText').value = lines.join('\n');
+      document.getElementById('manualVidTextWrap').style.display = 'block';
+      document.getElementById('toggleManualTextBtn').textContent = '− Hide Manual Text';
+      const pill = document.getElementById('vidPdfStatus');
+      pill.style.display = 'block';
+      pill.textContent = `✓ Loaded ${lines.length} translated slides — ready to generate video!`;
       switchTab('video');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -1955,6 +1993,16 @@ Visit ultrasizepdf.com</textarea>
               ctx.globalAlpha = 1;
             }
 
+            // Subtle UltraSizePDF brand watermark
+            ctx.save();
+            ctx.font = '600 22px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+            ctx.fillStyle = pal.text;
+            ctx.globalAlpha = 0.55;
+            ctx.textAlign = 'right';
+            ctx.textBaseline = 'top';
+            ctx.fillText('ultrasizepdf.com', W - 28, 24);
+            ctx.restore();
+
             const overall = (globalFrame + 1) / totalFrames;
             ctx.fillStyle = 'rgba(255,255,255,0.18)';
             ctx.fillRect(0, H - 10, W, 10);
@@ -1998,20 +2046,45 @@ Visit ultrasizepdf.com</textarea>
       return `${m}:${s < 10 ? '0' : ''}${s}`;
     }
 
+    function clipEffectiveDuration(c) {
+      const start = Math.max(0, Number(c.trimStart) || 0);
+      const end = Math.min(c.duration, Number(c.trimEnd) || c.duration);
+      return Math.max(0.5, end - start);
+    }
+
+    function updateClipTrim(idx, field, val) {
+      const c = timelineClips[idx];
+      if (!c) return;
+      const num = parseFloat(val);
+      if (isNaN(num)) return;
+      if (field === 'start') {
+        c.trimStart = Math.max(0, Math.min(num, (c.trimEnd || c.duration) - 0.5));
+      } else {
+        c.trimEnd = Math.min(c.duration, Math.max(num, (c.trimStart || 0) + 0.5));
+      }
+      renderTimeline();
+    }
+
     function renderTimeline() {
       const track = document.getElementById('timelineTrack');
-      const totalSec = timelineClips.reduce((acc, c) => acc + c.duration, 0);
+      const totalSec = timelineClips.reduce((acc, c) => acc + clipEffectiveDuration(c), 0);
       document.getElementById('timelineDuration').textContent = `Total: ${formatTimeSec(totalSec)} / 10:00`;
       document.getElementById('exportTimelineBtn').disabled = timelineClips.length === 0;
 
       if (!timelineClips.length) {
-        track.innerHTML = '<span style="font-size:0.84rem; color:var(--muted);">No clips in timeline yet. Generate a clip above and click "+ Add Clip to Timeline".</span>';
+        track.innerHTML = '<span style="font-size:0.84rem; color:var(--muted);">No clips in timeline yet. Generate a clip above or upload videos from your device.</span>';
         return;
       }
       track.innerHTML = timelineClips.map((c, i) => `
-        <div style="min-width:155px; background:#fff; border:1px solid var(--border); border-radius:9px; padding:10px; display:flex; flex-direction:column; gap:6px;">
+        <div style="min-width:190px; background:#fff; border:1px solid var(--border); border-radius:9px; padding:10px; display:flex; flex-direction:column; gap:6px;">
           <div style="font-size:0.8rem; font-weight:700; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">#${i + 1} ${c.name}</div>
-          <div style="font-size:0.75rem; color:var(--muted);">${formatTimeSec(c.duration)}</div>
+          <div style="font-size:0.74rem; color:var(--muted);">Trim: ${formatTimeSec(clipEffectiveDuration(c))} (of ${formatTimeSec(c.duration)})</div>
+          <div style="display:flex; gap:4px; align-items:center; font-size:0.72rem; color:var(--muted);">
+            <span>In:</span>
+            <input type="number" min="0" max="${c.duration.toFixed(1)}" step="0.5" value="${(c.trimStart || 0).toFixed(1)}" onchange="updateClipTrim(${i},'start',this.value)" style="width:54px; padding:3px 5px; font-size:0.74rem;" />
+            <span>Out:</span>
+            <input type="number" min="0.5" max="${c.duration.toFixed(1)}" step="0.5" value="${(c.trimEnd || c.duration).toFixed(1)}" onchange="updateClipTrim(${i},'end',this.value)" style="width:54px; padding:3px 5px; font-size:0.74rem;" />
+          </div>
           <div style="display:flex; gap:4px;">
             <button type="button" class="btn-secondary" style="padding:3px 7px; font-size:0.75rem;" onclick="moveClip(${i}, -1)" ${i === 0 ? 'disabled' : ''}>←</button>
             <button type="button" class="btn-secondary" style="padding:3px 7px; font-size:0.75rem;" onclick="moveClip(${i}, 1)" ${i === timelineClips.length - 1 ? 'disabled' : ''}>→</button>
@@ -2023,11 +2096,11 @@ Visit ultrasizepdf.com</textarea>
 
     function addCurrentClipToTimeline() {
       if (!lastGeneratedClip) return;
-      const totalSec = timelineClips.reduce((acc, c) => acc + c.duration, 0);
+      const totalSec = timelineClips.reduce((acc, c) => acc + clipEffectiveDuration(c), 0);
       if (totalSec + lastGeneratedClip.duration > MAX_TIMELINE_SECONDS) {
-        return alert('Timeline limit is 10 minutes (600 seconds). Remove a clip before adding more.');
+        return alert('Timeline limit is 10 minutes (600 seconds). Remove or trim a clip first.');
       }
-      timelineClips.push({ ...lastGeneratedClip });
+      timelineClips.push({ ...lastGeneratedClip, trimStart: 0, trimEnd: lastGeneratedClip.duration });
       renderTimeline();
     }
 
@@ -2042,12 +2115,12 @@ Visit ultrasizepdf.com</textarea>
           v.onerror = () => resolve(5);
           v.src = url;
         });
-        const totalSec = timelineClips.reduce((acc, c) => acc + c.duration, 0);
+        const totalSec = timelineClips.reduce((acc, c) => acc + clipEffectiveDuration(c), 0);
         if (totalSec + dur > MAX_TIMELINE_SECONDS) {
           alert(`Skipping ${file.name}: exceeds 10-minute timeline limit.`);
           continue;
         }
-        timelineClips.push({ name: file.name.slice(0, 22), blob: file, url, duration: dur, width: 720, height: 1280 });
+        timelineClips.push({ name: file.name.slice(0, 22), blob: file, url, duration: dur, trimStart: 0, trimEnd: dur, width: 720, height: 1280 });
       }
       input.value = '';
       renderTimeline();
@@ -2074,12 +2147,25 @@ Visit ultrasizepdf.com</textarea>
 
     async function exportTimelineVideo(btn) {
       if (!timelineClips.length) return;
-      const W = timelineClips[0].width || 720;
-      const H = timelineClips[0].height || 1280;
+      const resizeMode = document.getElementById('timelineResize').value;
+      const fitMode = document.getElementById('timelineFit').value;
+      const W = resizeMode === '16:9' ? 1280 : (resizeMode === '1:1' ? 1080 : 720);
+      const H = resizeMode === '16:9' ? 720 : (resizeMode === '1:1' ? 1080 : 1280);
       const canvas = document.createElement('canvas');
       canvas.width = W;
       canvas.height = H;
       const ctx = canvas.getContext('2d');
+
+      function drawResized(v) {
+        ctx.fillStyle = '#000';
+        ctx.fillRect(0, 0, W, H);
+        const vw = v.videoWidth || W;
+        const vh = v.videoHeight || H;
+        const scale = fitMode === 'cover' ? Math.max(W / vw, H / vh) : Math.min(W / vw, H / vh);
+        const dw = vw * scale;
+        const dh = vh * scale;
+        ctx.drawImage(v, (W - dw) / 2, (H - dh) / 2, dw, dh);
+      }
 
       await withButtonLoading(btn, `Exporting ${timelineClips.length} clip(s)… please keep tab open`, async () => {
         const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -2112,6 +2198,8 @@ Visit ultrasizepdf.com</textarea>
 
         for (let i = 0; i < timelineClips.length; i++) {
           const clip = timelineClips[i];
+          const trimStart = Math.max(0, Number(clip.trimStart) || 0);
+          const trimEnd = Math.min(clip.duration, Number(clip.trimEnd) || clip.duration);
           btn.innerHTML = `<span class="spinner"></span>Stitching clip ${i + 1} of ${timelineClips.length}…`;
           const v = document.createElement('video');
           v.src = clip.url;
@@ -2122,17 +2210,31 @@ Visit ultrasizepdf.com</textarea>
 
           await new Promise((resolve) => {
             let rafId = null;
-            function drawFrame() {
-              if (!v.paused && !v.ended) {
-                ctx.fillStyle = '#000';
-                ctx.fillRect(0, 0, W, H);
-                ctx.drawImage(v, 0, 0, W, H);
-                rafId = requestAnimationFrame(drawFrame);
-              }
+            let finished = false;
+            function finish() {
+              if (finished) return;
+              finished = true;
+              if (rafId) cancelAnimationFrame(rafId);
+              try { v.pause(); } catch (_) {}
+              resolve();
             }
-            v.onended = () => { if (rafId) cancelAnimationFrame(rafId); resolve(); };
-            v.onerror = () => { if (rafId) cancelAnimationFrame(rafId); resolve(); };
-            v.play().then(drawFrame).catch(resolve);
+            function drawFrame() {
+              if (finished) return;
+              if (v.currentTime >= trimEnd || v.ended) {
+                finish();
+                return;
+              }
+              if (!v.paused) drawResized(v);
+              rafId = requestAnimationFrame(drawFrame);
+            }
+            v.onloadedmetadata = () => {
+              v.currentTime = trimStart;
+            };
+            v.onseeked = () => {
+              v.play().then(drawFrame).catch(finish);
+            };
+            v.onended = finish;
+            v.onerror = finish;
           });
         }
 

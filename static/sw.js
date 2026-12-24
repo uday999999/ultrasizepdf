@@ -1,5 +1,5 @@
-const CACHE_NAME = 'ultrasizepdf-offline-v1';
-const URLS_TO_CACHE = ['/', '/text-to-video'];
+const CACHE_NAME = 'ultrasizepdf-offline-v2';
+const URLS_TO_CACHE = ['/', '/pdf-to-video', '/text-to-video'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
