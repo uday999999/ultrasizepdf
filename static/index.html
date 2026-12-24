@@ -442,6 +442,7 @@
         <button id="tabImg" class="tab-btn" onclick="switchTab('img')">Image to Text</button>
         <button id="tabAi" class="tab-btn" onclick="switchTab('ai')">AI Converters</button>
         <button id="tabTools" class="tab-btn" onclick="switchTab('tools')">Free PDF Tools</button>
+        <button id="tabVideo" class="tab-btn" onclick="switchTab('video')">Text to Video</button>
       </div>
     </div>
   </nav>
@@ -867,6 +868,66 @@
       </div>
     </div>
 
+    <!-- Text to Video Section (100% Free, In-Browser) -->
+    <div id="videoSection" style="display:none;">
+      <div class="hero">
+        <h1>Free Text to Video Maker</h1>
+        <p>Turn text into clean animated slide videos for Reels, Shorts &amp; YouTube — 100% free, runs in your browser.</p>
+      </div>
+
+      <div class="card">
+        <label for="vidText">Enter Your Slides (one slide per line — works in English, Telugu, Hindi &amp; any language)</label>
+        <textarea id="vidText" rows="6" placeholder="Welcome to UltraSizePDF!&#10;Translate 500+ page scanned PDF books&#10;Supports all 22 Indian &amp; 100+ world languages&#10;Try it today at ultrasizepdf.com">Welcome to UltraSizePDF!
+Translate 500+ page scanned PDF books
+Supports 100+ Indian &amp; world languages
+Visit ultrasizepdf.com</textarea>
+
+        <div class="row-2">
+          <div>
+            <label for="vidRatio">Video Format</label>
+            <select id="vidRatio">
+              <option value="9:16" selected>9:16 Vertical (Reels / Shorts / Status)</option>
+              <option value="16:9">16:9 Landscape (YouTube / Presentation)</option>
+            </select>
+          </div>
+          <div>
+            <label for="vidTheme">Visual Theme</label>
+            <select id="vidTheme">
+              <option value="indigo" selected>Midnight Indigo</option>
+              <option value="light">Clean White</option>
+              <option value="sunset">Royal Sunset</option>
+              <option value="saffron">Classic Saffron</option>
+            </select>
+          </div>
+        </div>
+
+        <label for="vidSec">Seconds per Slide</label>
+        <select id="vidSec">
+          <option value="2">2 seconds</option>
+          <option value="3" selected>3 seconds</option>
+          <option value="4">4 seconds</option>
+          <option value="5">5 seconds</option>
+        </select>
+
+        <button id="vidBtn" class="btn-primary" onclick="generateTextVideo(this)">Generate &amp; Preview Video (Free)</button>
+
+        <div id="vidCanvasWrap" style="display:none; margin-top:18px; text-align:center;">
+          <canvas id="vidCanvas" style="max-width:100%; max-height:420px; border-radius:12px; border:1px solid var(--border);"></canvas>
+        </div>
+
+        <div id="vidResultWrap" style="display:none; margin-top:18px; text-align:center;">
+          <video id="vidPlayer" controls style="max-width:100%; max-height:420px; border-radius:12px; border:1px solid var(--border);"></video>
+          <div style="margin-top:12px;">
+            <a id="vidDownloadLink" download="ultrasizepdf_video.webm"><button class="btn-primary" style="width:auto; padding:10px 22px;">Download Video</button></a>
+          </div>
+        </div>
+      </div>
+
+      <div class="ad-slot" id="ad-video-bottom">
+        <span>Advertisement Space (Free Tools)</span>
+      </div>
+    </div>
+
     <footer>
       <div class="seo-links">
         <a href="/pdf-to-telugu">PDF to Telugu</a>
@@ -885,6 +946,7 @@
         <a href="/compress-image">Compress Image (KB/MB)</a>
         <a href="/compress-image-to-50kb">Compress Image to 50KB</a>
         <a href="/compress-image-to-100kb">Compress Image to 100KB</a>
+        <a href="/text-to-video">Text to Video</a>
       </div>
       <div style="margin-top:16px;">
         <a href="/about">About Us</a>
@@ -1034,10 +1096,12 @@
       document.getElementById('imgSection').style.display = tab === 'img' ? 'block' : 'none';
       document.getElementById('aiSection').style.display = tab === 'ai' ? 'block' : 'none';
       document.getElementById('toolsSection').style.display = tab === 'tools' ? 'block' : 'none';
+      document.getElementById('videoSection').style.display = tab === 'video' ? 'block' : 'none';
       document.getElementById('tabPdf').classList.toggle('active', tab === 'pdf');
       document.getElementById('tabImg').classList.toggle('active', tab === 'img');
       document.getElementById('tabAi').classList.toggle('active', tab === 'ai');
       document.getElementById('tabTools').classList.toggle('active', tab === 'tools');
+      document.getElementById('tabVideo').classList.toggle('active', tab === 'video');
     }
 
     function updatePriceEstimate() {
@@ -1514,6 +1578,120 @@
         updateBatchImgPrice();
       }
     }
+    async function generateTextVideo(btn) {
+      const raw = document.getElementById('vidText').value.trim();
+      const slides = raw.split(/\n+/).map(s => s.trim()).filter(Boolean);
+      if (!slides.length) return alert('Please enter at least one line of text.');
+      if (typeof MediaRecorder === 'undefined') {
+        return alert('Your browser does not support in-browser video recording. Please try Chrome or Edge.');
+      }
+
+      const ratio = document.getElementById('vidRatio').value;
+      const theme = document.getElementById('vidTheme').value;
+      const secPerSlide = parseFloat(document.getElementById('vidSec').value) || 3;
+      const W = ratio === '16:9' ? 1280 : 720;
+      const H = ratio === '16:9' ? 720 : 1280;
+
+      const themes = {
+        indigo:  { bg1: '#0f172a', bg2: '#312e81', text: '#f8fafc', accent: '#818cf8' },
+        light:   { bg1: '#ffffff', bg2: '#eef2ff', text: '#0f172a', accent: '#4f46e5' },
+        sunset:  { bg1: '#4c1d95', bg2: '#be185d', text: '#ffffff', accent: '#fde047' },
+        saffron: { bg1: '#7c2d12', bg2: '#ea580c', text: '#fff7ed', accent: '#fde68a' }
+      };
+      const pal = themes[theme] || themes.indigo;
+
+      const canvas = document.getElementById('vidCanvas');
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext('2d');
+      document.getElementById('vidCanvasWrap').style.display = 'block';
+      document.getElementById('vidResultWrap').style.display = 'none';
+
+      await withButtonLoading(btn, `Rendering ${slides.length} slide(s)… please wait`, async () => {
+        const mimeType = MediaRecorder.isTypeSupported('video/webm;codecs=vp9')
+          ? 'video/webm;codecs=vp9'
+          : (MediaRecorder.isTypeSupported('video/webm') ? 'video/webm' : 'video/mp4');
+        const stream = canvas.captureStream(30);
+        const recorder = new MediaRecorder(stream, { mimeType });
+        const chunks = [];
+        recorder.ondataavailable = e => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+
+        const donePromise = new Promise(resolve => { recorder.onstop = resolve; });
+        recorder.start();
+
+        const fps = 30;
+        const framesPerSlide = Math.round(secPerSlide * fps);
+        const totalFrames = slides.length * framesPerSlide;
+
+        function wrapText(text, maxWidth) {
+          const words = text.split(/\s+/);
+          const lines = [];
+          let line = '';
+          for (const w of words) {
+            const test = line ? line + ' ' + w : w;
+            if (ctx.measureText(test).width > maxWidth && line) {
+              lines.push(line);
+              line = w;
+            } else {
+              line = test;
+            }
+          }
+          if (line) lines.push(line);
+          return lines;
+        }
+
+        let globalFrame = 0;
+        for (let sIdx = 0; sIdx < slides.length; sIdx++) {
+          const slideText = slides[sIdx];
+          for (let f = 0; f < framesPerSlide; f++) {
+            const progress = f / framesPerSlide;
+            const alpha = progress < 0.15 ? progress / 0.15 : (progress > 0.88 ? (1 - progress) / 0.12 : 1);
+            const yOffset = progress < 0.15 ? (1 - progress / 0.15) * 28 : 0;
+
+            const grad = ctx.createLinearGradient(0, 0, W, H);
+            grad.addColorStop(0, pal.bg1);
+            grad.addColorStop(1, pal.bg2);
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, W, H);
+
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+            const fontSize = ratio === '16:9' ? 56 : 50;
+            ctx.font = `700 ${fontSize}px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", sans-serif`;
+            ctx.fillStyle = pal.text;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+
+            const lines = wrapText(slideText, W - 120);
+            const lineH = fontSize * 1.45;
+            const startY = (H / 2) - ((lines.length - 1) * lineH) / 2 + yOffset;
+            lines.forEach((ln, idx) => ctx.fillText(ln, W / 2, startY + idx * lineH));
+            ctx.restore();
+
+            // Progress bar at bottom
+            const overall = (globalFrame + 1) / totalFrames;
+            ctx.fillStyle = 'rgba(255,255,255,0.18)';
+            ctx.fillRect(0, H - 10, W, 10);
+            ctx.fillStyle = pal.accent;
+            ctx.fillRect(0, H - 10, W * overall, 10);
+
+            globalFrame++;
+            await new Promise(r => setTimeout(r, 1000 / fps));
+          }
+        }
+
+        recorder.stop();
+        await donePromise;
+        const blob = new Blob(chunks, { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        document.getElementById('vidCanvasWrap').style.display = 'none';
+        document.getElementById('vidPlayer').src = url;
+        document.getElementById('vidDownloadLink').href = url;
+        document.getElementById('vidDownloadLink').download = mimeType.includes('mp4') ? 'ultrasizepdf_video.mp4' : 'ultrasizepdf_video.webm';
+        document.getElementById('vidResultWrap').style.display = 'block';
+      });
+    }
+
     if (window.__SEO_INIT__ && window.__SEO_INIT__.tab) {
       switchTab(window.__SEO_INIT__.tab);
     }
