@@ -143,7 +143,7 @@ def about_page():
         PAGE_TEMPLATE.format(
             title="About Us",
             seo_title="About UltraSizePDF — Owned by OneSideLabs (UDYAM)",
-            description="Learn about UltraSizePDF (ultrasizepdf.com), owned by Uday Kumar Chakradharamahanty (OneSideLabs, UDYAM-TS-20-0219018) — large PDF translation & free tools.",
+            description="About UltraSizePDF (ultrasizepdf.com), owned by Uday Kumar Chakradharamahanty (OneSideLabs, UDYAM-TS-20-0219018) — large PDF translation & free tools.",
             path="/about",
             body=body,
         )

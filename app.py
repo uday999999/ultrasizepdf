@@ -19,6 +19,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 from pypdf import PdfReader, PdfWriter
 
+from guides import GUIDES, router as guides_router
 from pages import router as pages_router
 from seo_pages import (
     INDEXNOW_KEY,
@@ -61,17 +62,22 @@ STATIC_DIR.mkdir(exist_ok=True)
 app = FastAPI(title="UltraSizePDF")
 app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 app.include_router(pages_router)
+app.include_router(guides_router)
 
-_PUBLIC_HTML_PATHS = set(SEO_PAGES.keys()) | {"/about", "/contact", "/privacy", "/terms"}
+_GUIDE_PATHS = {g["path"] for g in GUIDES.values()}
+_PUBLIC_HTML_PATHS = set(SEO_PAGES.keys()) | _GUIDE_PATHS | {"/about", "/contact", "/privacy", "/terms"}
 _SSR_CACHE_HEADER = "public, max-age=300, s-maxage=86400, stale-while-revalidate=604800"
+_STATIC_CACHE_HEADER = "public, max-age=31536000, immutable"
 
 
 @app.middleware("http")
 async def cache_control_middleware(request: Request, call_next):
     response = await call_next(request)
     path = request.url.path
-    if path.startswith("/api/"):
+    if path.startswith("/api/") or path.startswith("/payment/"):
         response.headers["Cache-Control"] = "no-store"
+    elif path.startswith("/static/") and response.status_code == 200:
+        response.headers["Cache-Control"] = _STATIC_CACHE_HEADER
     elif request.method == "GET" and path in _PUBLIC_HTML_PATHS and response.status_code == 200:
         response.headers["Cache-Control"] = _SSR_CACHE_HEADER
     return response
@@ -148,7 +154,7 @@ def _render_seo_index(path: str) -> HTMLResponse:
     html_text = index_file.read_text(encoding="utf-8")
     page = get_page_config(path)
     canonical = f"{SITE_URL}{page['path']}" if page["path"] != "/" else f"{SITE_URL}/"
-    og_image = f"{SITE_URL}/static/og-image.png"
+    og_image = f"{SITE_URL}/static/og-default.png"
     t_esc = html_lib.escape(page["title"])
     d_esc = html_lib.escape(page["description"])
     json_ld = build_json_ld(page)
@@ -158,6 +164,7 @@ def _render_seo_index(path: str) -> HTMLResponse:
   <link rel="canonical" href="{canonical}" />
   <meta name="robots" content="index, follow" />
   <link rel="icon" href="/static/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="/static/favicon-48x48.png" sizes="48x48" type="image/png" />
   <link rel="icon" href="/static/favicon-32x32.png" sizes="32x32" type="image/png" />
   <link rel="apple-touch-icon" href="/static/apple-touch-icon.png" />
   <meta property="og:site_name" content="UltraSizePDF" />
@@ -234,7 +241,11 @@ def service_worker():
 
 @app.get("/sitemap.xml")
 def sitemap_xml():
-    urls = list(SEO_PAGES.keys()) + ["/about", "/contact", "/privacy", "/terms"]
+    urls = (
+        list(SEO_PAGES.keys())
+        + [g["path"] for g in GUIDES.values()]
+        + ["/about", "/contact", "/privacy", "/terms"]
+    )
     items = "\n".join(
         f"  <url><loc>{SITE_URL}{u if u != '/' else '/'}</loc><lastmod>{LASTMOD}</lastmod></url>"
         for u in urls

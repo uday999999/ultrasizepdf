@@ -7,11 +7,13 @@ from pathlib import Path
 import requests
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from guides import GUIDES  # noqa: E402
 from seo_pages import INDEXNOW_KEY, SEO_PAGES, SITE_URL  # noqa: E402
 
 
 def main() -> None:
     urls = [f"{SITE_URL}{p}" if p != "/" else f"{SITE_URL}/" for p in SEO_PAGES]
+    urls += [f"{SITE_URL}{g['path']}" for g in GUIDES.values()]
     urls += [f"{SITE_URL}{p}" for p in ("/about", "/contact", "/privacy", "/terms")]
 
     payload = {

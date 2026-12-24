@@ -47,7 +47,9 @@
     }
     .currency-select {
       width: auto;
-      padding: 6px 8px;
+      min-width: 108px;
+      height: 32px;
+      padding: 4px 8px;
       font-size: 0.8rem;
       font-weight: 600;
       border-radius: 8px;
@@ -109,11 +111,11 @@
       box-shadow: 0 1px 3px rgba(0,0,0,0.08);
     }
     @media (max-width: 640px) {
-      .navbar { padding: 8px 10px; }
-      .nav-inner { flex-wrap: nowrap; gap: 6px; }
-      .brand { font-size: 0.94rem; gap: 5px; }
+      .navbar { padding: 6px 10px; }
+      .nav-inner { flex-wrap: nowrap; gap: 6px; min-height: 40px; }
+      .brand { font-size: 0.92rem; gap: 5px; }
       .tab-btn { padding: 5px 8px; font-size: 0.76rem; }
-      .currency-select { padding: 4px 5px; font-size: 0.74rem; max-width: 82px; }
+      .currency-select { min-width: 78px; max-width: 84px; height: 28px; padding: 2px 4px; font-size: 0.72rem; }
     }
 
     /* Main */
@@ -227,6 +229,7 @@
 
     .price-bar {
       margin-top: 20px;
+      min-height: 68px;
       padding: 14px 16px;
       border-radius: 12px;
       background: var(--accent-soft);
@@ -550,6 +553,90 @@
       color: var(--accent);
       text-decoration: none;
     }
+    .seo-prose {
+      margin: 0 0 12px;
+      font-size: 0.9rem;
+      color: #334155;
+      line-height: 1.7;
+    }
+    .all-tools-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+    @media (max-width: 640px) {
+      .all-tools-grid { grid-template-columns: 1fr; }
+    }
+    .tool-cat-card {
+      display: block;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      color: var(--text);
+      text-decoration: none;
+      transition: border-color 0.15s, background 0.15s, transform 0.15s;
+    }
+    .tool-cat-card:hover {
+      border-color: var(--accent);
+      background: #eef2ff;
+      text-decoration: none;
+      transform: translateY(-1px);
+    }
+    .tool-cat-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .tool-cat-icon { font-size: 1.35rem; }
+    .badge-free {
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #dcfce7;
+      color: #166534;
+    }
+    .badge-paid {
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #e0e7ff;
+      color: #3730a3;
+    }
+    .tool-cat-card h3 {
+      margin: 0 0 5px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .tool-cat-card p {
+      margin: 0;
+      font-size: 0.82rem;
+      color: #475569;
+      line-height: 1.5;
+    }
+    .cross-sell-card {
+      display: none;
+      margin-top: 18px;
+      padding: 18px 20px;
+      border-radius: 12px;
+      background: #eef2ff;
+      border: 1px solid #c7d2fe;
+    }
+    .cross-sell-card strong {
+      display: block;
+      font-size: 0.95rem;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+    .cross-sell-card p {
+      margin: 0 0 12px;
+      font-size: 0.84rem;
+      color: #475569;
+    }
   </style>
 </head>
 <body>
@@ -872,6 +959,17 @@
           <button class="btn-primary" onclick="runHtmlToPdf(this)">Convert HTML to PDF</button>
         </div>
       </div>
+
+      <!-- Post-Download "What Next?" Cross-Sell Card -->
+      <div id="freeNextStepCard" class="cross-sell-card" role="region" aria-label="Next recommended AI tools">
+        <strong>✓ Download started! Need more PDF power?</strong>
+        <p>Need to translate a 500-page scanned PDF book or convert an Indian bank statement to Excel? Try our AI tools (starts at ₹37, no subscription).</p>
+        <div class="actions" style="margin-top:0;">
+          <a href="/"><button type="button" class="btn-primary" style="width:auto; margin:0; padding:8px 14px; font-size:0.84rem;">Translate Large PDF (₹37)</button></a>
+          <a href="/bank-statement-to-excel"><button type="button" class="btn-secondary">Bank Statement → Excel</button></a>
+          <a href="/image-to-text"><button type="button" class="btn-secondary">Image to Text (₹4)</button></a>
+        </div>
+      </div>
     </div>
 
     <!-- AI Converters Section (Paid AI Tools) -->
@@ -1159,7 +1257,12 @@
           <a href="/text-to-video">Text to Video Maker</a>
         </div>
         <div class="footer-col">
-          <h3>Company &amp; Policies</h3>
+          <h3>Guides &amp; Company</h3>
+          <a href="/guides/translate-500-page-scanned-pdf-book">500-Page Scanned PDF Guide</a>
+          <a href="/guides/convert-scanned-telugu-hindi-sanskrit-pdf-to-text">Indic OCR Guide (Telugu/Hindi)</a>
+          <a href="/guides/convert-indian-bank-statement-pdf-to-excel">Indian Bank Statement Guide</a>
+          <a href="/guides/ssc-upsc-photo-signature-size-kb-chart">SSC / UPSC Photo KB Chart</a>
+          <a href="/guides/bilingual-verse-preserving-pdf-translation">Bilingual &amp; Verse Guide</a>
           <a href="/about">About Us</a>
           <a href="/contact">Contact Us</a>
           <a href="/privacy">Privacy Policy</a>
@@ -1888,6 +1991,13 @@
       a.href = URL.createObjectURL(blob);
       a.download = fallbackName;
       a.click();
+      if (url.startsWith('/api/tools/')) {
+        const nextCard = document.getElementById('freeNextStepCard');
+        if (nextCard) {
+          nextCard.style.display = 'block';
+          nextCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+      }
     }
 
     function setCompImgPreset(size, unit) {

@@ -845,7 +845,7 @@ _reg(
 _reg(
     _make_translator_page(
         path="/bilingual-pdf-translator",
-        title="Bilingual PDF Translator (Original + Translation) — UltraSizePDF",
+        title="Bilingual PDF Translator (Side-by-Side) — UltraSizePDF",
         description="Create side-by-side / paragraph-by-paragraph bilingual PDFs with original text and translation in 100+ languages. Ideal for books, law & study.",
         h1="Bilingual PDF Translator (Original + Translation)",
         subtitle="Keep every original paragraph paired with its translation in 100+ languages — ideal for language learners, legal documents, and classical books.",
@@ -1189,7 +1189,7 @@ _reg(
         path="/bank-statement-to-excel",
         bank_name="Bank",
         short_code="Bank",
-        title="Bank Statement PDF to Excel (.xlsx / Tally CSV) — UltraSizePDF",
+        title="Bank Statement PDF to Excel (Tally CSV) — UltraSizePDF",
         description="Convert scanned or digital bank statement PDFs (SBI, HDFC, ICICI, Axis) into clean Tally/CA-ready Excel (.xlsx) & CSV. Password PDF guide included.",
         h1="Bank Statement PDF to Excel (.xlsx & Tally CSV)",
         subtitle="Convert scanned or digital bank statements (SBI, HDFC, ICICI, Axis, Kotak & global banks) into CA & Tally-ready Excel (.xlsx) or CSV — starting at ₹37.",
@@ -1213,7 +1213,7 @@ _reg(
         path="/hdfc-bank-statement-to-excel",
         bank_name="HDFC Bank",
         short_code="HDFC",
-        title="HDFC Bank Statement PDF to Excel (.xlsx / CSV) — UltraSizePDF",
+        title="HDFC Bank Statement PDF to Excel (.xlsx) — UltraSizePDF",
         description="Convert HDFC Bank PDF statements (savings or current account) into clean CA & Tally-ready Excel (.xlsx) or CSV spreadsheets accurately. From ₹37.",
         h1="HDFC Bank Statement PDF to Excel (.xlsx & CSV)",
         subtitle="Turn HDFC Bank e-statements and scanned PDFs into structured Excel (.xlsx) and Tally-ready CSV with multi-line narrations neatly merged.",
@@ -1225,7 +1225,7 @@ _reg(
         path="/icici-bank-statement-to-excel",
         bank_name="ICICI Bank",
         short_code="ICICI",
-        title="ICICI Bank Statement PDF to Excel (.xlsx / CSV) — UltraSizePDF",
+        title="ICICI Bank Statement PDF to Excel (.xlsx) — UltraSizePDF",
         description="Convert ICICI Bank PDF statements into clean Excel (.xlsx) & Tally CSV files. Supports scanned & multi-page statements cleanly. Starts at ₹37.",
         h1="ICICI Bank Statement PDF to Excel (.xlsx & CSV)",
         subtitle="Extract ICICI Bank transactions cleanly into CA & Tally-ready Excel (.xlsx) or CSV — works on both digital e-statements and scanned PDFs.",
@@ -1237,7 +1237,7 @@ _reg(
         path="/axis-bank-statement-to-excel",
         bank_name="Axis Bank",
         short_code="Axis",
-        title="Axis Bank Statement PDF to Excel (.xlsx / CSV) — UltraSizePDF",
+        title="Axis Bank Statement PDF to Excel (.xlsx) — UltraSizePDF",
         description="Convert Axis Bank PDF statements into clean Excel (.xlsx) and Tally-ready CSV spreadsheets. Handles multi-page & scanned PDFs from ₹37.",
         h1="Axis Bank Statement PDF to Excel (.xlsx & CSV)",
         subtitle="Convert Axis Bank savings and current account PDF statements into accurate Excel (.xlsx) and CSV spreadsheets for accounting & ITR filing.",
@@ -1249,7 +1249,7 @@ _reg(
         path="/kotak-bank-statement-to-excel",
         bank_name="Kotak Mahindra Bank",
         short_code="Kotak",
-        title="Kotak Bank Statement PDF to Excel (.xlsx / CSV) — UltraSizePDF",
+        title="Kotak Bank Statement PDF to Excel (.xlsx) — UltraSizePDF",
         description="Convert Kotak Mahindra Bank PDF statements into structured Excel (.xlsx) & Tally CSV files. Works on scanned & digital PDFs starting at ₹37.",
         h1="Kotak Bank Statement PDF to Excel (.xlsx & CSV)",
         subtitle="Convert Kotak Mahindra Bank PDF statements cleanly into Excel (.xlsx) or Tally-ready CSV with accurate Debit, Credit, and Balance columns.",
@@ -1261,7 +1261,7 @@ _reg(
         path="/canara-bank-statement-to-excel",
         bank_name="Canara Bank",
         short_code="Canara",
-        title="Canara Bank Statement PDF to Excel (.xlsx / CSV) — UltraSizePDF",
+        title="Canara Bank Statement to Excel (.xlsx) — UltraSizePDF",
         description="Convert Canara Bank PDF statements and scanned passbooks into clean Tally & CA-ready Excel (.xlsx) or CSV spreadsheets accurately. Starts at ₹37.",
         h1="Canara Bank Statement PDF to Excel (.xlsx & CSV)",
         subtitle="Extract Canara Bank PDF statement tables cleanly into Excel (.xlsx) or CSV — supports both digital statements and scanned passbooks.",
@@ -1328,7 +1328,7 @@ _reg(
     _make_kb_image_page(
         path="/compress-image-to-20kb",
         kb=20,
-        title="Compress Image to 20KB Online Free (Signature) — UltraSizePDF",
+        title="Compress Image to 20KB Online (Signature) — UltraSizePDF",
         description="Compress signature & passport photos strictly under 20KB online for free. Ideal for SSC, IBPS, SBI, UPSC, and PAN card application forms.",
         h1="Compress Image to 20KB Online (Free)",
         subtitle="Resize signatures and small photos strictly under 20KB for SSC, IBPS, SBI, UPSC & PAN card portals — 100% free, no signup.",
@@ -1605,7 +1605,7 @@ _reg(
 _reg(
     {
         "path": "/pdf-to-video",
-        "title": "Free PDF to Video Maker Online (Reels & Shorts) — UltraSizePDF",
+        "title": "Free PDF to Video Maker (Reels & Shorts) — UltraSizePDF",
         "description": "Convert any PDF into animated slide videos with 10 copyright-free music tracks & a 10-min offline timeline editor. 100% free in your browser.",
         "h1": "Free PDF to Video Maker (Reels, Shorts & Slides)",
         "subtitle": "Turn any PDF into animated slide videos with 10 built-in copyright-free music tracks and a local 10-minute offline timeline editor — 100% free.",
@@ -1643,7 +1643,7 @@ _reg(
 _reg(
     {
         "path": "/text-to-video",
-        "title": "Free Text to Video Maker Online (Shorts & Reels) — UltraSizePDF",
+        "title": "Free Text to Video Maker (Shorts & Reels) — UltraSizePDF",
         "description": "Turn study notes, quotes, or PDF text into animated 9:16 Reels & 16:9 YouTube videos with copyright-free music locally in your browser. 100% free.",
         "h1": "Free Text & PDF to Video Maker",
         "subtitle": "Convert text lines, study notes, or PDFs into beat-synced slide videos with copyright-free music and a 10-minute offline timeline editor — 100% free.",
@@ -1683,26 +1683,48 @@ def get_page_config(path: str) -> dict[str, Any]:
     return SEO_PAGES.get(path, SEO_PAGES["/"])
 
 
+def _category_for_page(page: dict[str, Any]) -> tuple[str, str]:
+    tab = page["tab"]
+    if tab == "pdf":
+        return ("PDF Translators", f"{SITE_URL}/translate-large-pdf")
+    if tab == "img":
+        return ("OCR & Image Tools", f"{SITE_URL}/image-to-text")
+    if tab == "ai":
+        return ("AI Converters", f"{SITE_URL}/bank-statement-to-excel")
+    if tab == "video":
+        return ("PDF to Video", f"{SITE_URL}/pdf-to-video")
+    return ("Free PDF & Image Tools", f"{SITE_URL}/compress-pdf")
+
+
 def build_json_ld(page: dict[str, Any]) -> str:
     canonical = f"{SITE_URL}{page['path']}" if page["path"] != "/" else f"{SITE_URL}/"
     breadcrumbs = [
         {"@type": "ListItem", "position": 1, "name": "Home", "item": f"{SITE_URL}/"}
     ]
     if page["path"] != "/":
-        breadcrumbs.append(
-            {"@type": "ListItem", "position": 2, "name": page["breadcrumb"], "item": canonical}
-        )
+        cat_name, cat_url = _category_for_page(page)
+        if cat_url != canonical:
+            breadcrumbs.append(
+                {"@type": "ListItem", "position": 2, "name": cat_name, "item": cat_url}
+            )
+            breadcrumbs.append(
+                {"@type": "ListItem", "position": 3, "name": page["breadcrumb"], "item": canonical}
+            )
+        else:
+            breadcrumbs.append(
+                {"@type": "ListItem", "position": 2, "name": page["breadcrumb"], "item": canonical}
+            )
 
     is_free = page["tab"] in ("tools", "video")
     price_val = "0" if is_free else ("4" if page["tab"] == "img" else "37")
 
-    graph = [
+    graph: list[dict[str, Any]] = [
         {
             "@type": "WebApplication",
             "name": f"UltraSizePDF — {page['breadcrumb']}" if page["path"] != "/" else "UltraSizePDF",
             "url": canonical,
             "applicationCategory": "UtilitiesApplication",
-            "operatingSystem": "Web",
+            "operatingSystem": "All",
             "description": page["description"],
             "offers": {
                 "@type": "Offer",
@@ -1731,11 +1753,118 @@ def build_json_ld(page: dict[str, Any]) -> str:
             ],
         },
     ]
+    if page["path"] == "/":
+        graph.append(
+            {
+                "@type": "Organization",
+                "name": "UltraSizePDF (OneSideLabs)",
+                "url": SITE_URL,
+                "logo": f"{SITE_URL}/static/apple-touch-icon.png",
+                "email": "support@ultrasizepdf.com",
+                "contactPoint": {
+                    "@type": "ContactPoint",
+                    "telephone": "+91-7799111599",
+                    "contactType": "customer support",
+                    "email": "support@ultrasizepdf.com",
+                    "areaServed": "Worldwide",
+                },
+            }
+        )
     return json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False)
+
+
+def _render_domain_guide_block(page: dict[str, Any]) -> str:
+    esc = html.escape
+    path = page["path"]
+    tab = page["tab"]
+    title = esc(page["breadcrumb"])
+
+    if tab == "pdf":
+        return f"""
+        <section class="seo-section">
+          <h2>Why Choose UltraSizePDF for {title}?</h2>
+          <p class="seo-prose">Standard online PDF translators break down as soon as you upload a real-world book or archival scan. Most free tools cap uploads at 10 MB or 300 pages, strip out scanned image pages entirely, or corrupt complex Indic and global Unicode scripts (such as Telugu guninthalu, Hindi/Sanskrit matras, Tamil uyir-mei conjuncts, and Arabic right-to-left ligatures). UltraSizePDF was engineered from the ground up to solve full-book document translation without subscriptions.</p>
+          <p class="seo-prose">When you upload your PDF, UltraSizePDF automatically splits large 100 to 1,000+ page books into micro-batches and processes up to 12 batches in parallel using Vision-AI OCR and translation. Every page is read visually — meaning even skewed book photos, two-column scans, footnotes, and Sanskrit/Devanagari verses are captured without summarizing or skipping pages. Finally, our Pango/HarfBuzz rendering engine compiles a crisp, searchable Unicode PDF along with editable Microsoft Word (.docx), plain text (.txt), and Markdown (.md) exports.</p>
+          <p class="seo-prose">Want a deeper technical walkthrough? Read our pillar guides on <a href="/guides/translate-500-page-scanned-pdf-book">translating 500-page scanned PDF books</a> and <a href="/guides/bilingual-verse-preserving-pdf-translation">bilingual &amp; verse-preserving PDF translation</a>.</p>
+        </section>"""
+
+    if tab == "ai":
+        return f"""
+        <section class="seo-section">
+          <h2>Built for Multi-Line Narrations, CA Audits &amp; Tally Prime ({title})</h2>
+          <p class="seo-prose">Traditional PDF-to-Excel converters fail badly on Indian and international bank statements because bank PDFs frequently wrap transaction narrations across 2 to 4 lines, shift column alignments across page breaks, or come as scanned passbooks. When those rows break in Excel, accountants waste hours manually fixing Debit/Credit splits and running balance formulas.</p>
+          <p class="seo-prose">UltraSizePDF uses Vision-AI table reconstruction to read each statement page visually, stitch wrapped narrations into a single clean row, and map Date, Value Date, Narration/Description, Reference/Cheque No., Debit, Credit, and Running Balance into structured columns. Export directly to Microsoft Excel (.xlsx) for CA audits and ITR filing, or CSV (.csv) for direct import into Tally Prime, Zoho Books, and QuickBooks. If your e-statement is password-protected (common with SBI, HDFC, ICICI, Axis, Kotak, and Canara), simply open it in Chrome or Preview, choose <strong>Print → Save as PDF</strong> to save an unlocked copy, and upload here. Read our full <a href="/guides/convert-indian-bank-statement-pdf-to-excel">Indian Bank Statement PDF to Excel Guide</a>.</p>
+        </section>"""
+
+    if tab == "tools":
+        return f"""
+        <section class="seo-section">
+          <h2>Exact-KB Optimization &amp; Portal Compliance ({title})</h2>
+          <p class="seo-prose">Government exam portals (SSC CGL/CHSL, UPSC CSE, IBPS/SBI PO, NTA NEET, JEE Main), NSDL/UTIITSL PAN card forms, and UIDAI Aadhaar portals enforce strict maximum file size limits — rejecting uploads that are even 1 KB over the threshold. Generic compressors either shrink photos too aggressively (making signatures unreadable) or stop above the portal limit.</p>
+          <p class="seo-prose">UltraSizePDF's free compression and PDF utilities are engineered for zero-friction portal compliance. Our exact-KB image compressor runs binary-search JPEG optimization to preserve maximum face and signature clarity while staying strictly under 20 KB, 50 KB, 100 KB, 200 KB, or any custom size. Our Split, Merge, Compress PDF, Image-to-PDF, and PDF-to-JPG tools handle 500+ page documents completely free over HTTPS with automatic deletion and zero watermarks. See our complete <a href="/guides/ssc-upsc-photo-signature-size-kb-chart">SSC &amp; UPSC Photo/Signature KB Size Chart</a>.</p>
+        </section>"""
+
+    if tab == "img":
+        return """
+        <section class="seo-section">
+          <h2>High-Accuracy Vision-AI OCR for Printed &amp; Handwritten Pages</h2>
+          <p class="seo-prose">Standard OCR tools struggle with angled smartphone photos of book pages, curved textbook spines, mixed English + Indic scripts, and handwritten study notes. UltraSizePDF uses modern Vision-AI models that read layout, punctuation, and complex Indic diacritics accurately across 100+ languages.</p>
+          <p class="seo-prose">Whether you need to digitize a single textbook page or extract 20–50 book photos into a single Word (.docx) document via our Batch Image OCR converter, you pay only for what you use (starting at ₹4 for up to 10 images) with no monthly subscription. Learn more in our <a href="/guides/convert-scanned-telugu-hindi-sanskrit-pdf-to-text">Scanned Telugu, Hindi &amp; Sanskrit OCR Guide</a>.</p>
+        </section>"""
+
+    return """
+        <section class="seo-section">
+          <h2>100% Local In-Browser Rendering &amp; Offline 10-Minute Timeline Editor</h2>
+          <p class="seo-prose">Most online PDF-to-Video tools watermark your clips, limit you to 30 seconds, or force paid monthly plans because they render video on expensive cloud servers. UltraSizePDF flips that model: your PDF slides, beat-reactive equalizer bars, 10 copyright-free synthesized background music tracks, and 10-minute trim/resize timeline all render locally inside your own browser using HTML5 Canvas, Web Audio, and MediaRecorder.</p>
+          <p class="seo-prose">Because zero video processing happens on our servers, the tool stays 100% free, keeps your private study notes on your own device, and even works offline once loaded via our Service Worker. Export crisp 9:16 vertical clips for YouTube Shorts, Instagram Reels, and WhatsApp Status, or 16:9 widescreen presentations for YouTube.</p>
+        </section>"""
+
+
+def _render_homepage_all_tools_grid() -> str:
+    return """
+        <section class="seo-section" aria-label="All UltraSizePDF Tools">
+          <h2>All Tools on UltraSizePDF</h2>
+          <div class="all-tools-grid">
+            <a class="tool-cat-card" href="/translate-large-pdf">
+              <div class="tool-cat-top">
+                <span class="tool-cat-icon">📚</span>
+                <span class="badge-paid">FROM ₹37</span>
+              </div>
+              <h3>Large PDF Translator</h3>
+              <p>Translate 100–1,000+ page scanned or digital books into Telugu, Hindi, Sanskrit, Tamil &amp; 100+ languages with clean Unicode PDF &amp; Word export.</p>
+            </a>
+            <a class="tool-cat-card" href="/bank-statement-to-excel">
+              <div class="tool-cat-top">
+                <span class="tool-cat-icon">📊</span>
+                <span class="badge-paid">FROM ₹4 / ₹37</span>
+              </div>
+              <h3>AI OCR &amp; Finance</h3>
+              <p>Image to Text OCR (₹4 / 10 images), Batch Photos → Word, and SBI/HDFC/ICICI/Axis Bank Statement PDF → Tally/CA-ready Excel (.xlsx &amp; .csv).</p>
+            </a>
+            <a class="tool-cat-card" href="/compress-image-to-50kb">
+              <div class="tool-cat-top">
+                <span class="tool-cat-icon">⚡</span>
+                <span class="badge-free">FREE</span>
+              </div>
+              <h3>Free PDF &amp; Image Tools</h3>
+              <p>Compress Image to exact 20KB, 50KB, 100KB, or 200KB for SSC/UPSC/PAN, plus free Compress PDF, Split, Merge, Image↔PDF &amp; PDF→JPG.</p>
+            </a>
+            <a class="tool-cat-card" href="/pdf-to-video">
+              <div class="tool-cat-top">
+                <span class="tool-cat-icon">🎬</span>
+                <span class="badge-free">FREE</span>
+              </div>
+              <h3>Free PDF to Video</h3>
+              <p>Turn PDFs or notes into 9:16 Reels/Shorts &amp; 16:9 YouTube slide videos with 10 copyright-free music tracks &amp; a 10-min offline timeline editor.</p>
+            </a>
+          </div>
+        </section>"""
 
 
 def render_below_fold_html(page: dict[str, Any]) -> str:
     esc = html.escape
+
+    all_tools_html = _render_homepage_all_tools_grid() if page["path"] == "/" else ""
 
     # 1. Three route-specific steps
     steps_html = "".join(
@@ -1780,13 +1909,16 @@ def render_below_fold_html(page: dict[str, Any]) -> str:
           </div>
         </section>"""
 
-    # 4. 5 Visible Route-Specific FAQs (1:1 with FAQPage JSON-LD)
+    # 4. Domain-specific high-information-gain prose block
+    domain_html = _render_domain_guide_block(page)
+
+    # 5. 5 Visible Route-Specific FAQs (1:1 with FAQPage JSON-LD)
     faqs_html = "".join(
         f'<details class="faq-item"><summary>{esc(q)}</summary><p>{esc(a)}</p></details>'
         for q, a in page["faqs"]
     )
 
-    # 5. Related Internal Links
+    # 6. Related Internal Links
     rel_html = "".join(
         f'<a class="related-pill" href="{esc(href)}">{esc(lbl)}</a>'
         for href, lbl in page["related"]
@@ -1794,12 +1926,14 @@ def render_below_fold_html(page: dict[str, Any]) -> str:
 
     return f"""
       <div class="seo-below-fold">
+        {all_tools_html}
         <section class="seo-section">
           <h2>How It Works</h2>
           <div class="seo-steps">{steps_html}</div>
         </section>
         {unicode_html}
         {table_html}
+        {domain_html}
         <section class="seo-section">
           <h2>Frequently Asked Questions</h2>
           <div class="faq-list">{faqs_html}</div>
@@ -1824,12 +1958,19 @@ def build_llms_txt() -> str:
         "- Bank Statement / PDF to Excel (.xlsx / .csv): ₹37 minimum (up to 100 pages).",
         "- Free Tools (Compress Image to exact KB/MB, Split PDF, Merge PDF, Compress PDF, Image↔PDF, PDF→JPG, PDF to Video + 10-min Offline Timeline Editor): 100% Free.",
         "",
-        "## Key Pages",
+        "## Key Tool Pages",
     ]
     for path, page in SEO_PAGES.items():
         url = f"{SITE_URL}{path}" if path != "/" else f"{SITE_URL}/"
         lines.append(f"- [{page['breadcrumb']}]({url}): {page['description']}")
     lines += [
+        "",
+        "## In-Depth Guides",
+        f"- [How to Translate a 500-Page Scanned PDF Book]({SITE_URL}/guides/translate-500-page-scanned-pdf-book)",
+        f"- [Convert Scanned Telugu, Hindi & Sanskrit PDFs to Unicode Text]({SITE_URL}/guides/convert-scanned-telugu-hindi-sanskrit-pdf-to-text)",
+        f"- [Convert Indian Bank Statement PDFs to Tally & CA-Ready Excel]({SITE_URL}/guides/convert-indian-bank-statement-pdf-to-excel)",
+        f"- [SSC, UPSC, IBPS & NEET Photo/Signature Exact KB Size Chart]({SITE_URL}/guides/ssc-upsc-photo-signature-size-kb-chart)",
+        f"- [Bilingual & Verse-Preserving PDF Translation Guide]({SITE_URL}/guides/bilingual-verse-preserving-pdf-translation)",
         "",
         "## Legal & Policies",
         f"- [About Us]({SITE_URL}/about)",
