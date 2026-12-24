@@ -1781,19 +1781,27 @@
       if (!f) return;
       const pill = document.getElementById('vidPdfStatus');
       pill.style.display = 'block';
+      if (f.size > 30 * 1024 * 1024) {
+        pill.textContent = `File is ${(f.size / (1024 * 1024)).toFixed(1)} MB (max 30 MB for instant PDF-to-Video). Tip: Split a chapter under Free PDF Tools first!`;
+        return;
+      }
       pill.textContent = 'Extracting slides from PDF...';
       await withButtonLoading(btn, 'Extracting…', async () => {
-        const form = new FormData();
-        form.append('file', f);
-        form.append('max_slides', '20');
-        const res = await fetch('/api/tools/pdf-extract-text', { method: 'POST', body: form });
-        const data = await res.json();
-        if (!res.ok) {
-          pill.textContent = 'Error: ' + (data.detail || 'Could not extract slides from PDF');
-          return;
+        try {
+          const form = new FormData();
+          form.append('file', f);
+          form.append('max_slides', '20');
+          const res = await fetch('/api/tools/pdf-extract-text', { method: 'POST', body: form });
+          const data = await res.json().catch(() => ({ detail: `Server returned HTTP ${res.status} (file may be too large or unsupported).` }));
+          if (!res.ok) {
+            pill.textContent = 'Notice: ' + (data.detail || 'Could not extract slides from PDF');
+            return;
+          }
+          document.getElementById('vidText').value = (data.slides || []).join('\n');
+          pill.textContent = `✓ Loaded ${data.count} slides from ${f.name} — ready to generate video!`;
+        } catch (err) {
+          pill.textContent = 'Error extracting PDF: ' + err.message;
         }
-        document.getElementById('vidText').value = (data.slides || []).join('\n');
-        pill.textContent = `✓ Loaded ${data.count} slides from ${f.name} — ready to generate video!`;
       });
     }
 
