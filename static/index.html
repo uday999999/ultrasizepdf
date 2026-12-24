@@ -901,13 +901,30 @@ Visit ultrasizepdf.com</textarea>
           </div>
         </div>
 
-        <label for="vidSec">Seconds per Slide</label>
-        <select id="vidSec">
-          <option value="2">2 seconds</option>
-          <option value="3" selected>3 seconds</option>
-          <option value="4">4 seconds</option>
-          <option value="5">5 seconds</option>
-        </select>
+        <div class="row-2">
+          <div>
+            <label for="vidSec">Seconds per Slide</label>
+            <select id="vidSec">
+              <option value="2">2 seconds</option>
+              <option value="3" selected>3 seconds</option>
+              <option value="4">4 seconds</option>
+              <option value="5">5 seconds</option>
+            </select>
+          </div>
+          <div>
+            <label for="vidMusic">Background Audio (Embedded in Download)</label>
+            <select id="vidMusic" onchange="toggleVidAudioFile()">
+              <option value="ambient" selected>Soft Ambient Music (Built-in Free)</option>
+              <option value="upload">Upload My Own Audio (MP3 / WAV / M4A)</option>
+              <option value="none">No Audio (Silent)</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="vidAudioUploadWrap" style="display:none; margin-top:10px;">
+          <label for="vidAudioFile">Upload Audio / Music / Voiceover</label>
+          <input id="vidAudioFile" type="file" accept="audio/*" />
+        </div>
 
         <button id="vidBtn" class="btn-primary" onclick="generateTextVideo(this)">Generate &amp; Preview Video (Free)</button>
 
@@ -1578,6 +1595,11 @@ Visit ultrasizepdf.com</textarea>
         updateBatchImgPrice();
       }
     }
+    function toggleVidAudioFile() {
+      const m = document.getElementById('vidMusic').value;
+      document.getElementById('vidAudioUploadWrap').style.display = m === 'upload' ? 'block' : 'none';
+    }
+
     async function generateTextVideo(btn) {
       const raw = document.getElementById('vidText').value.trim();
       const slides = raw.split(/\n+/).map(s => s.trim()).filter(Boolean);
@@ -1589,6 +1611,12 @@ Visit ultrasizepdf.com</textarea>
       const ratio = document.getElementById('vidRatio').value;
       const theme = document.getElementById('vidTheme').value;
       const secPerSlide = parseFloat(document.getElementById('vidSec').value) || 3;
+      const musicMode = document.getElementById('vidMusic').value;
+      const uploadedAudio = document.getElementById('vidAudioFile').files[0];
+      if (musicMode === 'upload' && !uploadedAudio) {
+        return alert('Please choose an audio file (MP3/WAV/M4A) or switch Background Audio to Built-in.');
+      }
+
       const W = ratio === '16:9' ? 1280 : 720;
       const H = ratio === '16:9' ? 720 : 1280;
 
@@ -1607,12 +1635,48 @@ Visit ultrasizepdf.com</textarea>
       document.getElementById('vidCanvasWrap').style.display = 'block';
       document.getElementById('vidResultWrap').style.display = 'none';
 
-      await withButtonLoading(btn, `Rendering ${slides.length} slide(s)… please wait`, async () => {
-        const mimeType = MediaRecorder.isTypeSupported('video/webm;codecs=vp9')
-          ? 'video/webm;codecs=vp9'
+      await withButtonLoading(btn, `Rendering ${slides.length} slide(s) with audio… please wait`, async () => {
+        const videoStream = canvas.captureStream(30);
+        const tracks = [...videoStream.getVideoTracks()];
+        let audioCtx = null;
+        let audioSource = null;
+        let synthOscs = [];
+
+        if (musicMode !== 'none') {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          const dest = audioCtx.createMediaStreamDestination();
+
+          if (musicMode === 'upload' && uploadedAudio) {
+            const arrBuf = await uploadedAudio.arrayBuffer();
+            const audioBuf = await audioCtx.decodeAudioData(arrBuf);
+            audioSource = audioCtx.createBufferSource();
+            audioSource.buffer = audioBuf;
+            audioSource.loop = true;
+            audioSource.connect(dest);
+            audioSource.start(0);
+          } else if (musicMode === 'ambient') {
+            // Soft royalty-free warm ambient chord pad synthesized in-browser
+            const master = audioCtx.createGain();
+            master.gain.value = 0.08;
+            master.connect(dest);
+            const freqs = [220.0, 277.18, 329.63, 440.0]; // A major warm pad
+            for (const f of freqs) {
+              const osc = audioCtx.createOscillator();
+              osc.type = 'sine';
+              osc.frequency.value = f;
+              osc.connect(master);
+              osc.start();
+              synthOscs.push(osc);
+            }
+          }
+          tracks.push(...dest.stream.getAudioTracks());
+        }
+
+        const combinedStream = new MediaStream(tracks);
+        const mimeType = MediaRecorder.isTypeSupported('video/webm;codecs=vp9,opus')
+          ? 'video/webm;codecs=vp9,opus'
           : (MediaRecorder.isTypeSupported('video/webm') ? 'video/webm' : 'video/mp4');
-        const stream = canvas.captureStream(30);
-        const recorder = new MediaRecorder(stream, { mimeType });
+        const recorder = new MediaRecorder(combinedStream, { mimeType });
         const chunks = [];
         recorder.ondataavailable = e => { if (e.data && e.data.size > 0) chunks.push(e.data); };
 
@@ -1668,7 +1732,6 @@ Visit ultrasizepdf.com</textarea>
             lines.forEach((ln, idx) => ctx.fillText(ln, W / 2, startY + idx * lineH));
             ctx.restore();
 
-            // Progress bar at bottom
             const overall = (globalFrame + 1) / totalFrames;
             ctx.fillStyle = 'rgba(255,255,255,0.18)';
             ctx.fillRect(0, H - 10, W, 10);
@@ -1682,6 +1745,10 @@ Visit ultrasizepdf.com</textarea>
 
         recorder.stop();
         await donePromise;
+        try { if (audioSource) audioSource.stop(); } catch (_) {}
+        synthOscs.forEach(o => { try { o.stop(); } catch (_) {} });
+        if (audioCtx) { try { await audioCtx.close(); } catch (_) {} }
+
         const blob = new Blob(chunks, { type: mimeType });
         const url = URL.createObjectURL(blob);
         document.getElementById('vidCanvasWrap').style.display = 'none';
