@@ -934,8 +934,38 @@ Visit ultrasizepdf.com</textarea>
 
         <div id="vidResultWrap" style="display:none; margin-top:18px; text-align:center;">
           <video id="vidPlayer" controls style="max-width:100%; max-height:420px; border-radius:12px; border:1px solid var(--border);"></video>
-          <div style="margin-top:12px;">
-            <a id="vidDownloadLink" download="ultrasizepdf_video.webm"><button class="btn-primary" style="width:auto; padding:10px 22px;">Download Video</button></a>
+          <div class="actions" style="justify-content:center; margin-top:12px;">
+            <a id="vidDownloadLink" download="ultrasizepdf_video.mp4"><button class="btn-primary" style="width:auto; margin:0; padding:10px 22px;">Download Clip</button></a>
+            <button type="button" class="btn-secondary" onclick="addCurrentClipToTimeline()">+ Add Clip to Timeline</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mini Video Timeline Editor (Up to 10 Minutes) -->
+      <div class="card" style="margin-top:18px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <strong style="font-size:1.05rem;">Video Timeline Editor (Up to 10 Minutes)</strong>
+          <span id="timelineDuration" style="font-size:0.84rem; font-weight:600; color:var(--accent);">Total: 0:00 / 10:00</span>
+        </div>
+        <div style="font-size:0.84rem; color:var(--muted); margin:4px 0 12px;">Generate multiple clips above and add them here (or upload existing clips), reorder them, and export one combined video.</div>
+
+        <div style="margin-bottom:12px;">
+          <input id="timelineUploadClip" type="file" accept="video/*" multiple onchange="uploadClipsToTimeline(this)" />
+        </div>
+
+        <div id="timelineTrack" style="display:flex; gap:10px; overflow-x:auto; padding:12px; background:#f8fafc; border:1px dashed #cbd5e1; border-radius:10px; min-height:92px; align-items:center;">
+          <span style="font-size:0.84rem; color:var(--muted);">No clips in timeline yet. Generate a clip above and click "+ Add Clip to Timeline".</span>
+        </div>
+
+        <div class="actions" style="margin-top:14px;">
+          <button id="exportTimelineBtn" class="btn-primary" style="margin:0; flex:1;" onclick="exportTimelineVideo(this)" disabled>Export Combined Timeline Video (Free)</button>
+          <button type="button" class="btn-danger" onclick="clearTimeline()">Clear</button>
+        </div>
+
+        <div id="timelineExportWrap" style="display:none; margin-top:16px; text-align:center;">
+          <video id="timelinePlayer" controls style="max-width:100%; max-height:420px; border-radius:12px; border:1px solid var(--border);"></video>
+          <div style="margin-top:10px;">
+            <a id="timelineDownloadLink" download="ultrasizepdf_timeline.mp4"><button class="btn-primary" style="width:auto; margin:0; padding:10px 22px;">Download Combined Video</button></a>
           </div>
         </div>
       </div>
@@ -1595,6 +1625,24 @@ Visit ultrasizepdf.com</textarea>
         updateBatchImgPrice();
       }
     }
+    let lastGeneratedClip = null;
+    const timelineClips = [];
+    const MAX_TIMELINE_SECONDS = 600; // 10 minutes max
+
+    function pickBestVideoMime() {
+      const candidates = [
+        'video/mp4;codecs=avc1,mp4a.40.2',
+        'video/mp4',
+        'video/webm;codecs=vp9,opus',
+        'video/webm;codecs=vp8,opus',
+        'video/webm'
+      ];
+      for (const m of candidates) {
+        if (typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported(m)) return m;
+      }
+      return 'video/webm';
+    }
+
     function toggleVidAudioFile() {
       const m = document.getElementById('vidMusic').value;
       document.getElementById('vidAudioUploadWrap').style.display = m === 'upload' ? 'block' : 'none';
@@ -1635,16 +1683,21 @@ Visit ultrasizepdf.com</textarea>
       document.getElementById('vidCanvasWrap').style.display = 'block';
       document.getElementById('vidResultWrap').style.display = 'none';
 
-      await withButtonLoading(btn, `Rendering ${slides.length} slide(s) with audio… please wait`, async () => {
+      await withButtonLoading(btn, `Rendering ${slides.length} slide(s) synced to audio… please wait`, async () => {
         const videoStream = canvas.captureStream(30);
         const tracks = [...videoStream.getVideoTracks()];
         let audioCtx = null;
         let audioSource = null;
+        let analyser = null;
+        let freqData = null;
         let synthOscs = [];
 
         if (musicMode !== 'none') {
           audioCtx = new (window.AudioContext || window.webkitAudioContext)();
           const dest = audioCtx.createMediaStreamDestination();
+          analyser = audioCtx.createAnalyser();
+          analyser.fftSize = 64;
+          freqData = new Uint8Array(analyser.frequencyBinCount);
 
           if (musicMode === 'upload' && uploadedAudio) {
             const arrBuf = await uploadedAudio.arrayBuffer();
@@ -1652,14 +1705,15 @@ Visit ultrasizepdf.com</textarea>
             audioSource = audioCtx.createBufferSource();
             audioSource.buffer = audioBuf;
             audioSource.loop = true;
-            audioSource.connect(dest);
+            audioSource.connect(analyser);
+            analyser.connect(dest);
             audioSource.start(0);
           } else if (musicMode === 'ambient') {
-            // Soft royalty-free warm ambient chord pad synthesized in-browser
             const master = audioCtx.createGain();
             master.gain.value = 0.08;
-            master.connect(dest);
-            const freqs = [220.0, 277.18, 329.63, 440.0]; // A major warm pad
+            master.connect(analyser);
+            analyser.connect(dest);
+            const freqs = [220.0, 277.18, 329.63, 440.0];
             for (const f of freqs) {
               const osc = audioCtx.createOscillator();
               osc.type = 'sine';
@@ -1673,9 +1727,7 @@ Visit ultrasizepdf.com</textarea>
         }
 
         const combinedStream = new MediaStream(tracks);
-        const mimeType = MediaRecorder.isTypeSupported('video/webm;codecs=vp9,opus')
-          ? 'video/webm;codecs=vp9,opus'
-          : (MediaRecorder.isTypeSupported('video/webm') ? 'video/webm' : 'video/mp4');
+        const mimeType = pickBestVideoMime();
         const recorder = new MediaRecorder(combinedStream, { mimeType });
         const chunks = [];
         recorder.ondataavailable = e => { if (e.data && e.data.size > 0) chunks.push(e.data); };
@@ -1712,14 +1764,28 @@ Visit ultrasizepdf.com</textarea>
             const alpha = progress < 0.15 ? progress / 0.15 : (progress > 0.88 ? (1 - progress) / 0.12 : 1);
             const yOffset = progress < 0.15 ? (1 - progress / 0.15) * 28 : 0;
 
+            let energy = 0;
+            if (analyser && freqData) {
+              analyser.getByteFrequencyData(freqData);
+              let sum = 0;
+              for (let k = 0; k < 8; k++) sum += freqData[k];
+              energy = (sum / 8) / 255; // 0..1 bass/rhythm energy
+            }
+
             const grad = ctx.createLinearGradient(0, 0, W, H);
             grad.addColorStop(0, pal.bg1);
             grad.addColorStop(1, pal.bg2);
             ctx.fillStyle = grad;
             ctx.fillRect(0, 0, W, H);
 
+            // Beat-reactive text scale & fade
             ctx.save();
             ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+            const pulseScale = 1 + energy * 0.04;
+            ctx.translate(W / 2, H / 2);
+            ctx.scale(pulseScale, pulseScale);
+            ctx.translate(-W / 2, -H / 2);
+
             const fontSize = ratio === '16:9' ? 56 : 50;
             ctx.font = `700 ${fontSize}px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", sans-serif`;
             ctx.fillStyle = pal.text;
@@ -1731,6 +1797,22 @@ Visit ultrasizepdf.com</textarea>
             const startY = (H / 2) - ((lines.length - 1) * lineH) / 2 + yOffset;
             lines.forEach((ln, idx) => ctx.fillText(ln, W / 2, startY + idx * lineH));
             ctx.restore();
+
+            // Audio-reactive equalizer bars near bottom
+            if (analyser && freqData) {
+              const barCount = 24;
+              const barW = Math.floor((W - 120) / barCount) - 6;
+              const baseY = H - 36;
+              ctx.fillStyle = pal.accent;
+              ctx.globalAlpha = 0.7;
+              for (let b = 0; b < barCount; b++) {
+                const val = freqData[b % freqData.length] / 255;
+                const bh = Math.max(4, val * 44);
+                const bx = 60 + b * (barW + 6);
+                ctx.fillRect(bx, baseY - bh, barW, bh);
+              }
+              ctx.globalAlpha = 1;
+            }
 
             const overall = (globalFrame + 1) / totalFrames;
             ctx.fillStyle = 'rgba(255,255,255,0.18)';
@@ -1751,11 +1833,161 @@ Visit ultrasizepdf.com</textarea>
 
         const blob = new Blob(chunks, { type: mimeType });
         const url = URL.createObjectURL(blob);
+        const durationSec = slides.length * secPerSlide;
+        lastGeneratedClip = {
+          name: slides[0].slice(0, 22) + (slides[0].length > 22 ? '…' : ''),
+          blob,
+          url,
+          duration: durationSec,
+          width: W,
+          height: H
+        };
+
         document.getElementById('vidCanvasWrap').style.display = 'none';
         document.getElementById('vidPlayer').src = url;
         document.getElementById('vidDownloadLink').href = url;
-        document.getElementById('vidDownloadLink').download = mimeType.includes('mp4') ? 'ultrasizepdf_video.mp4' : 'ultrasizepdf_video.webm';
+        document.getElementById('vidDownloadLink').download = mimeType.includes('mp4') ? 'ultrasizepdf_clip.mp4' : 'ultrasizepdf_clip.webm';
         document.getElementById('vidResultWrap').style.display = 'block';
+      });
+    }
+
+    function formatTimeSec(sec) {
+      const m = Math.floor(sec / 60);
+      const s = Math.round(sec % 60);
+      return `${m}:${s < 10 ? '0' : ''}${s}`;
+    }
+
+    function renderTimeline() {
+      const track = document.getElementById('timelineTrack');
+      const totalSec = timelineClips.reduce((acc, c) => acc + c.duration, 0);
+      document.getElementById('timelineDuration').textContent = `Total: ${formatTimeSec(totalSec)} / 10:00`;
+      document.getElementById('exportTimelineBtn').disabled = timelineClips.length === 0;
+
+      if (!timelineClips.length) {
+        track.innerHTML = '<span style="font-size:0.84rem; color:var(--muted);">No clips in timeline yet. Generate a clip above and click "+ Add Clip to Timeline".</span>';
+        return;
+      }
+      track.innerHTML = timelineClips.map((c, i) => `
+        <div style="min-width:155px; background:#fff; border:1px solid var(--border); border-radius:9px; padding:10px; display:flex; flex-direction:column; gap:6px;">
+          <div style="font-size:0.8rem; font-weight:700; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">#${i + 1} ${c.name}</div>
+          <div style="font-size:0.75rem; color:var(--muted);">${formatTimeSec(c.duration)}</div>
+          <div style="display:flex; gap:4px;">
+            <button type="button" class="btn-secondary" style="padding:3px 7px; font-size:0.75rem;" onclick="moveClip(${i}, -1)" ${i === 0 ? 'disabled' : ''}>←</button>
+            <button type="button" class="btn-secondary" style="padding:3px 7px; font-size:0.75rem;" onclick="moveClip(${i}, 1)" ${i === timelineClips.length - 1 ? 'disabled' : ''}>→</button>
+            <button type="button" class="btn-danger" style="padding:3px 7px; font-size:0.75rem; margin-left:auto;" onclick="removeClip(${i})">✕</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function addCurrentClipToTimeline() {
+      if (!lastGeneratedClip) return;
+      const totalSec = timelineClips.reduce((acc, c) => acc + c.duration, 0);
+      if (totalSec + lastGeneratedClip.duration > MAX_TIMELINE_SECONDS) {
+        return alert('Timeline limit is 10 minutes (600 seconds). Remove a clip before adding more.');
+      }
+      timelineClips.push({ ...lastGeneratedClip });
+      renderTimeline();
+    }
+
+    async function uploadClipsToTimeline(input) {
+      if (!input.files || !input.files.length) return;
+      for (const file of input.files) {
+        const url = URL.createObjectURL(file);
+        const dur = await new Promise(resolve => {
+          const v = document.createElement('video');
+          v.preload = 'metadata';
+          v.onloadedmetadata = () => resolve(v.duration || 5);
+          v.onerror = () => resolve(5);
+          v.src = url;
+        });
+        const totalSec = timelineClips.reduce((acc, c) => acc + c.duration, 0);
+        if (totalSec + dur > MAX_TIMELINE_SECONDS) {
+          alert(`Skipping ${file.name}: exceeds 10-minute timeline limit.`);
+          continue;
+        }
+        timelineClips.push({ name: file.name.slice(0, 22), blob: file, url, duration: dur, width: 720, height: 1280 });
+      }
+      input.value = '';
+      renderTimeline();
+    }
+
+    function moveClip(idx, delta) {
+      const target = idx + delta;
+      if (target < 0 || target >= timelineClips.length) return;
+      const [item] = timelineClips.splice(idx, 1);
+      timelineClips.splice(target, 0, item);
+      renderTimeline();
+    }
+
+    function removeClip(idx) {
+      timelineClips.splice(idx, 1);
+      renderTimeline();
+    }
+
+    function clearTimeline() {
+      timelineClips.length = 0;
+      document.getElementById('timelineExportWrap').style.display = 'none';
+      renderTimeline();
+    }
+
+    async function exportTimelineVideo(btn) {
+      if (!timelineClips.length) return;
+      const W = timelineClips[0].width || 720;
+      const H = timelineClips[0].height || 1280;
+      const canvas = document.createElement('canvas');
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext('2d');
+
+      await withButtonLoading(btn, `Exporting ${timelineClips.length} clip(s)… please keep tab open`, async () => {
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const dest = audioCtx.createMediaStreamDestination();
+        const videoStream = canvas.captureStream(30);
+        const combinedStream = new MediaStream([...videoStream.getVideoTracks(), ...dest.stream.getAudioTracks()]);
+        const mimeType = pickBestVideoMime();
+        const recorder = new MediaRecorder(combinedStream, { mimeType });
+        const chunks = [];
+        recorder.ondataavailable = e => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+        const donePromise = new Promise(resolve => { recorder.onstop = resolve; });
+        recorder.start();
+
+        for (let i = 0; i < timelineClips.length; i++) {
+          const clip = timelineClips[i];
+          btn.innerHTML = `<span class="spinner"></span>Stitching clip ${i + 1} of ${timelineClips.length}…`;
+          const v = document.createElement('video');
+          v.src = clip.url;
+          v.crossOrigin = 'anonymous';
+          v.playsInline = true;
+          const srcNode = audioCtx.createMediaElementSource(v);
+          srcNode.connect(dest);
+
+          await new Promise((resolve) => {
+            let rafId = null;
+            function drawFrame() {
+              if (!v.paused && !v.ended) {
+                ctx.fillStyle = '#000';
+                ctx.fillRect(0, 0, W, H);
+                ctx.drawImage(v, 0, 0, W, H);
+                rafId = requestAnimationFrame(drawFrame);
+              }
+            }
+            v.onended = () => { if (rafId) cancelAnimationFrame(rafId); resolve(); };
+            v.onerror = () => { if (rafId) cancelAnimationFrame(rafId); resolve(); };
+            v.play().then(drawFrame).catch(resolve);
+          });
+        }
+
+        recorder.stop();
+        await donePromise;
+        try { await audioCtx.close(); } catch (_) {}
+
+        const outBlob = new Blob(chunks, { type: mimeType });
+        const outUrl = URL.createObjectURL(outBlob);
+        document.getElementById('timelinePlayer').src = outUrl;
+        document.getElementById('timelineDownloadLink').href = outUrl;
+        document.getElementById('timelineDownloadLink').download = mimeType.includes('mp4') ? 'ultrasizepdf_timeline.mp4' : 'ultrasizepdf_timeline.webm';
+        document.getElementById('timelineExportWrap').style.display = 'block';
       });
     }
 
