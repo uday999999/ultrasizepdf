@@ -8,76 +8,120 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>{title} — UltraSizePDF</title>
+  <title>{seo_title}</title>
+  <meta name="description" content="{description}" />
+  <link rel="canonical" href="https://ultrasizepdf.com{path}" />
+  <meta name="robots" content="index, follow" />
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="/static/favicon-32x32.png" sizes="32x32" type="image/png" />
+  <link rel="apple-touch-icon" href="/static/apple-touch-icon.png" />
+  <meta property="og:site_name" content="UltraSizePDF" />
+  <meta property="og:title" content="{seo_title}" />
+  <meta property="og:description" content="{description}" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://ultrasizepdf.com{path}" />
+  <meta property="og:image" content="https://ultrasizepdf.com/static/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="{seo_title}" />
+  <meta name="twitter:description" content="{description}" />
+  <meta name="twitter:image" content="https://ultrasizepdf.com/static/og-image.png" />
   <style>
     :root {{
-      --bg: #0f1117;
-      --card: #181b23;
-      --border: #2a2f3d;
-      --text: #e8eaf0;
-      --muted: #9aa3b2;
-      --accent: #7c5cff;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #4f46e5;
     }}
     * {{ box-sizing: border-box; }}
     body {{
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
       background: var(--bg);
       color: var(--text);
       line-height: 1.7;
     }}
-    .wrap {{
-      max-width: 820px;
-      margin: 0 auto;
-      padding: 36px 20px 64px;
-    }}
-    a {{ color: #a78bfa; text-decoration: none; }}
+    a {{ color: var(--accent); text-decoration: none; }}
     a:hover {{ text-decoration: underline; }}
-    .nav {{
+    .navbar {{
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 20px;
+    }}
+    .nav-inner {{
+      max-width: 960px;
+      margin: 0 auto;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 28px;
-      padding-bottom: 14px;
-      border-bottom: 1px solid var(--border);
+      gap: 12px;
     }}
-    .brand {{ font-weight: 700; font-size: 1.2rem; color: var(--text); }}
+    .brand {{
+      font-weight: 800;
+      font-size: 1.12rem;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      text-decoration: none;
+    }}
+    .brand-dot {{
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--accent);
+      display: inline-block;
+    }}
+    .wrap {{
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+    }}
     .card {{
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 14px;
       padding: 28px;
+      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
     }}
-    h1 {{ margin-top: 0; font-size: 1.65rem; }}
-    h2 {{ font-size: 1.15rem; margin-top: 24px; color: #c4b5fd; }}
-    p, li {{ color: #d4d8e2; }}
+    h1 {{ margin-top: 0; font-size: 1.75rem; font-weight: 800; letter-spacing: -0.02em; }}
+    h2 {{ font-size: 1.12rem; margin-top: 24px; color: var(--text); }}
+    p, li {{ color: #334155; }}
     footer {{
       margin-top: 32px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
       text-align: center;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       color: var(--muted);
     }}
-    footer a {{ margin: 0 10px; }}
+    footer a {{ margin: 0 10px; color: #475569; }}
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <div class="nav">
-      <a class="brand" href="/">UltraSizePDF</a>
-      <a href="/">← Back to Translator</a>
+  <nav class="navbar" aria-label="Primary">
+    <div class="nav-inner">
+      <a class="brand" href="/"><span class="brand-dot"></span> UltraSizePDF</a>
+      <a href="/">← Back to PDF Translator</a>
     </div>
+  </nav>
+  <main class="wrap">
     <div class="card">
       <h1>{title}</h1>
       {body}
     </div>
     <footer>
+      <a href="/">PDF Translator</a>
       <a href="/about">About Us</a>
       <a href="/contact">Contact Us</a>
       <a href="/privacy">Privacy Policy</a>
       <a href="/terms">Terms &amp; Refund Policy</a>
       <div style="margin-top:10px;">© 2026 UltraSizePDF (ultrasizepdf.com) · Owned &amp; operated by <strong>Uday Kumar Chakradharamahanty</strong> (<strong>OneSideLabs</strong> · UDYAM-TS-20-0219018)</div>
     </footer>
-  </div>
+  </main>
 </body>
 </html>
 """
@@ -86,16 +130,24 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
 @router.get("/about", response_class=HTMLResponse)
 def about_page():
     body = """
-    <p><strong>UltraSizePDF</strong> (ultrasizepdf.com) is an AI-powered document conversion platform owned and developed by <strong>Uday Kumar Chakradharamahanty</strong> under <strong>OneSideLabs</strong> (MSME Udyam Reg: <code>UDYAM-TS-20-0219018</code>), built specifically for <strong>large scanned PDF books</strong> (100 to 1,000+ pages) and <strong>Image-to-Text (OCR)</strong> across English, all 22 official Indian languages, and 100+ world languages.</p>
+    <p><strong>UltraSizePDF</strong> (ultrasizepdf.com) is an AI-powered document conversion platform owned and developed by <strong>Uday Kumar Chakradharamahanty</strong> under <strong>OneSideLabs</strong> (MSME Udyam Reg: <code>UDYAM-TS-20-0219018</code>), built specifically for <strong>large scanned PDF books</strong> (100 to 1,000+ pages), <strong>Image-to-Text (OCR)</strong>, <strong>Bank Statement to Excel</strong>, and free PDF utilities across 100+ languages.</p>
     <h2>What We Solve</h2>
     <ul>
-      <li><strong>Full-Book PDF Translation:</strong> Automatically splits large scanned PDFs, performs Vision-AI OCR &amp; translation, and exports a clean, properly formatted Unicode PDF.</li>
-      <li><strong>All 22 Indian Languages + English:</strong> Supports Telugu, Hindi, Tamil, Kannada, Malayalam, Bengali, Marathi, Gujarati, Punjabi, Odia, Urdu, Sanskrit, and more.</li>
-      <li><strong>Same-Language OCR &amp; Image-to-Text:</strong> Convert scanned books or book-page photos into selectable text without translation.</li>
-      <li><strong>Transparent Pricing:</strong> ₹37 minimum (covers up to 100 pages) and ₹0.37 per page after 100 pages. No monthly subscription required.</li>
+      <li><strong>Full-Book PDF Translation:</strong> Automatically splits large scanned PDFs, performs Vision-AI OCR &amp; translation, and exports a clean, properly formatted Unicode PDF &amp; Word (.docx).</li>
+      <li><strong>100+ Languages:</strong> Supports English, Hindi, Telugu, Tamil, Kannada, Malayalam, Bengali, Marathi, Gujarati, Punjabi, Odia, Urdu, Sanskrit, Chinese, Japanese, Korean, Spanish, French, German, Arabic, and more.</li>
+      <li><strong>Same-Language OCR &amp; Bank Statement to Excel:</strong> Extract clean text from images or convert bank statements into Tally/CA-ready Excel (.xlsx) and CSV.</li>
+      <li><strong>Transparent Pay-Per-File Pricing:</strong> ₹37 minimum (covers up to 100 pages on Standard) and ₹0.37 per page after 100 pages. No monthly subscription required.</li>
     </ul>
     """
-    return HTMLResponse(PAGE_TEMPLATE.format(title="About Us", body=body))
+    return HTMLResponse(
+        PAGE_TEMPLATE.format(
+            title="About Us",
+            seo_title="About UltraSizePDF — Owned by OneSideLabs (UDYAM)",
+            description="Learn about UltraSizePDF (ultrasizepdf.com), owned by Uday Kumar Chakradharamahanty (OneSideLabs, UDYAM-TS-20-0219018) — large PDF translation & free tools.",
+            path="/about",
+            body=body,
+        )
+    )
 
 
 @router.get("/contact", response_class=HTMLResponse)
@@ -109,10 +161,18 @@ def contact_page():
       <li><strong>Phone / Support Mobile:</strong> +91 7799111599</li>
       <li><strong>Support Email:</strong> support@ultrasizepdf.com</li>
       <li><strong>Response Time:</strong> Within 24–48 business hours (Monday to Saturday, 10:00 AM – 6:00 PM IST)</li>
-      <li><strong>Location:</strong> India</li>
+      <li><strong>Location:</strong> Hyderabad, Telangana, India</li>
     </ul>
     """
-    return HTMLResponse(PAGE_TEMPLATE.format(title="Contact Us", body=body))
+    return HTMLResponse(
+        PAGE_TEMPLATE.format(
+            title="Contact Us",
+            seo_title="Contact UltraSizePDF — Support & Merchant Details",
+            description="Contact UltraSizePDF support via email (support@ultrasizepdf.com) or phone (+91 7799111599). Operated by OneSideLabs, Hyderabad, India.",
+            path="/contact",
+            body=body,
+        )
+    )
 
 
 @router.get("/privacy", response_class=HTMLResponse)
@@ -121,7 +181,7 @@ def privacy_page():
     <p>Last updated: December 2026</p>
     <p>At <strong>UltraSizePDF</strong> (ultrasizepdf.com), we respect your privacy and handle your documents securely.</p>
     <h2>1. Files &amp; Data We Process</h2>
-    <p>When you upload a PDF or image, it is processed solely to perform OCR and/or translation as requested by you. We do not permanently store your documents—temporary processing files are purged automatically after your conversion is complete.</p>
+    <p>When you upload a PDF or image, it is processed over HTTPS solely to perform OCR, translation, or conversion as requested by you. We do not permanently store your documents or use them for AI training—temporary processing files are purged automatically after your conversion is complete.</p>
     <h2>2. Payments</h2>
     <p>Payments are processed securely through PhonePe Payment Gateway (UPI, Cards, and NetBanking). We do not store your card, UPI PIN, or banking credentials on our servers.</p>
     <h2>3. No Selling of Data</h2>
@@ -129,7 +189,15 @@ def privacy_page():
     <h2>4. Contact</h2>
     <p>For privacy questions or data deletion requests, email <strong>support@ultrasizepdf.com</strong>.</p>
     """
-    return HTMLResponse(PAGE_TEMPLATE.format(title="Privacy Policy", body=body))
+    return HTMLResponse(
+        PAGE_TEMPLATE.format(
+            title="Privacy Policy",
+            seo_title="Privacy Policy — UltraSizePDF Document Security",
+            description="Read the UltraSizePDF Privacy Policy. Learn how uploaded PDFs and images are encrypted over HTTPS, never used for AI training, and auto-deleted.",
+            path="/privacy",
+            body=body,
+        )
+    )
 
 
 @router.get("/terms", response_class=HTMLResponse)
@@ -178,4 +246,12 @@ def terms_page():
     <h2>7. Dispute Resolution &amp; Governing Law</h2>
     <p>Before initiating any formal legal claim, you agree to contact <strong>support@ultrasizepdf.com</strong> with your payment reference ID and allow at least 15 business days for good-faith resolution. These Terms are governed by the laws of India, and any unresolved disputes shall be subject to the exclusive jurisdiction of the competent courts in India.</p>
     """
-    return HTMLResponse(PAGE_TEMPLATE.format(title="Terms, Conditions & Refund Policy", body=body))
+    return HTMLResponse(
+        PAGE_TEMPLATE.format(
+            title="Terms, Conditions & Refund Policy",
+            seo_title="Terms, Conditions & Refund Policy — UltraSizePDF",
+            description="Review UltraSizePDF Terms of Service, transparent pay-per-file pricing, AI accuracy disclaimer, and refund policy (OneSideLabs, India).",
+            path="/terms",
+            body=body,
+        )
+    )

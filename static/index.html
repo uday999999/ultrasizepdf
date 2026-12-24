@@ -3,68 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>UltraSizePDF — Translate Any Large PDF (Scanned or Digital, 100–1,000+ Pages) &amp; Image to Text</title>
-  <meta name="description" content="Translate any large PDF (scanned books, handwritten notes, or digital PDFs up to 1,000+ pages) into 100+ languages. Includes Image to Text OCR, PDF to Word, PDF to Excel, PDF to Video, and free Split, Merge &amp; Compress tools." />
-  <meta name="keywords" content="large pdf translator, scanned pdf translator, translate pdf book, pdf ocr 100 languages, image to text ocr, pdf to word, pdf to excel, split large pdf, merge pdf, compress pdf, compress image kb, pdf to video, ultrasizepdf" />
-  <link rel="canonical" href="https://ultrasizepdf.com/" />
-  <meta name="robots" content="index, follow" />
-  <meta property="og:title" content="UltraSizePDF — Translate Any Large PDF (100+ Languages) &amp; Free PDF Tools" />
-  <meta property="og:description" content="Convert 100–1,000+ page scanned or digital PDFs into 100+ languages. Plus free Split, Merge, Compress &amp; PDF to Video tools." />
-  <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://ultrasizepdf.com/" />
-  <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="UltraSizePDF — Large PDF Translator (100+ Languages)" />
-  <meta name="twitter:description" content="Translate 500+ page scanned or digital PDF books into 100+ languages worldwide." />
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "UltraSizePDF",
-    "url": "https://ultrasizepdf.com",
-    "applicationCategory": "UtilitiesApplication",
-    "operatingSystem": "Web",
-    "description": "AI-powered large PDF translator and OCR tool supporting 100+ languages worldwide, plus free Split, Merge, Compress, and PDF to Video utilities.",
-    "offers": {
-      "@type": "Offer",
-      "price": "37",
-      "priceCurrency": "INR"
-    }
-  }
-  </script>
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    "mainEntity": [
-      {
-        "@type": "Question",
-        "name": "Can UltraSizePDF translate 500+ page scanned PDF books?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "Yes. UltraSizePDF automatically splits large scanned or digital PDFs (100 to 1,000+ pages) into batches, performs AI OCR and translation without skipping pages, and compiles a single formatted Unicode PDF."
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "Which languages are supported?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "UltraSizePDF supports 100+ languages worldwide including English, Spanish, French, German, Chinese, Japanese, Korean, Arabic, Russian, Portuguese, Hindi, Telugu, Tamil, and many more."
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "How much does it cost to translate a large PDF?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "Pay-per-file pricing starts at ₹37 (approx. $0.44 USD) covering up to 100 pages on the Standard tier, with no monthly subscription required."
-        }
-      }
-    ]
-  }
-  </script>
-  <!-- Google AdSense: Replace ca-pub-XXXXXXXXXXXXXXXX with your AdSense Publisher ID once approved -->
-  <!-- <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX" crossorigin="anonymous"></script> -->
+  <!--SEO_HEAD-->
   <style>
     :root {
       --bg: #f8fafc;
@@ -93,66 +32,88 @@
     .navbar {
       background: var(--card);
       border-bottom: 1px solid var(--border);
-      padding: 14px 24px;
+      padding: 10px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
     }
     .nav-inner {
-      max-width: 1040px;
+      max-width: 1080px;
       margin: 0 auto;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      flex-wrap: wrap;
       gap: 12px;
     }
     .currency-select {
       width: auto;
-      padding: 6px 10px;
-      font-size: 0.82rem;
+      padding: 6px 8px;
+      font-size: 0.8rem;
       font-weight: 600;
       border-radius: 8px;
       border: 1px solid var(--border);
       background: #f8fafc;
       color: var(--text);
       cursor: pointer;
+      flex-shrink: 0;
     }
     .brand {
-      font-size: 1.2rem;
+      font-size: 1.12rem;
       font-weight: 800;
       color: var(--text);
       letter-spacing: -0.02em;
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
+      white-space: nowrap;
+      flex-shrink: 0;
+      text-decoration: none;
     }
+    .brand:hover { text-decoration: none; color: var(--accent); }
     .brand-dot {
-      width: 10px;
-      height: 10px;
+      width: 9px;
+      height: 9px;
       border-radius: 50%;
       background: var(--accent);
       display: inline-block;
     }
     .nav-tabs {
       display: flex;
-      gap: 6px;
+      gap: 4px;
       background: #f1f5f9;
-      padding: 4px;
+      padding: 3px;
       border-radius: 10px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
     }
+    .nav-tabs::-webkit-scrollbar { display: none; }
     .tab-btn {
+      display: inline-block;
       background: transparent;
       border: none;
       color: var(--muted);
-      padding: 7px 14px;
+      padding: 6px 12px;
       border-radius: 7px;
-      font-size: 0.88rem;
+      font-size: 0.84rem;
       font-weight: 600;
       cursor: pointer;
+      white-space: nowrap;
+      text-decoration: none;
       transition: all 0.15s;
     }
+    .tab-btn:hover { text-decoration: none; color: var(--text); }
     .tab-btn.active {
       background: var(--card);
       color: var(--text);
       box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+    @media (max-width: 640px) {
+      .navbar { padding: 8px 10px; }
+      .nav-inner { flex-wrap: nowrap; gap: 6px; }
+      .brand { font-size: 0.94rem; gap: 5px; }
+      .tab-btn { padding: 5px 8px; font-size: 0.76rem; }
+      .currency-select { padding: 4px 5px; font-size: 0.74rem; max-width: 82px; }
     }
 
     /* Main */
@@ -413,67 +374,214 @@
 
     footer {
       margin-top: 48px;
-      padding-top: 20px;
+      padding-top: 28px;
       border-top: 1px solid var(--border);
-      text-align: center;
       font-size: 0.84rem;
       color: var(--muted);
     }
-    footer a { margin: 0 10px; color: #475569; }
-    .ad-slot {
-      margin: 18px 0;
-      padding: 16px;
-      border: 1px dashed #cbd5e1;
-      border-radius: 10px;
-      background: #f1f5f9;
-      text-align: center;
-      font-size: 0.8rem;
-      color: var(--muted);
-      min-height: 90px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+    .footer-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+      text-align: left;
+      margin-bottom: 24px;
     }
-    .seo-links {
-      margin-top: 24px;
+    @media (max-width: 720px) {
+      .footer-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    .footer-col h3 {
+      margin: 0 0 10px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .footer-col a {
+      display: block;
+      margin: 5px 0;
+      font-size: 0.8rem;
+      color: #475569;
+    }
+    .footer-bottom {
+      text-align: center;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      font-size: 0.8rem;
+    }
+    .trust-strip {
+      margin-top: 10px;
+      text-align: center;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #475569;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 10px;
+    }
+    .seo-below-fold {
+      margin-top: 34px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+    .seo-section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px 24px;
+    }
+    .seo-section h2 {
+      margin: 0 0 14px;
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .seo-steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+    @media (max-width: 640px) {
+      .seo-steps { grid-template-columns: 1fr; }
+    }
+    .seo-step {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+    .seo-step h3 {
+      margin: 0 0 6px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+    .seo-step p {
+      margin: 0;
+      font-size: 0.83rem;
+      color: #475569;
+    }
+    .unicode-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    @media (max-width: 640px) {
+      .unicode-grid { grid-template-columns: 1fr; }
+    }
+    .unicode-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+    .unicode-box-out {
+      background: #eef2ff;
+      border-color: #c7d2fe;
+    }
+    .unicode-lbl {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .unicode-txt {
+      font-size: 0.95rem;
+      color: var(--text);
+      line-height: 1.65;
+    }
+    .table-scroll { overflow-x: auto; }
+    .seo-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+    }
+    .seo-table th, .seo-table td {
+      text-align: left;
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .seo-table th {
+      background: #f8fafc;
+      font-weight: 700;
+      color: #334155;
+    }
+    .faq-list { display: flex; flex-direction: column; gap: 10px; }
+    .faq-item {
+      margin: 0;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      background: #f8fafc;
+    }
+    .faq-item summary {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .faq-item p {
+      margin: 8px 0 0;
+      font-size: 0.86rem;
+      color: #475569;
+      line-height: 1.6;
+    }
+    .related-grid {
       display: flex;
       flex-wrap: wrap;
-      justify-content: center;
-      gap: 8px 14px;
-      font-size: 0.8rem;
+      gap: 8px;
     }
-    .seo-links a { color: var(--muted); }
+    .related-pill {
+      display: inline-block;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      color: #334155;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+    .related-pill:hover {
+      background: var(--accent-soft);
+      border-color: #c7d2fe;
+      color: var(--accent);
+      text-decoration: none;
+    }
   </style>
 </head>
 <body>
-  <nav class="navbar">
+  <nav class="navbar" aria-label="Primary">
     <div class="nav-inner">
-      <div class="brand"><span class="brand-dot"></span> UltraSizePDF</div>
+      <a class="brand" href="/"><span class="brand-dot"></span> UltraSizePDF</a>
       <div class="nav-tabs">
-        <button id="tabPdf" class="tab-btn active" onclick="switchTab('pdf')">PDF Translator</button>
-        <button id="tabImg" class="tab-btn" onclick="switchTab('img')">Image to Text</button>
-        <button id="tabAi" class="tab-btn" onclick="switchTab('ai')">AI Converters</button>
-        <button id="tabTools" class="tab-btn" onclick="switchTab('tools')">Free PDF Tools</button>
-        <button id="tabVideo" class="tab-btn" onclick="switchTab('video')">PDF to Video</button>
+        <a id="tabPdf" class="tab-btn active" href="/" onclick="return navSwitchTab(event, 'pdf')">PDF Translator</a>
+        <a id="tabImg" class="tab-btn" href="/image-to-text" onclick="return navSwitchTab(event, 'img')">Image to Text</a>
+        <a id="tabAi" class="tab-btn" href="/bank-statement-to-excel" onclick="return navSwitchTab(event, 'ai')">AI Converters</a>
+        <a id="tabTools" class="tab-btn" href="/compress-image" onclick="return navSwitchTab(event, 'tools')">Free Tools</a>
+        <a id="tabVideo" class="tab-btn" href="/pdf-to-video" onclick="return navSwitchTab(event, 'video')">PDF to Video</a>
       </div>
       <select id="currencySelect" class="currency-select" aria-label="Select Currency" onchange="onCurrencyChange(this.value)"></select>
     </div>
   </nav>
 
-  <div class="container">
+  <main class="container">
+    <div class="hero">
+      <h1 id="pageH1"><!--SEO_H1--></h1>
+      <p id="heroSubtitle"><!--SEO_SUBTITLE--></p>
+    </div>
+
     <!-- PDF Section -->
     <div id="pdfSection">
-      <div class="hero">
-        <h1>Translate Any Large PDF (Scanned or Digital)</h1>
-        <p id="heroSubtitle">Convert any 100 to 1,000+ page PDF — scanned books, photos, or digital documents — into 100+ languages, starting at ₹37.</p>
-      </div>
-
       <div class="card">
         <div class="dropzone">
           <input id="pdfUpload" type="file" accept=".pdf" onchange="uploadPdf(this)" />
           <div class="dropzone-title">Drop any PDF here or click to browse</div>
           <div class="dropzone-sub">Works on any PDF (scanned, handwritten, or digital · 500+ pages) · Files are not stored permanently</div>
         </div>
+        <div class="trust-strip">🔒 HTTPS Encrypted • Auto-Deleted • No AI Training • PhonePe Verified</div>
         <div id="pdfInfo" class="file-pill"></div>
 
         <div class="row-2">
@@ -561,10 +669,10 @@
         </div>
 
         <div id="downloadLinks" class="actions" style="display:none; margin-top:14px;">
-          <a id="dlPdf" target="_blank"><button class="btn-primary" style="width:auto; margin:0; padding:10px 18px;">Download PDF</button></a>
-          <a id="dlDocx" target="_blank"><button class="btn-secondary">Download Word (.docx)</button></a>
-          <a id="dlTxt" target="_blank"><button class="btn-secondary">Download .txt</button></a>
-          <a id="dlMd" target="_blank"><button class="btn-secondary">Download Markdown</button></a>
+          <button id="dlPdf" type="button" class="btn-primary" style="width:auto; margin:0; padding:10px 18px;" onclick="openJobDownload('pdf')">Download PDF</button>
+          <button id="dlDocx" type="button" class="btn-secondary" onclick="openJobDownload('docx')">Download Word (.docx)</button>
+          <button id="dlTxt" type="button" class="btn-secondary" onclick="openJobDownload('txt')">Download .txt</button>
+          <button id="dlMd" type="button" class="btn-secondary" onclick="openJobDownload('md')">Download Markdown</button>
           <button type="button" class="btn-secondary" onclick="sendJobTextToVideo()">Send to Video Maker</button>
         </div>
 
@@ -597,19 +705,15 @@
 
     <!-- Image to Text Section -->
     <div id="imgSection" style="display:none;">
-      <div class="hero">
-        <h1>Image to Text (OCR)</h1>
-        <p id="imgHeroSubtitle">Extract or translate text from book pages &amp; screenshots in 100+ languages — ₹4 minimum (up to 10 images), ₹0.40/image after.</p>
-      </div>
-
       <div class="card">
         <div class="dropzone">
           <input id="imgFile" type="file" accept="image/*" multiple onchange="previewSelectedImage(this)" />
           <div class="dropzone-title">Drop 1 or more images here or click to upload</div>
           <div id="imgDropSub" class="dropzone-sub">PNG, JPG, or WebP · ₹4 minimum up to 10 images</div>
         </div>
+        <div class="trust-strip">🔒 HTTPS Encrypted • Auto-Deleted • No AI Training • PhonePe Verified</div>
         <div id="imgFilePill" class="file-pill"></div>
-        <img id="imgPreview" class="img-preview" alt="Selected preview" />
+        <div id="imgPreviewWrap"></div>
 
         <div class="row-2">
           <div>
@@ -668,20 +772,11 @@
 
     <!-- Free PDF Tools Section -->
     <div id="toolsSection" style="display:none;">
-      <div class="hero">
-        <h1>Free Large PDF Tools</h1>
-        <p>Split, merge, compress, or convert large PDFs instantly — 100% free, no signup required.</p>
-      </div>
+      <div class="trust-strip" style="margin-top:0; margin-bottom:16px;">🔒 HTTPS Encrypted • Auto-Deleted • No AI Training • 100% Free &amp; No Watermark</div>
 
-      <!-- Dedicated Google AdSense Slot (Top of Free Tools Only) -->
-      <div class="ad-slot" id="ad-free-top">
-        <!-- Paste your Google AdSense <ins class="adsbygoogle"> unit here -->
-        <span>Advertisement Space (Free Tools)</span>
-      </div>
-
-      <div style="display:flex; flex-direction:column; gap:18px;">
+      <div id="freeToolsGrid" style="display:flex; flex-direction:column; gap:18px;">
         <!-- Compress Image to Exact KB / MB -->
-        <div class="card">
+        <div class="card" data-tool-card="compress-image">
           <strong style="font-size:1.05rem;">Compress Image to Exact Size (KB / MB)</strong>
           <div style="font-size:0.85rem; color:var(--muted); margin-bottom:10px;">Resize photos &amp; signatures under 20KB, 50KB, 100KB, 300KB, or any custom size (great for government job applications, visas, passports &amp; college forms).</div>
           <input id="compImgFile" type="file" accept="image/*" />
@@ -710,7 +805,7 @@
         </div>
 
         <!-- Split PDF -->
-        <div class="card">
+        <div class="card" data-tool-card="split-pdf">
           <strong style="font-size:1.05rem;">Split PDF by Page Range</strong>
           <div style="font-size:0.85rem; color:var(--muted); margin-bottom:10px;">Extract any range of pages from a large PDF.</div>
           <input id="splitFile" type="file" accept=".pdf" />
@@ -728,7 +823,7 @@
         </div>
 
         <!-- Merge PDFs -->
-        <div class="card">
+        <div class="card" data-tool-card="merge-pdf">
           <strong style="font-size:1.05rem;">Merge Multiple PDFs</strong>
           <div style="font-size:0.85rem; color:var(--muted); margin-bottom:10px;">Select 2 or more PDFs to combine into one file.</div>
           <input id="mergeFiles" type="file" accept=".pdf" multiple />
@@ -736,15 +831,15 @@
         </div>
 
         <!-- Compress PDF -->
-        <div class="card">
+        <div class="card" data-tool-card="compress-pdf">
           <strong style="font-size:1.05rem;">Compress PDF</strong>
-          <div style="font-size:0.85rem; color:var(--muted); margin-bottom:10px;">Reduce PDF file size cleanly for sharing.</div>
+          <div style="font-size:0.85rem; color:var(--muted); margin-bottom:10px;">Reduce PDF file size cleanly for portals, WhatsApp, and email.</div>
           <input id="compressFile" type="file" accept=".pdf" />
           <button class="btn-primary" onclick="runCompressPdf(this)">Compress &amp; Download PDF</button>
         </div>
 
         <!-- Image to PDF -->
-        <div class="card">
+        <div class="card" data-tool-card="image-to-pdf">
           <strong style="font-size:1.05rem;">Image to PDF</strong>
           <div style="font-size:0.85rem; color:var(--muted); margin-bottom:10px;">Combine 1 or more PNG/JPG/WebP images into a single PDF.</div>
           <input id="img2pdfFiles" type="file" accept="image/*" multiple />
@@ -752,7 +847,7 @@
         </div>
 
         <!-- PDF to JPG -->
-        <div class="card">
+        <div class="card" data-tool-card="pdf-to-jpg">
           <strong style="font-size:1.05rem;">PDF to JPG</strong>
           <div style="font-size:0.85rem; color:var(--muted); margin-bottom:10px;">Export every page of a PDF as high-quality JPG images (ZIP).</div>
           <input id="pdf2jpgFile" type="file" accept=".pdf" />
@@ -760,7 +855,7 @@
         </div>
 
         <!-- Text to PDF -->
-        <div class="card">
+        <div class="card" data-tool-card="text-to-pdf">
           <strong style="font-size:1.05rem;">Text to PDF</strong>
           <div style="font-size:0.85rem; color:var(--muted); margin-bottom:10px;">Turn plain text (in any language or script) into a clean Unicode PDF.</div>
           <input id="txt2pdfTitle" type="text" placeholder="Document Title" value="Document" />
@@ -769,7 +864,7 @@
         </div>
 
         <!-- HTML to PDF -->
-        <div class="card">
+        <div class="card" data-tool-card="html-to-pdf">
           <strong style="font-size:1.05rem;">HTML to PDF</strong>
           <div style="font-size:0.85rem; color:var(--muted); margin-bottom:10px;">Paste HTML code or upload an .html file to convert to PDF.</div>
           <input id="html2pdfFile" type="file" accept=".html,.htm" />
@@ -777,27 +872,17 @@
           <button class="btn-primary" onclick="runHtmlToPdf(this)">Convert HTML to PDF</button>
         </div>
       </div>
-
-      <!-- Dedicated Google AdSense Slot (Bottom of Free Tools Only) -->
-      <div class="ad-slot" id="ad-free-bottom">
-        <!-- Paste your Google AdSense <ins class="adsbygoogle"> unit here -->
-        <span>Advertisement Space (Free Tools)</span>
-      </div>
     </div>
 
     <!-- AI Converters Section (Paid AI Tools) -->
     <div id="aiSection" style="display:none;">
-      <div class="hero">
-        <h1>AI Document Converters</h1>
-        <p>Convert bank statements &amp; tables to Excel, or batch-convert 20–50 book photos into a single Word/Text file.</p>
-      </div>
-
-      <div style="display:flex; flex-direction:column; gap:18px;">
+      <div id="aiConvertersGrid" style="display:flex; flex-direction:column; gap:18px;">
         <!-- PDF / Bank Statement to Excel -->
-        <div class="card">
-          <strong style="font-size:1.05rem;">PDF / Bank Statement → Excel (.xlsx / .csv)</strong>
-          <div style="font-size:0.85rem; color:var(--muted); margin-bottom:10px;">Extract transactions, invoices, and tables cleanly into Excel or CSV.</div>
+        <div class="card" data-tool-card="bank-excel">
+          <strong style="font-size:1.05rem;">Bank Statement / PDF → Excel (.xlsx / Tally CSV)</strong>
+          <div style="font-size:0.85rem; color:var(--muted); margin-bottom:10px;">Extract SBI, HDFC, ICICI, Axis, Kotak &amp; global bank statements into Tally / CA-ready Excel (.xlsx) or CSV. For password-protected PDFs, unlock via Print → Save as PDF first.</div>
           <input id="excelFile" type="file" accept=".pdf" onchange="updateExcelPrice()" />
+          <div class="trust-strip">🔒 HTTPS Encrypted • Auto-Deleted • No AI Training • PhonePe Verified</div>
           <div class="row-2">
             <div>
               <label for="excelFormat">Output Format</label>
@@ -884,17 +969,13 @@
 
     <!-- PDF to Video Section (100% Free, In-Browser) -->
     <div id="videoSection" style="display:none;">
-      <div class="hero">
-        <h1>PDF to Video</h1>
-        <p>Turn any PDF into animated slide videos with copyright-free music — 100% free, runs locally in your browser.</p>
-      </div>
-
       <div class="card">
         <div class="dropzone" style="padding:20px;">
           <input id="vidPdfFile" type="file" accept=".pdf" onchange="loadSlidesFromPdf(null)" />
           <div class="dropzone-title">Drop your PDF here or click to load slides</div>
           <div class="dropzone-sub">Extracts up to 20 clean slides automatically (100% Free)</div>
         </div>
+        <div class="trust-strip">🔒 100% In-Browser Rendering • Works Offline • Auto-Deleted • No Watermark</div>
         <div id="vidPdfStatus" class="file-pill"></div>
 
         <div style="margin-top:12px;">
@@ -957,7 +1038,7 @@
         <div id="vidResultWrap" style="display:none; margin-top:18px; text-align:center;">
           <video id="vidPlayer" controls style="max-width:100%; max-height:420px; border-radius:12px; border:1px solid var(--border);"></video>
           <div class="actions" style="justify-content:center; margin-top:12px;">
-            <a id="vidDownloadLink" download="ultrasizepdf_video.mp4"><button class="btn-primary" style="width:auto; margin:0; padding:10px 22px;">Download Clip</button></a>
+            <button type="button" class="btn-primary" style="width:auto; margin:0; padding:10px 22px;" onclick="downloadGeneratedClip()">Download Clip</button>
             <button type="button" class="btn-secondary" onclick="addCurrentClipToTimeline()">+ Add Clip to Timeline</button>
           </div>
         </div>
@@ -1013,45 +1094,83 @@
         <div id="timelineExportWrap" style="display:none; margin-top:16px; text-align:center;">
           <video id="timelinePlayer" controls style="max-width:100%; max-height:420px; border-radius:12px; border:1px solid var(--border);"></video>
           <div style="margin-top:10px;">
-            <a id="timelineDownloadLink" download="ultrasizepdf_timeline.mp4"><button class="btn-primary" style="width:auto; margin:0; padding:10px 22px;">Download Combined Video</button></a>
+            <button type="button" class="btn-primary" style="width:auto; margin:0; padding:10px 22px;" onclick="downloadTimelineClip()">Download Combined Video</button>
           </div>
         </div>
       </div>
-
-      <div class="ad-slot" id="ad-video-bottom">
-        <span>Advertisement Space (Free Tools)</span>
-      </div>
     </div>
 
+    <!--SEO_BELOW_FOLD-->
+
     <footer>
-      <div class="seo-links">
-        <a href="/pdf-to-telugu">PDF to Telugu</a>
-        <a href="/hindi-pdf-to-telugu">Hindi PDF to Telugu</a>
-        <a href="/sanskrit-pdf-to-telugu">Sanskrit PDF to Telugu</a>
-        <a href="/pdf-to-hindi">PDF to Hindi</a>
-        <a href="/pdf-to-tamil">PDF to Tamil</a>
-        <a href="/pdf-to-kannada">PDF to Kannada</a>
-        <a href="/pdf-to-malayalam">PDF to Malayalam</a>
-        <a href="/image-to-text">Image to Text</a>
-        <a href="/pdf-to-excel">PDF to Excel</a>
-        <a href="/bank-statement-to-excel">Bank Statement to Excel</a>
-        <a href="/split-pdf">Split PDF</a>
-        <a href="/merge-pdf">Merge PDF</a>
-        <a href="/compress-pdf">Compress PDF</a>
-        <a href="/compress-image">Compress Image (KB/MB)</a>
-        <a href="/compress-image-to-50kb">Compress Image to 50KB</a>
-        <a href="/compress-image-to-100kb">Compress Image to 100KB</a>
-        <a href="/pdf-to-video">PDF to Video</a>
+      <div class="footer-grid">
+        <div class="footer-col">
+          <h3>PDF Translators</h3>
+          <a href="/">Large PDF Translator</a>
+          <a href="/translate-large-pdf">Translate Large PDF (&gt;10MB)</a>
+          <a href="/translate-scanned-pdf">Translate Scanned PDF</a>
+          <a href="/bilingual-pdf-translator">Bilingual PDF Translator</a>
+          <a href="/pdf-to-telugu">PDF to Telugu</a>
+          <a href="/hindi-pdf-to-telugu">Hindi PDF to Telugu</a>
+          <a href="/sanskrit-pdf-to-telugu">Sanskrit PDF to Telugu</a>
+          <a href="/pdf-to-hindi">PDF to Hindi</a>
+          <a href="/pdf-to-tamil">PDF to Tamil</a>
+          <a href="/pdf-to-kannada">PDF to Kannada</a>
+          <a href="/pdf-to-malayalam">PDF to Malayalam</a>
+          <a href="/pdf-to-marathi">PDF to Marathi</a>
+          <a href="/pdf-to-bengali">PDF to Bengali</a>
+          <a href="/pdf-to-gujarati">PDF to Gujarati</a>
+        </div>
+        <div class="footer-col">
+          <h3>More Translators &amp; AI</h3>
+          <a href="/english-pdf-to-hindi">English PDF to Hindi</a>
+          <a href="/hindi-pdf-to-english">Hindi PDF to English</a>
+          <a href="/english-pdf-to-telugu">English PDF to Telugu</a>
+          <a href="/telugu-pdf-to-english">Telugu PDF to English</a>
+          <a href="/tamil-pdf-to-english">Tamil PDF to English</a>
+          <a href="/sanskrit-pdf-to-english">Sanskrit PDF to English</a>
+          <a href="/sanskrit-pdf-to-hindi">Sanskrit PDF to Hindi</a>
+          <a href="/image-to-text">Image to Text (OCR)</a>
+          <a href="/pdf-to-excel">PDF to Excel (.xlsx)</a>
+          <a href="/bank-statement-to-excel">Bank Statement to Excel</a>
+          <a href="/sbi-bank-statement-to-excel">SBI Statement to Excel</a>
+          <a href="/hdfc-bank-statement-to-excel">HDFC Statement to Excel</a>
+          <a href="/icici-bank-statement-to-excel">ICICI Statement to Excel</a>
+          <a href="/axis-bank-statement-to-excel">Axis Statement to Excel</a>
+          <a href="/kotak-bank-statement-to-excel">Kotak Statement to Excel</a>
+          <a href="/canara-bank-statement-to-excel">Canara Statement to Excel</a>
+        </div>
+        <div class="footer-col">
+          <h3>Free PDF &amp; Image Tools</h3>
+          <a href="/compress-image">Compress Image (KB / MB)</a>
+          <a href="/compress-image-to-20kb">Compress Image to 20KB</a>
+          <a href="/compress-image-to-50kb">Compress Image to 50KB</a>
+          <a href="/compress-image-to-100kb">Compress Image to 100KB</a>
+          <a href="/compress-image-to-200kb">Compress Image to 200KB</a>
+          <a href="/compress-pdf">Compress Large PDF</a>
+          <a href="/compress-pdf-to-100kb">Compress PDF to 100KB</a>
+          <a href="/compress-pdf-to-200kb">Compress PDF to 200KB</a>
+          <a href="/compress-pdf-to-1mb">Compress PDF to 1MB</a>
+          <a href="/split-pdf">Split PDF by Pages</a>
+          <a href="/merge-pdf">Merge Multiple PDFs</a>
+          <a href="/image-to-pdf">Image to PDF Free</a>
+          <a href="/pdf-to-jpg">PDF to JPG (ZIP)</a>
+          <a href="/pdf-to-video">PDF to Video Maker</a>
+          <a href="/text-to-video">Text to Video Maker</a>
+        </div>
+        <div class="footer-col">
+          <h3>Company &amp; Policies</h3>
+          <a href="/about">About Us</a>
+          <a href="/contact">Contact Us</a>
+          <a href="/privacy">Privacy Policy</a>
+          <a href="/terms">Terms &amp; Refund Policy</a>
+          <a href="/sitemap.xml">XML Sitemap</a>
+          <a href="/llms.txt">LLMs.txt</a>
+        </div>
       </div>
-      <div style="margin-top:16px;">
-        <a href="/about">About Us</a>
-        <a href="/contact">Contact Us</a>
-        <a href="/privacy">Privacy Policy</a>
-        <a href="/terms">Terms &amp; Refund Policy</a>
-      </div>
-      <div style="margin-top:8px;">© 2026 UltraSizePDF (ultrasizepdf.com) · Owned &amp; operated by <strong>Uday Kumar Chakradharamahanty</strong> (<strong>OneSideLabs</strong> · UDYAM-TS-20-0219018)</div>
+      <div class="footer-bottom">© 2026 UltraSizePDF (ultrasizepdf.com) · Owned &amp; operated by <strong>Uday Kumar Chakradharamahanty</strong> (<strong>OneSideLabs</strong> · UDYAM-TS-20-0219018)</div>
     </footer>
-  </div>
+  </main>
 
   <script>
     window.__SEO_INIT__ = {};
@@ -1221,16 +1340,12 @@
       if (sel) sel.value = activeCurrencyCode;
 
       const heroSub = document.getElementById('heroSubtitle');
-      if (heroSub) {
+      if (heroSub && (!window.__SEO_INIT__ || !window.__SEO_INIT__.path || window.__SEO_INIT__.path === '/')) {
         heroSub.textContent = `Convert any 100 to 1,000+ page PDF — scanned books, photos, or digital documents — into 100+ languages, starting at ${formatMoney(37)}.`;
       }
       const featPricing = document.getElementById('featPricingNote');
       if (featPricing) {
         featPricing.textContent = `Pay per PDF via ${c.methods} — ${formatMoney(37)} minimum up to 100 pages, ${formatUnitRate(0.37)}/page after.`;
-      }
-      const imgHero = document.getElementById('imgHeroSubtitle');
-      if (imgHero) {
-        imgHero.textContent = `Extract or translate text from book pages & screenshots in 100+ languages — ${formatMoney(4)} minimum (up to 10 images), ${formatUnitRate(0.40)}/image after.`;
       }
       const imgDrop = document.getElementById('imgDropSub');
       if (imgDrop) {
@@ -1423,6 +1538,23 @@
     populateLanguageSelect('imgTargetLang', true);
     populateLanguageSelect('batchImgLang', false);
 
+    function navSwitchTab(event, tab) {
+      if (event && (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)) return true;
+      const curTab = (window.__SEO_INIT__ && window.__SEO_INIT__.tab) || 'pdf';
+      if (tab === curTab) {
+        if (event) event.preventDefault();
+        switchTab(tab);
+        return false;
+      }
+      // Let browser navigate to the real SEO route so H1, FAQs, and canonical update cleanly
+      return true;
+    }
+
+    function openJobDownload(fmt) {
+      if (!currentJobId) return;
+      window.open(`/api/jobs/${currentJobId}/download/${fmt}`, '_blank', 'noopener');
+    }
+
     function switchTab(tab) {
       document.getElementById('pdfSection').style.display = tab === 'pdf' ? 'block' : 'none';
       document.getElementById('imgSection').style.display = tab === 'img' ? 'block' : 'none';
@@ -1606,10 +1738,6 @@
       if (job.output_pdf) {
         waitBox.style.display = 'none';
         document.getElementById('downloadLinks').style.display = 'flex';
-        document.getElementById('dlPdf').href = `/api/jobs/${job.job_id}/download/pdf`;
-        document.getElementById('dlDocx').href = `/api/jobs/${job.job_id}/download/docx`;
-        document.getElementById('dlTxt').href = `/api/jobs/${job.job_id}/download/txt`;
-        document.getElementById('dlMd').href = `/api/jobs/${job.job_id}/download/md`;
       } else if (isRunning) {
         document.getElementById('downloadLinks').style.display = 'none';
         waitBox.style.display = 'block';
@@ -1675,16 +1803,21 @@
     }
 
     function previewSelectedImage(input) {
-      const img = document.getElementById('imgPreview');
+      const wrap = document.getElementById('imgPreviewWrap');
       const pill = document.getElementById('imgFilePill');
       if (input.files && input.files.length > 0) {
         pill.style.display = 'block';
         pill.textContent = `✓ ${input.files.length} image(s) selected`;
-        img.src = URL.createObjectURL(input.files[0]);
+        wrap.innerHTML = '';
+        const img = document.createElement('img');
+        img.className = 'img-preview';
         img.style.display = 'block';
+        img.alt = 'Selected image preview';
+        img.src = URL.createObjectURL(input.files[0]);
+        wrap.appendChild(img);
       } else {
         pill.style.display = 'none';
-        img.style.display = 'none';
+        wrap.innerHTML = '';
       }
       updateImagePriceEstimate();
     }
@@ -1910,6 +2043,24 @@
         updateBatchImgPrice();
       }
     }
+    let lastTimelineExport = null;
+
+    function downloadGeneratedClip() {
+      if (!lastGeneratedClip) return;
+      const a = document.createElement('a');
+      a.href = lastGeneratedClip.url;
+      a.download = lastGeneratedClip.filename || 'ultrasizepdf_clip.mp4';
+      a.click();
+    }
+
+    function downloadTimelineClip() {
+      if (!lastTimelineExport) return;
+      const a = document.createElement('a');
+      a.href = lastTimelineExport.url;
+      a.download = lastTimelineExport.filename || 'ultrasizepdf_timeline.mp4';
+      a.click();
+    }
+
     let lastGeneratedClip = null;
     const timelineClips = [];
     const MAX_TIMELINE_SECONDS = 600; // 10 minutes max
@@ -2285,6 +2436,7 @@
           name: slides[0].slice(0, 22) + (slides[0].length > 22 ? '…' : ''),
           blob,
           url,
+          filename: mimeType.includes('mp4') ? 'ultrasizepdf_clip.mp4' : 'ultrasizepdf_clip.webm',
           duration: durationSec,
           width: W,
           height: H
@@ -2292,8 +2444,6 @@
 
         document.getElementById('vidCanvasWrap').style.display = 'none';
         document.getElementById('vidPlayer').src = url;
-        document.getElementById('vidDownloadLink').href = url;
-        document.getElementById('vidDownloadLink').download = mimeType.includes('mp4') ? 'ultrasizepdf_clip.mp4' : 'ultrasizepdf_clip.webm';
         document.getElementById('vidResultWrap').style.display = 'block';
       });
     }
@@ -2504,9 +2654,11 @@
 
         const outBlob = new Blob(chunks, { type: mimeType });
         const outUrl = URL.createObjectURL(outBlob);
+        lastTimelineExport = {
+          url: outUrl,
+          filename: mimeType.includes('mp4') ? 'ultrasizepdf_timeline.mp4' : 'ultrasizepdf_timeline.webm'
+        };
         document.getElementById('timelinePlayer').src = outUrl;
-        document.getElementById('timelineDownloadLink').href = outUrl;
-        document.getElementById('timelineDownloadLink').download = mimeType.includes('mp4') ? 'ultrasizepdf_timeline.mp4' : 'ultrasizepdf_timeline.webm';
         document.getElementById('timelineExportWrap').style.display = 'block';
       });
     }
@@ -2554,8 +2706,28 @@
       }
     }
 
-    if (window.__SEO_INIT__ && window.__SEO_INIT__.tab) {
-      switchTab(window.__SEO_INIT__.tab);
+    if (window.__SEO_INIT__) {
+      if (window.__SEO_INIT__.tab) switchTab(window.__SEO_INIT__.tab);
+      if (window.__SEO_INIT__.style) {
+        const st = document.getElementById('style');
+        if (st) st.value = window.__SEO_INIT__.style;
+      }
+      if (window.__SEO_INIT__.presetKb) {
+        setCompImgPreset(window.__SEO_INIT__.presetKb, 'KB');
+      }
+      if (window.__SEO_INIT__.toolCard) {
+        if (window.__SEO_INIT__.toolCard === 'manual-video-text') {
+          const wrap = document.getElementById('manualVidTextWrap');
+          const btn = document.getElementById('toggleManualTextBtn');
+          if (wrap) wrap.style.display = 'block';
+          if (btn) btn.textContent = '− Hide Manual Text';
+        } else {
+          const card = document.querySelector(`[data-tool-card="${window.__SEO_INIT__.toolCard}"]`);
+          if (card && card.parentElement) {
+            card.parentElement.prepend(card);
+          }
+        }
+      }
     }
     initGeoAndLocale();
 

@@ -20,6 +20,16 @@ from pydantic import BaseModel
 from pypdf import PdfReader, PdfWriter
 
 from pages import router as pages_router
+from seo_pages import (
+    INDEXNOW_KEY,
+    LASTMOD,
+    SEO_PAGES,
+    SITE_URL,
+    build_json_ld,
+    build_llms_txt,
+    get_page_config,
+    render_below_fold_html,
+)
 from payments import (
     calculate_price_inr,
     check_phonepe_status,
@@ -51,6 +61,20 @@ STATIC_DIR.mkdir(exist_ok=True)
 app = FastAPI(title="UltraSizePDF")
 app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 app.include_router(pages_router)
+
+_PUBLIC_HTML_PATHS = set(SEO_PAGES.keys()) | {"/about", "/contact", "/privacy", "/terms"}
+_SSR_CACHE_HEADER = "public, max-age=300, s-maxage=86400, stale-while-revalidate=604800"
+
+
+@app.middleware("http")
+async def cache_control_middleware(request: Request, call_next):
+    response = await call_next(request)
+    path = request.url.path
+    if path.startswith("/api/"):
+        response.headers["Cache-Control"] = "no-store"
+    elif request.method == "GET" and path in _PUBLIC_HTML_PATHS and response.status_code == 200:
+        response.headers["Cache-Control"] = _SSR_CACHE_HEADER
+    return response
 
 # In-memory job runner controls & simple per-IP rate limiter for AI abuse protection
 _stop_events: dict[str, threading.Event] = {}
@@ -117,53 +141,56 @@ class CreateJobRequest(BaseModel):
     api_key: Optional[str] = None
 
 
-SEO_ROUTES = {
-    "/pdf-to-telugu": ("Translate Scanned PDF to Telugu Online — UltraSizePDF", "Translate large scanned PDF books (100–1,000+ pages) into Telugu with clean Unicode PDF formatting.", "pdf", "Telugu"),
-    "/hindi-pdf-to-telugu": ("Hindi PDF to Telugu Translator Online — UltraSizePDF", "Convert large scanned Hindi PDF books into clean Telugu PDFs starting at ₹30.", "pdf", "Telugu"),
-    "/sanskrit-pdf-to-telugu": ("Sanskrit PDF to Telugu Translator Online — UltraSizePDF", "Translate scanned Sanskrit shlokas and books into Telugu script and Telugu meaning.", "pdf", "Telugu"),
-    "/pdf-to-hindi": ("Translate Scanned PDF to Hindi Online — UltraSizePDF", "Translate large scanned PDF books (100–1,000+ pages) into Hindi with clean Devanagari PDF output.", "pdf", "Hindi"),
-    "/pdf-to-tamil": ("Translate Scanned PDF to Tamil Online — UltraSizePDF", "Translate large scanned PDF books into clean Unicode Tamil PDFs starting at ₹30.", "pdf", "Tamil"),
-    "/pdf-to-kannada": ("Translate Scanned PDF to Kannada Online — UltraSizePDF", "Translate large scanned PDF books into clean Unicode Kannada PDFs starting at ₹30.", "pdf", "Kannada"),
-    "/pdf-to-malayalam": ("Translate Scanned PDF to Malayalam Online — UltraSizePDF", "Translate large scanned PDF books into clean Unicode Malayalam PDFs starting at ₹30.", "pdf", "Malayalam"),
-    "/pdf-to-marathi": ("Translate Scanned PDF to Marathi Online — UltraSizePDF", "Translate large scanned PDF books into clean Marathi PDFs starting at ₹30.", "pdf", "Marathi"),
-    "/pdf-to-bengali": ("Translate Scanned PDF to Bengali Online — UltraSizePDF", "Translate large scanned PDF books into clean Bengali PDFs starting at ₹30.", "pdf", "Bengali"),
-    "/pdf-to-gujarati": ("Translate Scanned PDF to Gujarati Online — UltraSizePDF", "Translate large scanned PDF books into clean Gujarati PDFs starting at ₹30.", "pdf", "Gujarati"),
-    "/image-to-text": ("Image to Text (OCR) Online — All 22 Indian Languages | UltraSizePDF", "Extract or translate text from photos and screenshots in English and all 22 Indian languages.", "img", "English"),
-    "/pdf-to-excel": ("PDF to Excel (.xlsx / .csv) Converter — UltraSizePDF", "Extract tables and financial data from PDFs cleanly into Excel (.xlsx) or CSV.", "ai", "English"),
-    "/bank-statement-to-excel": ("Bank Statement PDF to Excel Converter — UltraSizePDF", "Convert scanned or digital bank statement PDFs into clean Excel (.xlsx) and CSV spreadsheets.", "ai", "English"),
-    "/split-pdf": ("Free Split Large PDF Online — UltraSizePDF", "Split large 500+ page PDFs by page range for free with no signup.", "tools", "English"),
-    "/merge-pdf": ("Free Merge PDF Files Online — UltraSizePDF", "Combine multiple PDF files into one document for free with no signup.", "tools", "English"),
-    "/compress-pdf": ("Free Compress Large PDF Online — UltraSizePDF", "Reduce large PDF file size cleanly for sharing on WhatsApp and email — 100% free.", "tools", "English"),
-    "/image-to-pdf": ("Free Image to PDF Converter Online — UltraSizePDF", "Combine PNG, JPG, and WebP images into a single PDF for free.", "tools", "English"),
-    "/pdf-to-jpg": ("Free PDF to JPG Converter Online — UltraSizePDF", "Convert every page of a PDF into high-quality JPG images (ZIP) for free.", "tools", "English"),
-    "/compress-image": ("Free Compress Image to Exact KB / MB Online (20KB, 50KB, 100KB, 300KB) — UltraSizePDF", "Compress JPG, PNG, and WebP images under 20KB, 50KB, 100KB, 200KB, 300KB or any custom size for government exams, SSC, UPSC, and college forms — 100% free.", "tools", "English"),
-    "/compress-image-to-50kb": ("Compress Image to 50KB Online Free (Passport Photo / Govt Forms) — UltraSizePDF", "Shrink passport photos and documents under 50KB instantly for SSC, UPSC, IBPS, and college applications.", "tools", "English"),
-    "/compress-image-to-100kb": ("Compress Image to 100KB Online Free — UltraSizePDF", "Reduce image size under 100KB without losing clarity for online forms and job applications.", "tools", "English"),
-    "/compress-image-to-200kb": ("Compress Image to 200KB Online Free — UltraSizePDF", "Compress photos and scanned documents under 200KB cleanly for free.", "tools", "English"),
-    "/pdf-to-video": ("Free PDF to Video Maker Online (Reels, Shorts & Slides) — UltraSizePDF", "Convert any PDF into animated slide videos with copyright-free music and a local offline timeline editor — 100% free on UltraSizePDF.", "video", "English"),
-    "/text-to-video": ("Free PDF & Text to Video Maker Online — UltraSizePDF", "Turn PDFs or text into animated slide videos for YouTube Shorts, Instagram Reels, and WhatsApp Status — 100% free.", "video", "English"),
-}
-
-
 def _render_seo_index(path: str) -> HTMLResponse:
     index_file = STATIC_DIR / "index.html"
     if not index_file.exists():
         return HTMLResponse("<h1>UI not found</h1>", status_code=500)
     html_text = index_file.read_text(encoding="utf-8")
-    if path in SEO_ROUTES:
-        title, desc, default_tab, default_lang = SEO_ROUTES[path]
-        html_text = html_text.replace(
-            "<title>UltraSizePDF — Translate Large Scanned PDF Books (100–1,000+ Pages) &amp; Image to Text</title>",
-            f"<title>{title}</title>",
-        )
-        html_text = html_text.replace(
-            '<link rel="canonical" href="https://ultrasizepdf.com/" />',
-            f'<link rel="canonical" href="https://ultrasizepdf.com{path}" />',
-        )
-        html_text = html_text.replace(
-            "window.__SEO_INIT__ = {};",
-            f'window.__SEO_INIT__ = {{"tab": "{default_tab}", "lang": "{default_lang}"}};',
-        )
+    page = get_page_config(path)
+    canonical = f"{SITE_URL}{page['path']}" if page["path"] != "/" else f"{SITE_URL}/"
+    og_image = f"{SITE_URL}/static/og-image.png"
+    t_esc = html_lib.escape(page["title"])
+    d_esc = html_lib.escape(page["description"])
+    json_ld = build_json_ld(page)
+
+    head_block = f"""<title>{t_esc}</title>
+  <meta name="description" content="{d_esc}" />
+  <link rel="canonical" href="{canonical}" />
+  <meta name="robots" content="index, follow" />
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="/static/favicon-32x32.png" sizes="32x32" type="image/png" />
+  <link rel="apple-touch-icon" href="/static/apple-touch-icon.png" />
+  <meta property="og:site_name" content="UltraSizePDF" />
+  <meta property="og:title" content="{t_esc}" />
+  <meta property="og:description" content="{d_esc}" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="{canonical}" />
+  <meta property="og:image" content="{og_image}" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="{t_esc}" />
+  <meta name="twitter:description" content="{d_esc}" />
+  <meta name="twitter:image" content="{og_image}" />
+  <script type="application/ld+json">{json_ld}</script>"""
+
+    seo_init = {
+        "path": page["path"],
+        "tab": page["tab"],
+        "lang": page.get("default_lang"),
+        "style": page.get("default_style", "direct"),
+        "toolCard": page.get("tool_card"),
+        "presetKb": page.get("preset_kb"),
+    }
+
+    html_text = html_text.replace("<!--SEO_HEAD-->", head_block)
+    html_text = html_text.replace("<!--SEO_H1-->", html_lib.escape(page["h1"]))
+    html_text = html_text.replace("<!--SEO_SUBTITLE-->", html_lib.escape(page["subtitle"]))
+    html_text = html_text.replace("<!--SEO_BELOW_FOLD-->", render_below_fold_html(page))
+    html_text = html_text.replace(
+        "window.__SEO_INIT__ = {};",
+        f"window.__SEO_INIT__ = {json.dumps(seo_init, ensure_ascii=False)};",
+    )
     return HTMLResponse(html_text)
 
 
@@ -172,7 +199,9 @@ def index():
     return _render_seo_index("/")
 
 
-for _seo_path in SEO_ROUTES:
+for _seo_path in SEO_PAGES:
+    if _seo_path == "/":
+        continue
     def _make_handler(p: str):
         def _handler():
             return _render_seo_index(p)
@@ -182,7 +211,17 @@ for _seo_path in SEO_ROUTES:
 
 @app.get("/robots.txt", response_class=PlainTextResponse)
 def robots_txt():
-    return "User-agent: *\nAllow: /\nSitemap: https://ultrasizepdf.com/sitemap.xml\n"
+    return f"User-agent: *\nAllow: /\nSitemap: {SITE_URL}/sitemap.xml\n"
+
+
+@app.get("/llms.txt", response_class=PlainTextResponse)
+def llms_txt():
+    return build_llms_txt()
+
+
+@app.get(f"/{INDEXNOW_KEY}.txt", response_class=PlainTextResponse)
+def indexnow_key_txt():
+    return INDEXNOW_KEY
 
 
 @app.get("/sw.js")
@@ -195,9 +234,10 @@ def service_worker():
 
 @app.get("/sitemap.xml")
 def sitemap_xml():
-    urls = ["/", "/about", "/contact", "/privacy", "/terms"] + list(SEO_ROUTES.keys())
+    urls = list(SEO_PAGES.keys()) + ["/about", "/contact", "/privacy", "/terms"]
     items = "\n".join(
-        f"  <url><loc>https://ultrasizepdf.com{u}</loc></url>" for u in urls
+        f"  <url><loc>{SITE_URL}{u if u != '/' else '/'}</loc><lastmod>{LASTMOD}</lastmod></url>"
+        for u in urls
     )
     xml = f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{items}\n</urlset>\n'
     return Response(content=xml, media_type="application/xml")
