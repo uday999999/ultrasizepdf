@@ -493,6 +493,14 @@ class RunJobRequest(BaseModel):
     api_key: Optional[str] = None
 
 
+def _public_base_url(request: Request) -> str:
+    proto = (request.headers.get("x-forwarded-proto") or request.url.scheme or "https").split(",")[0].strip()
+    host = (request.headers.get("x-forwarded-host") or request.headers.get("host") or request.url.netloc).split(",")[0].strip()
+    if "ultrasizepdf.com" in host:
+        proto = "https"
+    return f"{proto}://{host}".rstrip("/")
+
+
 @app.post("/api/jobs/{job_id}/pay")
 def init_phonepe_payment(job_id: str, request: Request):
     state = _load_job(job_id)
@@ -500,7 +508,7 @@ def init_phonepe_payment(job_id: str, request: Request):
         return {"payment_required": False, "job_id": job_id}
 
     merchant_order_id = f"USP_{job_id}_{uuid.uuid4().hex[:6].upper()}"
-    base = str(request.base_url).rstrip("/")
+    base = _public_base_url(request)
     redirect_url = f"{base}/payment/callback?job_id={job_id}"
     try:
         resp = create_phonepe_payment(
@@ -522,7 +530,10 @@ def init_phonepe_payment(job_id: str, request: Request):
 
 @app.get("/payment/callback")
 def phonepe_callback(job_id: str):
-    state = _load_job(job_id)
+    try:
+        state = _load_job(job_id)
+    except HTTPException:
+        return RedirectResponse(url=f"/?job_id={job_id}&payment=server_restarted")
     order_id = state.get("merchant_order_id")
     if not order_id:
         return RedirectResponse(url=f"/?job_id={job_id}&payment=missing")
@@ -651,7 +662,7 @@ async def create_ai_order(
         return {"payment_required": False, "order_id": order_id, "amount_inr": amount_inr}
 
     merchant_order_id = f"USPAI_{order_id}_{uuid.uuid4().hex[:6].upper()}"
-    base = str(request.base_url).rstrip("/")
+    base = _public_base_url(request)
     redirect_url = f"{base}/payment/ai-callback?order_id={order_id}"
     try:
         resp = create_phonepe_payment(
@@ -675,7 +686,10 @@ async def create_ai_order(
 @app.get("/payment/ai-callback")
 def phonepe_ai_callback(order_id: str):
     order_key = f"ai_{order_id}"
-    state = _load_job(order_key)
+    try:
+        state = _load_job(order_key)
+    except HTTPException:
+        return RedirectResponse(url=f"/image-to-text?ai_order={order_id}&payment=server_restarted")
     target_path = "/image-to-text" if state.get("kind") == "image_ocr" else "/bank-statement-to-excel"
     merchant_order_id = state.get("merchant_order_id")
     if not merchant_order_id:
