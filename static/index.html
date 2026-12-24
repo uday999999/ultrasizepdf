@@ -792,6 +792,7 @@
 
     <!-- Image to Text Section -->
     <div id="imgSection" style="display:none;">
+      <div id="imgPayBanner" class="file-pill" style="margin-top:0; margin-bottom:14px; background:#eef2ff; border-color:#c7d2fe; color:#312e81; font-weight:600;"></div>
       <div class="card">
         <div class="dropzone">
           <input id="imgFile" type="file" accept="image/*" multiple onchange="previewSelectedImage(this)" />
@@ -974,6 +975,7 @@
 
     <!-- AI Converters Section (Paid AI Tools) -->
     <div id="aiSection" style="display:none;">
+      <div id="aiPayBanner" class="file-pill" style="margin-top:0; margin-bottom:14px; background:#eef2ff; border-color:#c7d2fe; color:#312e81; font-weight:600;"></div>
       <div id="aiConvertersGrid" style="display:flex; flex-direction:column; gap:18px;">
         <!-- PDF / Bank Statement to Excel -->
         <div class="card" data-tool-card="bank-excel">
@@ -1970,9 +1972,23 @@
     async function executePaidAiOrder(orderId, hintKind) {
       const isImg = hintKind === 'image_ocr' || window.location.pathname === '/image-to-text';
       if (isImg) {
+        const banner = document.getElementById('imgPayBanner');
+        const btn = document.getElementById('imgRunBtn');
         const wrap = document.getElementById('imgResultWrap');
         const status = document.getElementById('imgStatus');
         const output = document.getElementById('imgOutput');
+        if (banner) {
+          banner.style.display = 'block';
+          banner.style.background = '#eef2ff';
+          banner.style.borderColor = '#c7d2fe';
+          banner.style.color = '#312e81';
+          banner.innerHTML = '<span class="spinner" style="border-color:rgba(79,70,229,0.25);border-top-color:#4f46e5;"></span><strong>Payment Verified!</strong> Extracting text from your image(s)… please wait (5–15 seconds).';
+          banner.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        if (btn) {
+          btn.disabled = true;
+          btn.innerHTML = '<span class="spinner"></span>Payment verified — extracting text… please wait';
+        }
         wrap.style.display = 'block';
         status.textContent = 'Payment verified! Extracting text… please wait';
         output.value = '';
@@ -1980,16 +1996,46 @@
         const data = await res.json().catch(() => ({}));
         if (!res.ok) {
           status.textContent = 'Error: ' + (data.detail || 'Extraction failed');
+          if (banner) {
+            banner.style.background = '#fef2f2';
+            banner.style.borderColor = '#fecaca';
+            banner.style.color = '#991b1b';
+            banner.textContent = 'Error: ' + (data.detail || 'Extraction failed');
+          }
+          updateImagePriceEstimate();
           return;
         }
         output.value = data.text || '';
         status.textContent = `Done! Processed ${data.count || 1} image(s).`;
+        if (banner) {
+          banner.style.background = '#f0fdf4';
+          banner.style.borderColor = '#bbf7d0';
+          banner.style.color = '#166534';
+          banner.textContent = `✓ Payment verified & extraction complete (${data.count || 1} image(s))! Your text is ready below.`;
+        }
+        wrap.scrollIntoView({ behavior: 'smooth', block: 'center' });
         updateImagePriceEstimate();
         return;
+      }
+
+      const aiBanner = document.getElementById('aiPayBanner');
+      if (aiBanner) {
+        aiBanner.style.display = 'block';
+        aiBanner.style.background = '#eef2ff';
+        aiBanner.style.borderColor = '#c7d2fe';
+        aiBanner.style.color = '#312e81';
+        aiBanner.innerHTML = '<span class="spinner" style="border-color:rgba(79,70,229,0.25);border-top-color:#4f46e5;"></span><strong>Payment Verified!</strong> Processing your file… your download will start automatically, please wait.';
+        aiBanner.scrollIntoView({ behavior: 'smooth', block: 'center' });
       }
       const res = await fetch(`/api/ai/orders/${orderId}/execute`, { method: 'POST' });
       if (!res.ok) {
         const err = await res.json().catch(() => ({}));
+        if (aiBanner) {
+          aiBanner.style.background = '#fef2f2';
+          aiBanner.style.borderColor = '#fecaca';
+          aiBanner.style.color = '#991b1b';
+          aiBanner.textContent = 'Error: ' + (err.detail || 'Conversion failed');
+        }
         alert(err.detail || 'Conversion failed');
         return;
       }
@@ -2001,6 +2047,12 @@
       a.href = URL.createObjectURL(blob);
       a.download = fname;
       a.click();
+      if (aiBanner) {
+        aiBanner.style.background = '#f0fdf4';
+        aiBanner.style.borderColor = '#bbf7d0';
+        aiBanner.style.color = '#166534';
+        aiBanner.textContent = `✓ Payment verified & conversion complete! Downloaded ${fname}.`;
+      }
     }
 
     async function copyImgText() {
