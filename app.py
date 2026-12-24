@@ -829,26 +829,43 @@ async def tool_compress_image(
 
 
 @app.post("/api/tools/pdf-extract-text")
-async def tool_pdf_extract_text(file: UploadFile = File(...), max_slides: int = Form(20)):
+def tool_pdf_extract_text(file: UploadFile = File(...), max_slides: int = Form(20)):
+    import pypdfium2 as pdfium
+
     tmp_in = UPLOADS_DIR / f"p2v_in_{uuid.uuid4().hex[:8]}.pdf"
     with open(tmp_in, "wb") as f:
         shutil.copyfileobj(file.file, f)
     try:
-        reader = PdfReader(str(tmp_in))
+        limit = max(1, min(max_slides, 30))
         slides = []
-        for page in reader.pages[: max(1, min(max_slides, 30))]:
-            txt = (page.extract_text() or "").strip()
+
+        # Use C++ PDFium (pypdfium2) — ~100x faster and handles Indic/CID fonts without hanging
+        pdf = pdfium.PdfDocument(str(tmp_in))
+        num_pages = min(len(pdf), limit)
+        for i in range(num_pages):
+            page = pdf[i]
+            textpage = page.get_textpage()
+            txt = (textpage.get_text_range() or "").strip()
+            textpage.close()
+            page.close()
             if not txt:
                 continue
-            for para in [p.strip() for p in txt.split("\n\n") if p.strip()]:
+            chunks = [p.strip() for p in txt.replace("\r\n", "\n").split("\n\n") if p.strip()]
+            if not chunks:
+                chunks = [ln.strip() for ln in txt.splitlines() if ln.strip()]
+            for para in chunks:
                 clean = " ".join(para.split())
+                if len(clean) < 4:
+                    continue
                 if len(clean) > 160:
                     clean = clean[:157].rsplit(" ", 1)[0] + "..."
                 slides.append(clean)
-                if len(slides) >= max_slides:
+                if len(slides) >= limit:
                     break
-            if len(slides) >= max_slides:
+            if len(slides) >= limit:
                 break
+        pdf.close()
+
         if not slides:
             raise HTTPException(
                 status_code=400,
@@ -859,6 +876,8 @@ async def tool_pdf_extract_text(file: UploadFile = File(...), max_slides: int = 
         raise
     except Exception as exc:
         raise HTTPException(status_code=400, detail=f"Could not read PDF text: {exc}")
+    finally:
+        tmp_in.unlink(missing_ok=True)
 
 
 @app.post("/api/ai/pdf-to-excel")
