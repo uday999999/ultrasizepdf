@@ -55,8 +55,8 @@ GUIDES: dict[str, dict] = {
                 "Cost Comparison: Pay-Per-Book vs Monthly Subscriptions",
                 "<div class=\"table-scroll\"><table class=\"seo-table\"><thead><tr><th>Tool</th><th>500-Page Scanned Book</th><th>10 MB Limit?</th><th>Subscription?</th></tr></thead><tbody>"
                 "<tr><td>Google Translate</td><td>Blocked (&gt;10 MB / scanned)</td><td>Yes (10 MB)</td><td>Free</td></tr>"
-                "<tr><td>DeepL Pro</td><td>No Indic languages, file caps</td><td>Yes (10–30 MB)</td><td>\$10–\$30/mo</td></tr>"
-                "<tr><td><strong>UltraSizePDF (Standard)</strong></td><td><strong>₹185 (~\$2.18) one-time</strong></td><td><strong>No</strong></td><td><strong>No subscription</strong></td></tr>"
+                "<tr><td>DeepL Pro</td><td>No Indic languages, file caps</td><td>Yes (10–30 MB)</td><td>$10–$30/mo</td></tr>"
+                "<tr><td><strong>UltraSizePDF (Standard)</strong></td><td><strong>₹185 (~$2.18) one-time</strong></td><td><strong>No</strong></td><td><strong>No subscription</strong></td></tr>"
                 "</tbody></table></div>",
             ),
         ],

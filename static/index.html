@@ -1936,35 +1936,71 @@
       const status = document.getElementById('imgStatus');
       const output = document.getElementById('imgOutput');
       btn.disabled = true;
-      btn.innerHTML = '<span class="spinner"></span>Extracting text… please wait';
-      wrap.style.display = 'block';
-      output.value = '';
+      btn.innerHTML = '<span class="spinner"></span>Preparing payment… please wait';
 
-      const results = [];
       try {
-        for (let i = 0; i < fileInput.files.length; i++) {
-          status.textContent = `Processing image ${i + 1} of ${fileInput.files.length}...`;
-          btn.innerHTML = `<span class="spinner"></span>Processing image ${i + 1} of ${fileInput.files.length}…`;
-          const form = new FormData();
-          form.append('file', fileInput.files[i]);
-          form.append('mode', document.getElementById('imgMode').value);
-          form.append('target_language', getSelectedLang('imgTargetLang', 'customImgLang'));
-          form.append('model', document.getElementById('imgModel').value);
-          const res = await fetch('/api/image-to-text', { method: 'POST', body: form });
-          const data = await res.json();
-          if (!res.ok) {
-            status.textContent = 'Error: ' + (data.detail || 'Failed');
-            return;
-          }
-          results.push(fileInput.files.length > 1 ? `--- Image ${i + 1}: ${data.filename} ---\n${data.text}` : (data.text || ''));
+        const form = new FormData();
+        form.append('kind', 'image_ocr');
+        for (const f of fileInput.files) form.append('files', f);
+        form.append('mode', document.getElementById('imgMode').value);
+        form.append('target_language', getSelectedLang('imgTargetLang', 'customImgLang'));
+        form.append('model', document.getElementById('imgModel').value);
+
+        const orderRes = await fetch('/api/ai/orders', { method: 'POST', body: form });
+        const orderData = await orderRes.json();
+        if (!orderRes.ok) {
+          alert(orderData.detail || 'Could not start payment');
+          updateImagePriceEstimate();
+          return;
         }
-        output.value = results.join('\n\n');
-        status.textContent = `Done! Processed ${fileInput.files.length} image(s).`;
+        if (orderData.payment_required && orderData.redirect_url) {
+          btn.innerHTML = '<span class="spinner"></span>Redirecting to PhonePe…';
+          window.location.href = orderData.redirect_url;
+          return;
+        }
+        await executePaidAiOrder(orderData.order_id, 'image_ocr');
       } catch (err) {
+        wrap.style.display = 'block';
         status.textContent = 'Error: ' + err.message;
-      } finally {
+        output.value = '';
         updateImagePriceEstimate();
       }
+    }
+
+    async function executePaidAiOrder(orderId, hintKind) {
+      const isImg = hintKind === 'image_ocr' || window.location.pathname === '/image-to-text';
+      if (isImg) {
+        const wrap = document.getElementById('imgResultWrap');
+        const status = document.getElementById('imgStatus');
+        const output = document.getElementById('imgOutput');
+        wrap.style.display = 'block';
+        status.textContent = 'Payment verified! Extracting text… please wait';
+        output.value = '';
+        const res = await fetch(`/api/ai/orders/${orderId}/execute`, { method: 'POST' });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          status.textContent = 'Error: ' + (data.detail || 'Extraction failed');
+          return;
+        }
+        output.value = data.text || '';
+        status.textContent = `Done! Processed ${data.count || 1} image(s).`;
+        updateImagePriceEstimate();
+        return;
+      }
+      const res = await fetch(`/api/ai/orders/${orderId}/execute`, { method: 'POST' });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        alert(err.detail || 'Conversion failed');
+        return;
+      }
+      const cd = res.headers.get('content-disposition') || '';
+      const m = cd.match(/filename="?([^"]+)"?/i);
+      const fname = m ? m[1] : 'ultrasizepdf_output.xlsx';
+      const blob = await res.blob();
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = fname;
+      a.click();
     }
 
     async function copyImgText() {
@@ -2122,13 +2158,26 @@
       const btn = document.getElementById('excelBtn');
       const fmt = document.getElementById('excelFormat').value;
       btn.disabled = true;
-      btn.innerHTML = '<span class="spinner"></span>Extracting tables… please wait';
+      btn.innerHTML = '<span class="spinner"></span>Preparing payment… please wait';
       try {
         const form = new FormData();
-        form.append('file', f);
+        form.append('kind', 'pdf_to_excel');
+        form.append('files', f);
         form.append('output_format', fmt);
         form.append('model', document.getElementById('excelModel').value);
-        await downloadFormResponse('/api/ai/pdf-to-excel', form, fmt === 'csv' ? 'extracted.csv' : 'extracted.xlsx');
+        const res = await fetch('/api/ai/orders', { method: 'POST', body: form });
+        const data = await res.json();
+        if (!res.ok) {
+          alert(data.detail || 'Could not start payment');
+          return;
+        }
+        if (data.payment_required && data.redirect_url) {
+          btn.innerHTML = '<span class="spinner"></span>Redirecting to PhonePe…';
+          window.location.href = data.redirect_url;
+          return;
+        }
+        btn.innerHTML = '<span class="spinner"></span>Extracting tables… please wait';
+        await executePaidAiOrder(data.order_id, 'pdf_to_excel');
       } finally {
         updateExcelPrice();
       }
@@ -2140,15 +2189,28 @@
       const btn = document.getElementById('batchImgBtn');
       const fmt = document.getElementById('batchImgFormat').value;
       btn.disabled = true;
-      btn.innerHTML = `<span class="spinner"></span>Processing ${files.length} image(s)… please wait`;
+      btn.innerHTML = '<span class="spinner"></span>Preparing payment… please wait';
       try {
         const form = new FormData();
+        form.append('kind', 'batch_image_ocr');
         for (const f of files) form.append('files', f);
         form.append('mode', document.getElementById('batchImgMode').value);
         form.append('target_language', document.getElementById('batchImgLang').value);
         form.append('model', document.getElementById('batchImgModel').value);
         form.append('output_format', fmt);
-        await downloadFormResponse('/api/ai/batch-image-to-text', form, fmt === 'txt' ? 'batch_extracted.txt' : 'batch_extracted.docx');
+        const res = await fetch('/api/ai/orders', { method: 'POST', body: form });
+        const data = await res.json();
+        if (!res.ok) {
+          alert(data.detail || 'Could not start payment');
+          return;
+        }
+        if (data.payment_required && data.redirect_url) {
+          btn.innerHTML = '<span class="spinner"></span>Redirecting to PhonePe…';
+          window.location.href = data.redirect_url;
+          return;
+        }
+        btn.innerHTML = `<span class="spinner"></span>Processing ${files.length} image(s)… please wait`;
+        await executePaidAiOrder(data.order_id, 'batch_image_ocr');
       } finally {
         updateBatchImgPrice();
       }
@@ -2853,6 +2915,15 @@
       }
       pollJob(currentJobId);
       pollTimer = setInterval(() => pollJob(currentJobId), 2000);
+    }
+
+    const returnedAiOrder = urlParams.get('ai_order');
+    if (returnedAiOrder) {
+      if (payStatus === 'success') {
+        executePaidAiOrder(returnedAiOrder);
+      } else if (payStatus) {
+        alert(`Payment status: ${payStatus}. Please try again if needed.`);
+      }
     }
 
     // Register Service Worker so the local Video Maker & Timeline Editor work even offline

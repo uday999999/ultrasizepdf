@@ -34,6 +34,7 @@ from seo_pages import (
     render_below_fold_html,
 )
 from payments import (
+    calculate_image_price_inr,
     calculate_price_inr,
     check_phonepe_status,
     create_phonepe_payment,
@@ -206,6 +207,11 @@ def _render_seo_index(path: str) -> HTMLResponse:
 @app.get("/", response_class=HTMLResponse)
 def index():
     return _render_seo_index("/")
+
+
+@app.head("/")
+def index_head():
+    return Response(status_code=200)
 
 
 for _seo_path in SEO_PAGES:
@@ -573,7 +579,197 @@ async def phonepe_webhook(request: Request):
                     run_job(job_id)
             except Exception:
                 pass
+    elif merchant_order_id.startswith("USPAI_") and ("COMPLETED" in pg_state):
+        parts = merchant_order_id.split("_")
+        if len(parts) >= 3:
+            ai_order_id = parts[1]
+            try:
+                state = _load_job(f"ai_{ai_order_id}")
+                if not state.get("paid"):
+                    state["paid"] = True
+                    _save_job(f"ai_{ai_order_id}", state)
+            except Exception:
+                pass
     return {"status": "ok"}
+
+
+@app.post("/api/ai/orders")
+async def create_ai_order(
+    request: Request,
+    kind: str = Form(...),
+    files: List[UploadFile] = File(...),
+    mode: str = Form("extract"),
+    target_language: str = Form("English"),
+    model: str = Form("gemini-3.5-flash-lite"),
+    output_format: str = Form("xlsx"),
+):
+    if kind not in ("image_ocr", "pdf_to_excel", "batch_image_ocr"):
+        raise HTTPException(status_code=400, detail="Unsupported order kind.")
+    if not files:
+        raise HTTPException(status_code=400, detail="Please upload at least 1 file.")
+
+    order_id = uuid.uuid4().hex[:10]
+    order_key = f"ai_{order_id}"
+    in_dir = JOBS_DIR / order_key / "inputs"
+    in_dir.mkdir(parents=True, exist_ok=True)
+
+    saved_files = []
+    for idx, uf in enumerate(files, start=1):
+        safe_name = Path(uf.filename or f"file_{idx}").name
+        dest = in_dir / f"{idx:03d}_{safe_name}"
+        raw = await uf.read()
+        if not raw:
+            continue
+        dest.write_bytes(raw)
+        saved_files.append({"path": str(dest), "filename": safe_name, "mime": uf.content_type or "application/octet-stream"})
+
+    if not saved_files:
+        raise HTTPException(status_code=400, detail="Uploaded files were empty.")
+
+    if kind == "pdf_to_excel":
+        info = inspect_pdf(Path(saved_files[0]["path"]))
+        amount_inr = calculate_price_inr(info["total_pages"], model)
+    else:
+        amount_inr = calculate_image_price_inr(len(saved_files), model)
+
+    state = {
+        "order_id": order_id,
+        "kind": kind,
+        "created_at": datetime.now().isoformat(),
+        "paid": not is_phonepe_configured(),
+        "amount_inr": amount_inr,
+        "merchant_order_id": None,
+        "mode": mode,
+        "target_language": target_language,
+        "model": model,
+        "output_format": output_format,
+        "files": saved_files,
+    }
+    _save_job(order_key, state)
+
+    if not is_phonepe_configured():
+        return {"payment_required": False, "order_id": order_id, "amount_inr": amount_inr}
+
+    merchant_order_id = f"USPAI_{order_id}_{uuid.uuid4().hex[:6].upper()}"
+    base = str(request.base_url).rstrip("/")
+    redirect_url = f"{base}/payment/ai-callback?order_id={order_id}"
+    try:
+        resp = create_phonepe_payment(
+            merchant_order_id=merchant_order_id,
+            amount_inr=amount_inr,
+            redirect_url=redirect_url,
+            message=f"UltraSizePDF - {kind.replace('_', ' ').title()}",
+        )
+        state["merchant_order_id"] = merchant_order_id
+        _save_job(order_key, state)
+        return {
+            "payment_required": True,
+            "order_id": order_id,
+            "amount_inr": amount_inr,
+            "redirect_url": resp.get("redirectUrl"),
+        }
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail=str(exc))
+
+
+@app.get("/payment/ai-callback")
+def phonepe_ai_callback(order_id: str):
+    order_key = f"ai_{order_id}"
+    state = _load_job(order_key)
+    target_path = "/image-to-text" if state.get("kind") == "image_ocr" else "/bank-statement-to-excel"
+    merchant_order_id = state.get("merchant_order_id")
+    if not merchant_order_id:
+        return RedirectResponse(url=f"{target_path}?ai_order={order_id}&payment=missing")
+    try:
+        status_data = check_phonepe_status(merchant_order_id)
+        pg_state = (status_data.get("state") or "").upper()
+        if pg_state == "COMPLETED":
+            state["paid"] = True
+            _save_job(order_key, state)
+            return RedirectResponse(url=f"{target_path}?ai_order={order_id}&payment=success")
+        return RedirectResponse(url=f"{target_path}?ai_order={order_id}&payment={pg_state.lower() or 'failed'}")
+    except Exception:
+        return RedirectResponse(url=f"{target_path}?ai_order={order_id}&payment=error")
+
+
+@app.post("/api/ai/orders/{order_id}/execute")
+def execute_ai_order(order_id: str):
+    order_key = f"ai_{order_id}"
+    state = _load_job(order_key)
+    if is_phonepe_configured() and not state.get("paid"):
+        raise HTTPException(status_code=402, detail="Payment required before conversion.")
+    api_key = os.environ.get("GEMINI_API_KEY")
+    if not api_key:
+        raise HTTPException(status_code=400, detail="Server GEMINI_API_KEY is not configured.")
+
+    kind = state["kind"]
+    model = state.get("model", "gemini-3.5-flash-lite")
+    files = state.get("files", [])
+    out_dir = JOBS_DIR / order_key
+
+    if kind == "image_ocr":
+        results = []
+        for i, fmeta in enumerate(files, start=1):
+            raw = Path(fmeta["path"]).read_bytes()
+            txt = ocr_image(
+                image_bytes=raw,
+                mime_type=fmeta.get("mime") or "image/jpeg",
+                mode=state.get("mode", "extract"),
+                target_language=state.get("target_language", "English"),
+                model=model,
+                api_key=api_key,
+            )
+            results.append(f"--- Image {i}: {fmeta['filename']} ---\n{txt}" if len(files) > 1 else txt)
+        return {"kind": "image_ocr", "count": len(files), "text": "\n\n".join(results)}
+
+    if kind == "pdf_to_excel":
+        pdf_path = Path(files[0]["path"])
+        stem = Path(files[0]["filename"]).stem
+        csv_text = extract_pdf_tables_to_csv(pdf_path, model=model, api_key=api_key)
+        if state.get("output_format") == "csv":
+            csv_path = out_dir / f"{stem}.csv"
+            csv_path.write_text(csv_text, encoding="utf-8")
+            return FileResponse(str(csv_path), media_type="text/csv", filename=f"{stem}.csv")
+        from openpyxl import Workbook
+
+        wb = Workbook()
+        ws = wb.active
+        ws.title = "Extracted Data"
+        for row in csv.reader(io.StringIO(csv_text)):
+            ws.append(row)
+        xlsx_path = out_dir / f"{stem}.xlsx"
+        wb.save(str(xlsx_path))
+        return FileResponse(
+            str(xlsx_path),
+            media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            filename=f"{stem}.xlsx",
+        )
+
+    # batch_image_ocr
+    parts = []
+    for idx, fmeta in enumerate(files, start=1):
+        raw = Path(fmeta["path"]).read_bytes()
+        txt = ocr_image(
+            image_bytes=raw,
+            mime_type=fmeta.get("mime") or "image/jpeg",
+            mode=state.get("mode", "extract"),
+            target_language=state.get("target_language", "English"),
+            model=model,
+            api_key=api_key,
+        )
+        parts.append(f"## Image {idx}: {fmeta['filename']}\n\n{txt}")
+    combined = "\n\n---\n\n".join(parts)
+    if state.get("output_format") == "txt":
+        txt_path = out_dir / "batch_extracted.txt"
+        txt_path.write_text(combined, encoding="utf-8")
+        return FileResponse(str(txt_path), media_type="text/plain; charset=utf-8", filename="batch_extracted.txt")
+    docx_path = out_dir / "batch_extracted.docx"
+    build_docx_from_markdown(combined, docx_path, "Batch Image OCR")
+    return FileResponse(
+        str(docx_path),
+        media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        filename="batch_extracted.docx",
+    )
 
 
 @app.post("/api/jobs/{job_id}/run")
@@ -706,6 +902,8 @@ async def api_image_to_text(
     api_key: str = Form(""),
 ):
     _enforce_rate_limit(request, max_per_hour=15)
+    if is_phonepe_configured():
+        raise HTTPException(status_code=402, detail="Payment required before extraction.")
     resolved_key = api_key.strip() or os.environ.get("GEMINI_API_KEY")
     if not resolved_key:
         raise HTTPException(
