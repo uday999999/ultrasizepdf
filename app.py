@@ -203,6 +203,23 @@ def sitemap_xml():
     return Response(content=xml, media_type="application/xml")
 
 
+@app.get("/api/geo")
+def api_geo(request: Request):
+    country = (
+        request.headers.get("cf-ipcountry")
+        or request.headers.get("x-appengine-country")
+        or request.headers.get("x-vercel-ip-country")
+        or request.headers.get("x-country-code")
+        or ""
+    ).strip().upper()
+    if country in ("XX", "T1", "ZZ", "UNKNOWN"):
+        country = ""
+    return {
+        "country": country,
+        "accept_language": request.headers.get("accept-language", ""),
+    }
+
+
 @app.get("/api/health")
 def health():
     return {
