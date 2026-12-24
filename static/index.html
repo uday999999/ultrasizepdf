@@ -552,6 +552,7 @@
           <a id="dlDocx" target="_blank"><button class="btn-secondary">Download Word (.docx)</button></a>
           <a id="dlTxt" target="_blank"><button class="btn-secondary">Download .txt</button></a>
           <a id="dlMd" target="_blank"><button class="btn-secondary">Download Markdown</button></a>
+          <button type="button" class="btn-secondary" onclick="sendJobTextToVideo()">Send to Video Maker</button>
         </div>
 
         <div id="previewBox" class="preview-box"></div>
@@ -876,6 +877,14 @@
       </div>
 
       <div class="card">
+        <div style="padding:12px 14px; background:#f8fafc; border:1px solid var(--border); border-radius:10px; margin-bottom:14px;">
+          <strong style="font-size:0.88rem;">Optional: Load Slides Directly from a PDF (100% Free)</strong>
+          <div style="display:flex; gap:8px; margin-top:8px; align-items:center;">
+            <input id="vidPdfFile" type="file" accept=".pdf" style="flex:1;" />
+            <button type="button" class="btn-secondary" style="white-space:nowrap;" onclick="loadSlidesFromPdf(this)">Extract Slides</button>
+          </div>
+        </div>
+
         <label for="vidText">Enter Your Slides (one slide per line — works in English, Telugu, Hindi &amp; any language)</label>
         <textarea id="vidText" rows="6" placeholder="Welcome to UltraSizePDF!&#10;Translate 500+ page scanned PDF books&#10;Supports all 22 Indian &amp; 100+ world languages&#10;Try it today at ultrasizepdf.com">Welcome to UltraSizePDF!
 Translate 500+ page scanned PDF books
@@ -912,12 +921,11 @@ Visit ultrasizepdf.com</textarea>
             </select>
           </div>
           <div>
-            <label for="vidMusic">Background Audio (Embedded in Download)</label>
-            <select id="vidMusic" onchange="toggleVidAudioFile()">
-              <option value="ambient" selected>Soft Ambient Music (Built-in Free)</option>
-              <option value="upload">Upload My Own Audio (MP3 / WAV / M4A)</option>
-              <option value="none">No Audio (Silent)</option>
-            </select>
+            <label for="vidMusic">Background Audio (10 Built-in Free Tracks or Upload)</label>
+            <div style="display:flex; gap:6px;">
+              <select id="vidMusic" onchange="toggleVidAudioFile()" style="flex:1;"></select>
+              <button type="button" id="previewMusicBtn" class="btn-secondary" style="white-space:nowrap;" onclick="togglePreviewTrack('vidMusic', this)">▶ Preview</button>
+            </div>
           </div>
         </div>
 
@@ -941,16 +949,24 @@ Visit ultrasizepdf.com</textarea>
         </div>
       </div>
 
-      <!-- Mini Video Timeline Editor (Up to 10 Minutes) -->
+      <!-- Mini Video Timeline Editor (100% Local & Offline-Capable, Up to 10 Minutes) -->
       <div class="card" style="margin-top:18px;">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-          <strong style="font-size:1.05rem;">Video Timeline Editor (Up to 10 Minutes)</strong>
+          <strong style="font-size:1.05rem;">Local Video Timeline Editor (Up to 10 Min · Works Offline)</strong>
           <span id="timelineDuration" style="font-size:0.84rem; font-weight:600; color:var(--accent);">Total: 0:00 / 10:00</span>
         </div>
-        <div style="font-size:0.84rem; color:var(--muted); margin:4px 0 12px;">Generate multiple clips above and add them here (or upload existing clips), reorder them, and export one combined video.</div>
+        <div style="font-size:0.84rem; color:var(--muted); margin:4px 0 12px;">100% local in your browser (zero server upload). Add clips from your phone/computer or above, add background music, reorder, and export!</div>
 
-        <div style="margin-bottom:12px;">
-          <input id="timelineUploadClip" type="file" accept="video/*" multiple onchange="uploadClipsToTimeline(this)" />
+        <div class="row-2" style="margin-bottom:12px;">
+          <div>
+            <label for="timelineUploadClip" style="margin-top:0;">Add Videos from Computer / Mobile</label>
+            <input id="timelineUploadClip" type="file" accept="video/*" multiple onchange="uploadClipsToTimeline(this)" />
+          </div>
+          <div>
+            <label for="timelineMusic" style="margin-top:0;">Timeline Background Music</label>
+            <select id="timelineMusic" onchange="toggleTimelineAudioFile()"></select>
+            <input id="timelineAudioFile" type="file" accept="audio/*" style="display:none; margin-top:6px;" />
+          </div>
         </div>
 
         <div id="timelineTrack" style="display:flex; gap:10px; overflow-x:auto; padding:12px; background:#f8fafc; border:1px dashed #cbd5e1; border-radius:10px; min-height:92px; align-items:center;">
@@ -1629,6 +1645,142 @@ Visit ultrasizepdf.com</textarea>
     const timelineClips = [];
     const MAX_TIMELINE_SECONDS = 600; // 10 minutes max
 
+    // 10 Original Royalty-Free In-Browser Music Tracks (100% Offline, ₹0 Cost)
+    const BUILT_IN_TRACKS = [
+      { id: 'track_lofi',       name: '1. Warm Study Lo-Fi (A Major)',         chords: [[220, 277.18, 329.63], [196, 246.94, 293.66], [174.61, 220, 261.63], [164.81, 207.65, 246.94]], wave: 'triangle', bpm: 84 },
+      { id: 'track_focus',      name: '2. Deep Focus Ambient (C Minor)',       chords: [[130.81, 155.56, 196], [116.54, 146.83, 174.61], [103.83, 130.81, 155.56], [98, 123.47, 146.83]], wave: 'sine', bpm: 72 },
+      { id: 'track_tanpura',    name: '3. Indian Spiritual Tanpura Drone (D)', chords: [[146.83, 220, 293.66, 440], [146.83, 220, 293.66, 369.99]], wave: 'sine', bpm: 60 },
+      { id: 'track_morning',    name: '4. Morning Acoustic Flow (G Major)',    chords: [[196, 246.94, 293.66], [164.81, 196, 246.94], [130.81, 164.81, 196], [146.83, 185, 220]], wave: 'triangle', bpm: 96 },
+      { id: 'track_motivation', name: '5. Motivational Rise (F Major)',        chords: [[174.61, 220, 261.63], [220, 261.63, 329.63], [196, 246.94, 293.66], [261.63, 329.63, 392]], wave: 'triangle', bpm: 108 },
+      { id: 'track_piano',      name: '6. Calm Piano Pad (E Minor)',           chords: [[164.81, 196, 246.94], [130.81, 164.81, 196], [196, 246.94, 293.66], [146.83, 185, 220]], wave: 'sine', bpm: 76 },
+      { id: 'track_tech',       name: '7. Tech / News Pulse (120 BPM)',        chords: [[261.63, 329.63, 392], [220, 261.63, 329.63], [174.61, 220, 261.63], [196, 246.94, 293.66]], wave: 'triangle', bpm: 120 },
+      { id: 'track_sunset',     name: '8. Sunset Chill Chords (D Major)',      chords: [[146.83, 185, 220], [220, 277.18, 329.63], [246.94, 293.66, 369.99], [196, 246.94, 293.66]], wave: 'sine', bpm: 88 },
+      { id: 'track_meditation', name: '9. Meditation Om Pad (C Major)',        chords: [[130.81, 196, 261.63, 329.63], [130.81, 174.61, 261.63, 349.23]], wave: 'sine', bpm: 56 },
+      { id: 'track_reels',      name: '10. Upbeat Reels Groove (116 BPM)',     chords: [[293.66, 369.99, 440], [220, 277.18, 329.63], [246.94, 293.66, 369.99], [196, 246.94, 293.66]], wave: 'triangle', bpm: 116 }
+    ];
+
+    function populateMusicSelect(selectId, defaultVal) {
+      const sel = document.getElementById(selectId);
+      if (!sel) return;
+      sel.innerHTML = '';
+      if (selectId === 'timelineMusic') {
+        sel.add(new Option('Keep Original Clip Audio Only', 'none'));
+      }
+      const og = document.createElement('optgroup');
+      og.label = '10 Free Built-in Tracks (Offline & Copyright-Free)';
+      for (const t of BUILT_IN_TRACKS) {
+        const opt = document.createElement('option');
+        opt.value = t.id;
+        opt.textContent = t.name;
+        og.appendChild(opt);
+      }
+      sel.appendChild(og);
+      sel.add(new Option('Upload My Own Audio (MP3 / WAV / M4A)', 'upload'));
+      if (selectId !== 'timelineMusic') {
+        sel.add(new Option('No Audio (Silent)', 'none'));
+      }
+      sel.value = defaultVal;
+    }
+
+    populateMusicSelect('vidMusic', 'track_lofi');
+    populateMusicSelect('timelineMusic', 'none');
+
+    function startSynthTrack(audioCtx, destinationNode, trackId) {
+      const track = BUILT_IN_TRACKS.find(t => t.id === trackId) || BUILT_IN_TRACKS[0];
+      const master = audioCtx.createGain();
+      master.gain.value = 0.09;
+      master.connect(destinationNode);
+
+      let chordIdx = 0;
+      const activeOscs = [];
+      let stopped = false;
+      const beatMs = (60 / track.bpm) * 1000 * 4; // 4-beat chord progression
+
+      function playChord() {
+        if (stopped) return;
+        const now = audioCtx.currentTime;
+        const dur = beatMs / 1000;
+        const notes = track.chords[chordIdx % track.chords.length];
+        chordIdx++;
+        for (const freq of notes) {
+          const osc = audioCtx.createOscillator();
+          const env = audioCtx.createGain();
+          osc.type = track.wave;
+          osc.frequency.value = freq;
+          env.gain.setValueAtTime(0.001, now);
+          env.gain.linearRampToValueAtTime(0.28 / notes.length, now + 0.25);
+          env.gain.exponentialRampToValueAtTime(0.001, now + dur);
+          osc.connect(env);
+          env.connect(master);
+          osc.start(now);
+          osc.stop(now + dur + 0.05);
+          activeOscs.push(osc);
+        }
+      }
+      playChord();
+      const timer = setInterval(playChord, beatMs);
+      return () => {
+        stopped = true;
+        clearInterval(timer);
+        activeOscs.forEach(o => { try { o.stop(); } catch (_) {} });
+      };
+    }
+
+    let previewAudioCtx = null;
+    let previewStopFn = null;
+    function togglePreviewTrack(selectId, btn) {
+      if (previewStopFn) {
+        previewStopFn();
+        previewStopFn = null;
+        if (previewAudioCtx) { previewAudioCtx.close().catch(() => {}); previewAudioCtx = null; }
+        btn.textContent = '▶ Preview';
+        return;
+      }
+      const val = document.getElementById(selectId).value;
+      if (!val.startsWith('track_')) {
+        return alert('Select one of the 10 built-in tracks to preview.');
+      }
+      previewAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      previewStopFn = startSynthTrack(previewAudioCtx, previewAudioCtx.destination, val);
+      btn.textContent = '⏹ Stop';
+    }
+
+    function toggleTimelineAudioFile() {
+      const m = document.getElementById('timelineMusic').value;
+      document.getElementById('timelineAudioFile').style.display = m === 'upload' ? 'block' : 'none';
+    }
+
+    async function loadSlidesFromPdf(btn) {
+      const f = document.getElementById('vidPdfFile').files[0];
+      if (!f) return alert('Please select a PDF first.');
+      await withButtonLoading(btn, 'Extracting…', async () => {
+        const form = new FormData();
+        form.append('file', f);
+        form.append('max_slides', '20');
+        const res = await fetch('/api/tools/pdf-extract-text', { method: 'POST', body: form });
+        const data = await res.json();
+        if (!res.ok) return alert(data.detail || 'Could not extract slides from PDF');
+        document.getElementById('vidText').value = (data.slides || []).join('\n');
+      });
+    }
+
+    async function sendJobTextToVideo() {
+      if (!currentJobId) return;
+      const res = await fetch(`/api/jobs/${currentJobId}/preview`);
+      const data = await res.json();
+      const lines = (data.markdown || '')
+        .replace(/<!--.*?-->/g, '')
+        .split(/\n+/)
+        .map(s => s.replace(/^[#>*\-\s]+/, '').trim())
+        .filter(s => s.length > 8)
+        .slice(0, 20)
+        .map(s => s.length > 150 ? s.slice(0, 147) + '...' : s);
+      if (!lines.length) return alert('No translated text available yet.');
+      document.getElementById('vidText').value = lines.join('\n');
+      switchTab('video');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
     function pickBestVideoMime() {
       const candidates = [
         'video/mp4;codecs=avc1,mp4a.40.2',
@@ -1690,7 +1842,7 @@ Visit ultrasizepdf.com</textarea>
         let audioSource = null;
         let analyser = null;
         let freqData = null;
-        let synthOscs = [];
+        let stopSynth = null;
 
         if (musicMode !== 'none') {
           audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -1708,20 +1860,9 @@ Visit ultrasizepdf.com</textarea>
             audioSource.connect(analyser);
             analyser.connect(dest);
             audioSource.start(0);
-          } else if (musicMode === 'ambient') {
-            const master = audioCtx.createGain();
-            master.gain.value = 0.08;
-            master.connect(analyser);
+          } else if (musicMode.startsWith('track_')) {
+            stopSynth = startSynthTrack(audioCtx, analyser, musicMode);
             analyser.connect(dest);
-            const freqs = [220.0, 277.18, 329.63, 440.0];
-            for (const f of freqs) {
-              const osc = audioCtx.createOscillator();
-              osc.type = 'sine';
-              osc.frequency.value = f;
-              osc.connect(master);
-              osc.start();
-              synthOscs.push(osc);
-            }
           }
           tracks.push(...dest.stream.getAudioTracks());
         }
@@ -1828,7 +1969,7 @@ Visit ultrasizepdf.com</textarea>
         recorder.stop();
         await donePromise;
         try { if (audioSource) audioSource.stop(); } catch (_) {}
-        synthOscs.forEach(o => { try { o.stop(); } catch (_) {} });
+        if (stopSynth) stopSynth();
         if (audioCtx) { try { await audioCtx.close(); } catch (_) {} }
 
         const blob = new Blob(chunks, { type: mimeType });
@@ -1943,6 +2084,23 @@ Visit ultrasizepdf.com</textarea>
       await withButtonLoading(btn, `Exporting ${timelineClips.length} clip(s)… please keep tab open`, async () => {
         const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
         const dest = audioCtx.createMediaStreamDestination();
+        const tlMusic = document.getElementById('timelineMusic').value;
+        const tlAudioFile = document.getElementById('timelineAudioFile').files[0];
+        let tlStopSynth = null;
+        let tlAudioSrc = null;
+
+        if (tlMusic === 'upload' && tlAudioFile) {
+          const ab = await tlAudioFile.arrayBuffer();
+          const buf = await audioCtx.decodeAudioData(ab);
+          tlAudioSrc = audioCtx.createBufferSource();
+          tlAudioSrc.buffer = buf;
+          tlAudioSrc.loop = true;
+          tlAudioSrc.connect(dest);
+          tlAudioSrc.start(0);
+        } else if (tlMusic.startsWith('track_')) {
+          tlStopSynth = startSynthTrack(audioCtx, dest, tlMusic);
+        }
+
         const videoStream = canvas.captureStream(30);
         const combinedStream = new MediaStream([...videoStream.getVideoTracks(), ...dest.stream.getAudioTracks()]);
         const mimeType = pickBestVideoMime();
@@ -1980,6 +2138,8 @@ Visit ultrasizepdf.com</textarea>
 
         recorder.stop();
         await donePromise;
+        try { if (tlAudioSrc) tlAudioSrc.stop(); } catch (_) {}
+        if (tlStopSynth) tlStopSynth();
         try { await audioCtx.close(); } catch (_) {}
 
         const outBlob = new Blob(chunks, { type: mimeType });
@@ -2011,6 +2171,11 @@ Visit ultrasizepdf.com</textarea>
       }
       pollJob(currentJobId);
       pollTimer = setInterval(() => pollJob(currentJobId), 2000);
+    }
+
+    // Register Service Worker so the local Video Maker & Timeline Editor work even offline
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js').catch(() => {});
     }
   </script>
 </body>

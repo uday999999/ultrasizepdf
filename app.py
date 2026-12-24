@@ -184,6 +184,14 @@ def robots_txt():
     return "User-agent: *\nAllow: /\nSitemap: https://ultrasizepdf.com/sitemap.xml\n"
 
 
+@app.get("/sw.js")
+def service_worker():
+    sw = STATIC_DIR / "sw.js"
+    if not sw.exists():
+        raise HTTPException(status_code=404, detail="Service worker not found")
+    return FileResponse(str(sw), media_type="application/javascript")
+
+
 @app.get("/sitemap.xml")
 def sitemap_xml():
     urls = ["/", "/about", "/contact", "/privacy", "/terms"] + list(SEO_ROUTES.keys())
@@ -817,6 +825,39 @@ async def tool_compress_image(
         return FileResponse(str(out_path), media_type="image/jpeg", filename=f"{stem}_under_{label}.jpg")
     except Exception as exc:
         raise HTTPException(status_code=400, detail=f"Image compression failed: {exc}")
+
+
+@app.post("/api/tools/pdf-extract-text")
+async def tool_pdf_extract_text(file: UploadFile = File(...), max_slides: int = Form(20)):
+    tmp_in = UPLOADS_DIR / f"p2v_in_{uuid.uuid4().hex[:8]}.pdf"
+    with open(tmp_in, "wb") as f:
+        shutil.copyfileobj(file.file, f)
+    try:
+        reader = PdfReader(str(tmp_in))
+        slides = []
+        for page in reader.pages[: max(1, min(max_slides, 30))]:
+            txt = (page.extract_text() or "").strip()
+            if not txt:
+                continue
+            for para in [p.strip() for p in txt.split("\n\n") if p.strip()]:
+                clean = " ".join(para.split())
+                if len(clean) > 160:
+                    clean = clean[:157].rsplit(" ", 1)[0] + "..."
+                slides.append(clean)
+                if len(slides) >= max_slides:
+                    break
+            if len(slides) >= max_slides:
+                break
+        if not slides:
+            raise HTTPException(
+                status_code=400,
+                detail="No selectable text found (this looks like a scanned image PDF — translate/OCR it in the PDF Translator tab first!).",
+            )
+        return {"slides": slides, "count": len(slides)}
+    except HTTPException:
+        raise
+    except Exception as exc:
+        raise HTTPException(status_code=400, detail=f"Could not read PDF text: {exc}")
 
 
 @app.post("/api/ai/pdf-to-excel")
