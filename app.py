@@ -1,5 +1,7 @@
 from concurrent.futures import ThreadPoolExecutor, as_completed
 import csv
+import hashlib
+import hmac
 import html as html_lib
 import io
 import json
@@ -497,7 +499,7 @@ def init_phonepe_payment(job_id: str, request: Request):
     try:
         resp = create_phonepe_payment(
             merchant_order_id=merchant_order_id,
-            amount_inr=state.get("amount_inr", 30),
+            amount_inr=state.get("amount_inr", 37),
             redirect_url=redirect_url,
             message=f"UltraSizePDF - {state['filename']}",
         )
@@ -531,6 +533,47 @@ def phonepe_callback(job_id: str):
     except Exception as exc:
         _append_log(job_id, f"Payment verification error: {exc}")
         return RedirectResponse(url=f"/?job_id={job_id}&payment=error")
+
+
+@app.api_route("/api/webhooks/phonepe", methods=["GET", "POST"])
+async def phonepe_webhook(request: Request):
+    if request.method == "GET":
+        return {"status": "ok", "service": "UltraSizePDF PhonePe Webhook"}
+
+    wh_user = os.environ.get("PHONEPE_WEBHOOK_USER", "").strip()
+    wh_pass = os.environ.get("PHONEPE_WEBHOOK_PASS", "").strip()
+    if wh_user and wh_pass:
+        expected = hashlib.sha256(f"{wh_user}:{wh_pass}".encode("utf-8")).hexdigest()
+        incoming = (request.headers.get("authorization") or "").strip()
+        if not hmac.compare_digest(incoming.lower(), expected.lower()):
+            raise HTTPException(status_code=401, detail="Invalid webhook signature")
+
+    try:
+        data = await request.json()
+    except Exception:
+        return {"status": "ok"}
+
+    payload = data.get("payload") if isinstance(data, dict) else None
+    if not isinstance(payload, dict):
+        payload = data if isinstance(data, dict) else {}
+
+    merchant_order_id = str(payload.get("merchantOrderId") or "").strip()
+    pg_state = str(payload.get("state") or data.get("event") or "").upper()
+
+    if merchant_order_id.startswith("USP_") and ("COMPLETED" in pg_state):
+        parts = merchant_order_id.split("_")
+        if len(parts) >= 3:
+            job_id = parts[1]
+            try:
+                state = _load_job(job_id)
+                if not state.get("paid"):
+                    state["paid"] = True
+                    _save_job(job_id, state)
+                    _append_log(job_id, f"PhonePe webhook confirmed payment ({merchant_order_id}). Starting conversion...")
+                    run_job(job_id)
+            except Exception:
+                pass
+    return {"status": "ok"}
 
 
 @app.post("/api/jobs/{job_id}/run")
