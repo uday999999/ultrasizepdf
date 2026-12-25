@@ -111,11 +111,32 @@
       box-shadow: 0 1px 3px rgba(0,0,0,0.08);
     }
     @media (max-width: 640px) {
-      .navbar { padding: 6px 10px; }
-      .nav-inner { flex-wrap: nowrap; gap: 6px; min-height: 40px; }
-      .brand { font-size: 0.92rem; gap: 5px; }
-      .tab-btn { padding: 5px 8px; font-size: 0.76rem; }
-      .currency-select { min-width: 78px; max-width: 84px; height: 28px; padding: 2px 4px; font-size: 0.72rem; }
+      .navbar { padding: 7px 12px; }
+      .nav-inner {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        align-items: center;
+        gap: 6px 8px;
+      }
+      .brand { font-size: 0.96rem; gap: 5px; grid-column: 1; grid-row: 1; }
+      .currency-select {
+        grid-column: 2;
+        grid-row: 1;
+        min-width: 86px;
+        height: 28px;
+        padding: 2px 6px;
+        font-size: 0.75rem;
+      }
+      .nav-tabs {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        width: 100%;
+        overflow-x: auto;
+        white-space: nowrap;
+        -webkit-overflow-scrolling: touch;
+        padding: 3px;
+      }
+      .tab-btn { padding: 5px 10px; font-size: 0.78rem; flex-shrink: 0; }
     }
 
     /* Main */

@@ -1777,7 +1777,7 @@ def _render_domain_guide_block(page: dict[str, Any]) -> str:
     esc = html.escape
     path = page["path"]
     tab = page["tab"]
-    title = esc(page["breadcrumb"])
+    title = "Large PDFs" if path == "/" else esc(page["breadcrumb"])
 
     if tab == "pdf":
         return f"""

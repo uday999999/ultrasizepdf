@@ -162,6 +162,24 @@ def _render_seo_index(path: str) -> HTMLResponse:
     d_esc = html_lib.escape(page["description"])
     json_ld = build_json_ld(page)
 
+    analytics_tags = []
+    gsc_meta = os.environ.get("GSC_META_VERIFICATION", "").strip()
+    if gsc_meta:
+        analytics_tags.append(f'  <meta name="google-site-verification" content="{html_lib.escape(gsc_meta)}" />')
+    cf_token = os.environ.get("CF_WEB_ANALYTICS_TOKEN", "").strip()
+    if cf_token:
+        analytics_tags.append(
+            f'  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon=\'{{"token": "{html_lib.escape(cf_token)}"}}\'></script>'
+        )
+    ga4_id = os.environ.get("GA4_MEASUREMENT_ID", "").strip()
+    if ga4_id:
+        safe_ga = html_lib.escape(ga4_id)
+        analytics_tags.append(
+            f'  <script async src="https://www.googletagmanager.com/gtag/js?id={safe_ga}"></script>'
+            f'<script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag("js",new Date());gtag("config","{safe_ga}");</script>'
+        )
+    analytics_html = ("\n" + "\n".join(analytics_tags)) if analytics_tags else ""
+
     head_block = f"""<title>{t_esc}</title>
   <meta name="description" content="{d_esc}" />
   <link rel="canonical" href="{canonical}" />
@@ -181,7 +199,7 @@ def _render_seo_index(path: str) -> HTMLResponse:
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="{t_esc}" />
   <meta name="twitter:description" content="{d_esc}" />
-  <meta name="twitter:image" content="{og_image}" />
+  <meta name="twitter:image" content="{og_image}" />{analytics_html}
   <script type="application/ld+json">{json_ld}</script>"""
 
     seo_init = {
