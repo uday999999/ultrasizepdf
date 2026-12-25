@@ -119,7 +119,7 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
       <a href="/contact">Contact Us</a>
       <a href="/privacy">Privacy Policy</a>
       <a href="/terms">Terms &amp; Refund Policy</a>
-      <div style="margin-top:10px;">© 2026 UltraSizePDF (ultrasizepdf.com) · Operated by <strong>OneSideLabs</strong> (UDYAM-TS-20-0219018)</div>
+      <div style="margin-top:10px;">© 2026 UltraSizePDF (ultrasizepdf.com) · Operated by <strong>OneSideLabs</strong></div>
     </footer>
   </main>
 </body>
@@ -130,7 +130,7 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
 @router.get("/about", response_class=HTMLResponse)
 def about_page():
     body = """
-    <p><strong>UltraSizePDF</strong> (ultrasizepdf.com) is an AI-powered document conversion platform built and operated by <strong>OneSideLabs</strong> (MSME Udyam Reg: <code>UDYAM-TS-20-0219018</code>), designed specifically for <strong>large scanned PDF books</strong> (100 to 1,000+ pages), <strong>Image-to-Text (OCR)</strong>, <strong>Bank Statement to Excel</strong>, and free PDF utilities across 100+ languages.</p>
+    <p><strong>UltraSizePDF</strong> (ultrasizepdf.com) is an AI-powered document conversion platform built and operated by <strong>OneSideLabs</strong>, designed specifically for <strong>large scanned PDF books</strong> (100 to 1,000+ pages), <strong>Image-to-Text (OCR)</strong>, <strong>Bank Statement to Excel</strong>, and free PDF utilities across 100+ languages.</p>
     <h2>What We Solve</h2>
     <ul>
       <li><strong>Full-Book PDF Translation:</strong> Automatically splits large scanned PDFs, performs Vision-AI OCR &amp; translation, and exports a clean, properly formatted Unicode PDF &amp; Word (.docx).</li>
@@ -142,8 +142,8 @@ def about_page():
     return HTMLResponse(
         PAGE_TEMPLATE.format(
             title="About Us",
-            seo_title="About UltraSizePDF — Owned by OneSideLabs (UDYAM)",
-            description="About UltraSizePDF (ultrasizepdf.com), operated by OneSideLabs (UDYAM-TS-20-0219018) — large scanned PDF translation, OCR, and free PDF utilities.",
+            seo_title="About UltraSizePDF — Operated by OneSideLabs",
+            description="About UltraSizePDF (ultrasizepdf.com), operated by OneSideLabs — AI-powered large scanned PDF translation, OCR, and free PDF utilities.",
             path="/about",
             body=body,
         )
@@ -155,7 +155,7 @@ def contact_page():
     body = """
     <p>Need help with a PDF translation, payment, or custom bulk order? Reach out to us:</p>
     <ul>
-      <li><strong>Legal Entity:</strong> OneSideLabs (Udyam Reg: UDYAM-TS-20-0219018)</li>
+      <li><strong>Business Name:</strong> OneSideLabs</li>
       <li><strong>Website:</strong> <a href="https://ultrasizepdf.com">https://ultrasizepdf.com</a></li>
       <li><strong>Support Email:</strong> <a href="mailto:support@ultrasizepdf.com">support@ultrasizepdf.com</a></li>
       <li><strong>Response Time:</strong> Within 24–48 business hours (Monday to Saturday, 10:00 AM – 6:00 PM IST)</li>
@@ -202,7 +202,7 @@ def privacy_page():
 def terms_page():
     body = """
     <p>Last updated: December 2026</p>
-    <p>By accessing or using <strong>UltraSizePDF</strong> (<strong>ultrasizepdf.com</strong>), operated by <strong>OneSideLabs</strong> (UDYAM-TS-20-0219018), uploading any file, or making a payment, you legally agree to be bound by these Terms and Conditions.</p>
+    <p>By accessing or using <strong>UltraSizePDF</strong> (<strong>ultrasizepdf.com</strong>), operated by <strong>OneSideLabs</strong>, uploading any file, or making a payment, you legally agree to be bound by these Terms and Conditions.</p>
 
     <h2>1. Service Description &amp; Automated AI Disclaimer</h2>
     <p>UltraSizePDF provides automated AI-based OCR, document translation, and PDF utilities. All outputs are generated automatically by artificial intelligence models and are provided strictly on an <strong>"AS IS" and "AS AVAILABLE"</strong> basis.</p>

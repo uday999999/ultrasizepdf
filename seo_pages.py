@@ -1949,7 +1949,7 @@ def build_llms_txt() -> str:
         "# UltraSizePDF (https://ultrasizepdf.com)",
         "",
         "> UltraSizePDF is an online AI-powered large PDF translator (100–1,000+ pages, scanned or digital, 100+ languages), Image-to-Text OCR engine, Bank Statement PDF to Excel converter, free PDF/Image utility suite, and offline-capable PDF to Video maker.",
-        "> Operated by OneSideLabs (UDYAM-TS-20-0219018, Hyderabad, India). Support: support@ultrasizepdf.com.",
+        "> Operated by OneSideLabs (Hyderabad, India). Support: support@ultrasizepdf.com.",
         "",
         "## Pricing Summary",
         "- PDF Translation & OCR: Flat ₹37 minimum (Standard: up to 100 pages, ₹0.37/page after; Balanced: 33p; Pro/Scholar: 17p; Ultra Precision: 13p). Pay-per-file, no subscription.",
