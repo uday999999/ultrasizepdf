@@ -272,7 +272,7 @@ def _render_guide(g: dict) -> HTMLResponse:
             "image": og_image,
             "datePublished": LASTMOD,
             "dateModified": LASTMOD,
-            "author": {"@type": "Person", "name": "Uday Kumar Chakradharamahanty"},
+            "author": {"@type": "Organization", "name": "UltraSizePDF Team (OneSideLabs)"},
             "publisher": {
                 "@type": "Organization",
                 "name": "UltraSizePDF (OneSideLabs)",
@@ -414,7 +414,7 @@ def _render_guide(g: dict) -> HTMLResponse:
       <a href="/privacy">Privacy Policy</a>
       <a href="/terms">Terms &amp; Refund Policy</a>
       <a href="/sitemap.xml">Sitemap</a>
-      <div style="margin-top:10px;">© 2026 UltraSizePDF (ultrasizepdf.com) · Owned &amp; operated by <strong>Uday Kumar Chakradharamahanty</strong> (<strong>OneSideLabs</strong> · UDYAM-TS-20-0219018)</div>
+      <div style="margin-top:10px;">© 2026 UltraSizePDF (ultrasizepdf.com) · Operated by <strong>OneSideLabs</strong> (UDYAM-TS-20-0219018)</div>
     </footer>
   </main>
 </body>
