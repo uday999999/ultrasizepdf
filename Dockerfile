@@ -35,7 +35,7 @@ RUN pip install --no-cache-dir --upgrade pip && \
     openpyxl>=3.1.5 \
     weasyprint>=62.0
 
-COPY app.py pipeline.py pages.py payments.py seo_pages.py guides.py ./
+COPY app.py pipeline.py pages.py payments.py seo_pages.py guides.py ledger.py ./
 COPY static ./static
 
 EXPOSE 8000

@@ -1,4 +1,5 @@
 from concurrent.futures import ThreadPoolExecutor, as_completed
+import base64
 import csv
 import hashlib
 import hmac
@@ -22,6 +23,12 @@ from pydantic import BaseModel
 from pypdf import PdfReader, PdfWriter
 
 from guides import GUIDES, router as guides_router
+from ledger import (
+    export_ledger_csv,
+    load_ledger_rows,
+    record_paid_order,
+    summarize_ledger,
+)
 from pages import router as pages_router
 from seo_pages import (
     INDEXNOW_KEY,
@@ -57,6 +64,7 @@ BASE_DIR = Path(__file__).resolve().parent
 JOBS_DIR = BASE_DIR / "jobs"
 UPLOADS_DIR = BASE_DIR / "uploads"
 STATIC_DIR = BASE_DIR / "static"
+LEDGER_PATH = JOBS_DIR / "payments_ledger.jsonl"
 
 JOBS_DIR.mkdir(exist_ok=True)
 UPLOADS_DIR.mkdir(exist_ok=True)
@@ -77,8 +85,10 @@ _STATIC_CACHE_HEADER = "public, max-age=31536000, immutable"
 async def cache_control_middleware(request: Request, call_next):
     response = await call_next(request)
     path = request.url.path
-    if path.startswith("/api/") or path.startswith("/payment/"):
+    if path.startswith("/api/") or path.startswith("/payment/") or path.startswith("/admin"):
         response.headers["Cache-Control"] = "no-store"
+        if path.startswith("/admin"):
+            response.headers["X-Robots-Tag"] = "noindex, nofollow"
     elif path.startswith("/static/") and response.status_code == 200:
         response.headers["Cache-Control"] = _STATIC_CACHE_HEADER
     elif request.method == "GET" and path in _PUBLIC_HTML_PATHS and response.status_code == 200:
@@ -304,7 +314,111 @@ def health():
         "chrome_available": bool(find_chrome()),
         "has_env_api_key": bool(os.environ.get("GEMINI_API_KEY")),
         "phonepe_configured": is_phonepe_configured(),
+        "ledger_sheet_connected": bool(os.environ.get("LEDGER_WEBHOOK_URL", "").strip()),
     }
+
+
+def _require_admin_auth(request: Request) -> None:
+    expected_pw = os.environ.get("ADMIN_PASSWORD", "").strip()
+    if not expected_pw:
+        raise HTTPException(
+            status_code=503,
+            detail="Admin ledger is locked. Set ADMIN_PASSWORD in server environment variables to enable.",
+        )
+    auth = request.headers.get("authorization") or ""
+    if not auth.startswith("Basic "):
+        raise HTTPException(
+            status_code=401,
+            detail="Authentication required",
+            headers={"WWW-Authenticate": 'Basic realm="UltraSizePDF Admin Ledger"'},
+        )
+    try:
+        decoded = base64.b64decode(auth[6:].strip()).decode("utf-8")
+        _, provided_pw = decoded.split(":", 1)
+    except Exception:
+        raise HTTPException(
+            status_code=401,
+            detail="Invalid credentials",
+            headers={"WWW-Authenticate": 'Basic realm="UltraSizePDF Admin Ledger"'},
+        )
+    if not hmac.compare_digest(provided_pw, expected_pw):
+        raise HTTPException(
+            status_code=401,
+            detail="Invalid password",
+            headers={"WWW-Authenticate": 'Basic realm="UltraSizePDF Admin Ledger"'},
+        )
+
+
+@app.get("/admin/ledger.csv")
+def admin_ledger_csv(request: Request):
+    _require_admin_auth(request)
+    rows = load_ledger_rows(LEDGER_PATH)
+    csv_text = export_ledger_csv(rows)
+    return Response(
+        content=csv_text,
+        media_type="text/csv; charset=utf-8",
+        headers={"Content-Disposition": 'attachment; filename="ultrasizepdf_payment_ledger.csv"'},
+    )
+
+
+@app.get("/admin/ledger", response_class=HTMLResponse)
+def admin_ledger_page(request: Request):
+    _require_admin_auth(request)
+    rows = load_ledger_rows(LEDGER_PATH)
+    s = summarize_ledger(rows)
+    esc = html_lib.escape
+    tr_html = "".join(
+        "<tr>"
+        f"<td>{esc(str(r.get('timestamp_ist', '')))}</td>"
+        f"<td><code>{esc(str(r.get('merchant_order_id', '')))}</code></td>"
+        f"<td><code>{esc(str(r.get('phonepe_transaction_id', '') or r.get('phonepe_order_id', '')))}</code></td>"
+        f"<td>{esc(str(r.get('tool_type', '')))}</td>"
+        f"<td>{esc(str(r.get('tier', '')))}</td>"
+        f"<td>{esc(str(r.get('units', '')))}</td>"
+        f"<td>{esc(str(r.get('payment_mode', '')))}</td>"
+        f"<td><strong>₹{int(r.get('amount_inr', 0)):,}</strong></td>"
+        "</tr>"
+        for r in reversed(rows[-500:])
+    ) or '<tr><td colspan="8" style="text-align:center;color:#64748b;padding:24px;">No verified payments recorded since last deploy yet.</td></tr>'
+    sheet_badge = (
+        '<span style="background:#dcfce7;color:#166534;padding:4px 10px;border-radius:999px;font-size:0.78rem;font-weight:700;">✓ Live Google Sheet Sync ON</span>'
+        if s["sheet_connected"]
+        else '<span style="background:#fef3c7;color:#92400e;padding:4px 10px;border-radius:999px;font-size:0.78rem;font-weight:700;">Google Sheet Sync Not Configured (set LEDGER_WEBHOOK_URL)</span>'
+    )
+    page = f"""<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<meta name="robots" content="noindex, nofollow"/><title>UltraSizePDF Payment Reconciliation Ledger</title>
+<style>
+body{{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#f8fafc;color:#0f172a;padding:24px;}}
+.wrap{{max-width:1120px;margin:0 auto;}}
+.top{{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:20px;}}
+.cards{{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:20px;}}
+@media(max-width:640px){{.cards{{grid-template-columns:1fr;}}}}
+.card{{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:18px;}}
+.lbl{{font-size:0.8rem;color:#64748b;font-weight:600;}}
+.val{{font-size:1.65rem;font-weight:800;color:#4f46e5;margin-top:4px;}}
+.sub{{font-size:0.8rem;color:#475569;margin-top:2px;}}
+.btn{{display:inline-block;background:#4f46e5;color:#fff;padding:10px 16px;border-radius:9px;text-decoration:none;font-weight:700;font-size:0.88rem;}}
+.tbl-wrap{{background:#fff;border:1px solid #e2e8f0;border-radius:12px;overflow-x:auto;}}
+table{{width:100%;border-collapse:collapse;font-size:0.84rem;}}
+th,td{{text-align:left;padding:10px 12px;border-bottom:1px solid #e2e8f0;white-space:nowrap;}}
+th{{background:#f8fafc;font-weight:700;color:#334155;}}
+</style></head><body><div class="wrap">
+<div class="top">
+  <div><h1 style="margin:0 0 6px;font-size:1.5rem;">UltraSizePDF Payment Reconciliation Ledger</h1>{sheet_badge}</div>
+  <a class="btn" href="/admin/ledger.csv">⬇ Download CSV for PhonePe Reconciliation</a>
+</div>
+<div class="cards">
+  <div class="card"><div class="lbl">Today ({esc(s['today_date'])} IST)</div><div class="val">₹{s['today_inr']:,}</div><div class="sub">{s['today_count']} verified order(s)</div></div>
+  <div class="card"><div class="lbl">This Month ({esc(s['month_label'])})</div><div class="val">₹{s['month_inr']:,}</div><div class="sub">{s['month_count']} verified order(s)</div></div>
+  <div class="card"><div class="lbl">Container Total (Recent)</div><div class="val">₹{s['total_inr']:,}</div><div class="sub">{s['total_count']} verified order(s)</div></div>
+</div>
+<div class="tbl-wrap"><table>
+<thead><tr><th>Timestamp (IST)</th><th>Merchant Order ID</th><th>PhonePe Txn ID</th><th>Tool</th><th>Tier</th><th>Units</th><th>Mode</th><th>Amount</th></tr></thead>
+<tbody>{tr_html}</tbody>
+</table></div>
+</div></body></html>"""
+    return HTMLResponse(page)
 
 
 @app.post("/api/inspect")
@@ -561,6 +675,17 @@ def phonepe_callback(job_id: str):
         if pg_state == "COMPLETED":
             state["paid"] = True
             _save_job(job_id, state)
+            pages_cnt = max(1, int(state.get("end_page", 1)) - int(state.get("start_page", 1)) + 1)
+            record_paid_order(
+                ledger_path=LEDGER_PATH,
+                merchant_order_id=order_id,
+                tool_type="pdf_translate",
+                amount_inr=int(state.get("amount_inr", 37)),
+                model=str(state.get("model", "")),
+                units=pages_cnt,
+                pg_data=status_data,
+                source="callback",
+            )
             _append_log(job_id, f"PhonePe payment verified ({order_id}). Starting conversion...")
             run_job(job_id)
             return RedirectResponse(url=f"/?job_id={job_id}&payment=success")
@@ -601,6 +726,17 @@ async def phonepe_webhook(request: Request):
             job_id = parts[1]
             try:
                 state = _load_job(job_id)
+                pages_cnt = max(1, int(state.get("end_page", 1)) - int(state.get("start_page", 1)) + 1)
+                record_paid_order(
+                    ledger_path=LEDGER_PATH,
+                    merchant_order_id=merchant_order_id,
+                    tool_type="pdf_translate",
+                    amount_inr=int(state.get("amount_inr", 37)),
+                    model=str(state.get("model", "")),
+                    units=pages_cnt,
+                    pg_data=data,
+                    source="webhook",
+                )
                 if not state.get("paid"):
                     state["paid"] = True
                     _save_job(job_id, state)
@@ -614,6 +750,16 @@ async def phonepe_webhook(request: Request):
             ai_order_id = parts[1]
             try:
                 state = _load_job(f"ai_{ai_order_id}")
+                record_paid_order(
+                    ledger_path=LEDGER_PATH,
+                    merchant_order_id=merchant_order_id,
+                    tool_type=str(state.get("kind", "ai_order")),
+                    amount_inr=int(state.get("amount_inr", 4)),
+                    model=str(state.get("model", "")),
+                    units=len(state.get("files", [])) or 1,
+                    pg_data=data,
+                    source="webhook",
+                )
                 if not state.get("paid"):
                     state["paid"] = True
                     _save_job(f"ai_{ai_order_id}", state)
@@ -718,6 +864,16 @@ def phonepe_ai_callback(order_id: str):
         if pg_state == "COMPLETED":
             state["paid"] = True
             _save_job(order_key, state)
+            record_paid_order(
+                ledger_path=LEDGER_PATH,
+                merchant_order_id=merchant_order_id,
+                tool_type=str(state.get("kind", "ai_order")),
+                amount_inr=int(state.get("amount_inr", 4)),
+                model=str(state.get("model", "")),
+                units=len(state.get("files", [])) or 1,
+                pg_data=status_data,
+                source="callback",
+            )
             return RedirectResponse(url=f"{target_path}?ai_order={order_id}&payment=success")
         return RedirectResponse(url=f"{target_path}?ai_order={order_id}&payment={pg_state.lower() or 'failed'}")
     except Exception:
